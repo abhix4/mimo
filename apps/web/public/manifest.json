@@ -1,0 +1,15 @@
+{
+  "short_name": "Mimo",
+  "name": "Mimo",
+  "icons": [
+    {
+      "src": "mimo.png",
+      "sizes": "1536x1024",
+      "type": "image/png"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#416340",
+  "background_color": "#fffbee"
+}

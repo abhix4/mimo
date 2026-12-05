@@ -1,0 +1,90 @@
+.profile-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem) 4rem;
+  text-align: left;
+}
+.profile-sheet {
+  background: #fffcf4;
+  border: 1px solid #d6decb;
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.profile-person {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #dce2d3;
+}
+.profile-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e2ecd6;
+  flex-shrink: 0;
+}
+.profile-person > div { min-width: 0; }
+.profile-person h1 {
+  font-family: var(--mimo-font-display);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  color: #28583c;
+  overflow-wrap: anywhere;
+}
+.profile-person p {
+  margin-top: 0.4rem;
+  color: #64705e;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.profile-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-top: 2rem;
+}
+.profile-sections h2 {
+  margin-bottom: 1.25rem;
+  font-family: var(--mimo-font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #28583c;
+}
+.profile-information { margin: 0; }
+.profile-information > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #e6e9df;
+  align-items: baseline;
+}
+.profile-information > div:first-child { padding-top: 0; }
+.profile-information > div:last-child { border-bottom: 0; }
+.profile-information dt { color: #64705e; font-size: 0.875rem; }
+.profile-information dd { margin: 0; font-size: 0.95rem; color: #30432f; overflow-wrap: anywhere; line-height: 1.55; }
+.profile-goals-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.profile-goals-list li {
+  border-left: 3px solid #9dbd81;
+  padding: 0.5rem 0 0.5rem 1rem;
+  color: #30432f;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.profile-unset { color: #64705e; font-size: 0.9rem; }
+@media (max-width: 650px) {
+  .profile-sections { grid-template-columns: 1fr; gap: 2rem; }
+  .profile-person { gap: 1rem; padding-bottom: 1.5rem; }
+  .profile-photo { width: 64px; height: 64px; }
+  .profile-sections { padding-top: 1.5rem; }
+  .profile-information > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0.75rem; }
+}

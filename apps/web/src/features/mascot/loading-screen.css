@@ -1,0 +1,76 @@
+.mimo-loading-screen {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 0.875rem;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(1rem, env(safe-area-inset-top))
+    max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
+  background: var(--mimo-cream);
+  color: var(--mimo-forest);
+  text-align: center;
+}
+
+.mimo-loading-art {
+  box-sizing: border-box;
+  width: min(65vw, 13rem, 100%);
+  padding: 0.75rem;
+  border-radius: 48% 52% 46% 54%;
+  background: var(--mimo-sage);
+}
+
+.mimo-loading-screen p {
+  margin: 0;
+  max-width: 20ch;
+  overflow-wrap: anywhere;
+  font: 700 clamp(1.25rem, 5vw, 1.5rem) / 1.2 var(--mimo-font-display);
+}
+
+.mimo-loading-dots {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.mimo-loading-dots span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mimo-loading-dots span { animation: mimo-loading-pulse 1.2s ease-in-out infinite; }
+  .mimo-loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .mimo-loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+}
+
+@keyframes mimo-loading-pulse {
+  0%, 75%, 100% { opacity: 0.4; }
+  35% { opacity: 1; }
+}
+
+
+@media (min-width: 48rem) {
+  .mimo-loading-screen { gap: 1.25rem; }
+  .mimo-loading-art { width: 15rem; }
+  .mimo-loading-screen p { font-size: 1.75rem; }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .mimo-loading-screen { gap: 0.5rem; }
+  .mimo-loading-art { width: min(9rem, 36svh); }
+}
+
+.mimo-loading-content {
+  display: grid;
+  justify-items: center;
+  gap: inherit;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+}

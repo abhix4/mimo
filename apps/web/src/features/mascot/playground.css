@@ -1,0 +1,19 @@
+.mascot-playground { min-height: 100svh; background: var(--mimo-cream); }
+.mascot-playground-container { max-width: 1100px; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) 2rem; }
+.mascot-playground .mimo-navigation { border-bottom: 1px solid var(--mimo-border); }
+.mascot-playground .mimo-navigation a { display: flex; align-items: center; gap: 0.5rem; }
+.mascot-playground-intro { margin: 2rem 0; }.mascot-playground-intro > p { color: var(--mimo-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
+.mascot-playground-intro h1 { font-size: 3rem; margin: 0.5rem 0; }.mascot-playground-intro > span { color: var(--mimo-muted); font-size: 0.9rem; }
+.mascot-playground-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+.mascot-test-stage { text-align: center; padding: 1.5rem; background: var(--mimo-sky); border: 2px solid #9dbfd2; border-radius: var(--mimo-radius-lg); }
+.mascot-test-bunny { width: 100%; display: block; background: transparent; border: 0; padding: 0; border-radius: 45%; cursor: pointer; }
+.mascot-active-state { font-family: var(--mimo-font-display); font-size: 1.2rem; margin-bottom: 1rem; }
+.mascot-test-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; justify-content: center; }
+.mascot-expression-controls h2 { font-size: 1.7rem; margin-bottom: 1.25rem; }
+.mascot-expression-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+.mascot-expression-grid button { padding: 0.75rem; min-height: 46px; background: var(--mimo-paper); border: 2px solid var(--mimo-border); border-bottom-width: 4px; border-radius: var(--mimo-radius-sm); font-size: 0.85rem; font-weight: 600; transition: transform 120ms, background 120ms; }
+.mascot-expression-grid button:hover { background: #edf1df; }.mascot-expression-grid button:active { transform: translateY(2px); }.mascot-expression-grid button[aria-pressed=true] { background: var(--mimo-sage); border-color: var(--mimo-forest); }
+.mascot-expression-description { color: var(--mimo-muted); min-height: 3rem; font-size: 0.85rem; margin-top: 1rem; }
+.mascot-options { display: grid; gap: 0.5rem; margin: 1rem 0; font-size: 0.8rem; }.mascot-options label { display: flex; align-items: center; gap: 0.5rem; }.mascot-options input { accent-color: var(--mimo-forest); width: 17px; height: 17px; }
+.mascot-playground-buttons { display: flex; gap: 0.5rem; }.mascot-playground-note { color: var(--mimo-muted); font-size: 0.75rem; margin-top: 2rem; max-width: 800px; }
+@media(max-width:700px) { .mascot-playground-layout { grid-template-columns: 1fr; gap: 1.5rem; }.mascot-playground-intro h1 { font-size: 2.25rem; }.mascot-test-stage { padding: 1rem; }.mascot-test-bunny { max-width: 270px; margin: auto; } }

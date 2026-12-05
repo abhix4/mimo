@@ -1,0 +1,156 @@
+/* One character, one passage. The meadow stays the conversation surface. */
+.world-conversation-dialogue { width: 320px; min-height: 174px; }
+.world-dialogue-top { display: flex; justify-content: space-between; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.world-dialogue-top .world-dialogue-name { margin-bottom: 0; }
+.world-revisiting-label { color: var(--mimo-muted); font-size: 0.6rem; }
+.world-typewriter { position: relative; padding-bottom: 1.5rem; }
+.world-dialogue .world-typewriter-visual { min-height: 5.4rem; font-size: 0.9rem; line-height: 1.65; overflow-wrap: anywhere; }
+.world-typewriter-caret { display: inline-block; height: 0.9em; width: 2px; margin-left: 3px; background: var(--mimo-forest); vertical-align: -1px; animation: world-caret 1s step-end infinite; }
+.world-typewriter .world-reveal { position: absolute; bottom: -3px; right: -7px; min-height: 32px; padding: 0.3rem 0.5rem; font-size: 0.65rem !important; gap: 0.2rem; }
+.world-passage-controls { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; border-top: 1px solid #becbb066; padding-top: 0.4rem; }
+.world-passage-controls > span { font-size: 0.65rem; color: var(--mimo-muted); margin-right: auto; }
+.world-passage-controls .mimo-button { min-height: 35px; padding: 0.35rem 0.5rem; font-size: 0.7rem !important; }
+.world-passage-controls .mimo-button--icon { width: 34px; }
+.world-passage-controls .mimo-button:disabled { background: transparent; border-color: transparent; box-shadow: none; opacity: 0.4; }
+.world-dialogue .world-thought-echo { min-height: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.6rem; color: var(--mimo-muted); margin-top: 0.5rem; border-top: 1px solid #becbb066; padding-top: 0.5rem; }
+.world-thinking { min-height: 115px; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+.world-dialogue .world-thinking p { font-size: 0.8rem; min-height: 0; color: var(--mimo-muted); }
+.world-thinking-dots { display: flex; gap: 5px; height: 18px; align-items: center; }
+.world-thinking-dots i, .world-mascot-thinking i { width: 5px; height: 5px; background: var(--mimo-forest); border-radius: 50%; animation: world-thinking-dot 1.3s ease-in-out infinite; }
+.world-thinking-dots i:nth-child(2), .world-mascot-thinking i:nth-child(2) { animation-delay: 160ms; }.world-thinking-dots i:nth-child(3), .world-mascot-thinking i:nth-child(3) { animation-delay: 320ms; }
+.world-mascot-thinking { position: absolute; left: 23%; top: 12%; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 4px; width: 45px; height: 33px; border: 1px solid var(--mimo-border); border-radius: 15px 15px 4px 15px; background: var(--mimo-cream); }
+.world-thought-area { width: min(640px, 100%); }
+.world-quick-replies { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; min-height: 49px; padding-bottom: 0.75rem; }
+.world-quick-replies .mimo-button { min-height: 34px; padding: 0.4rem 0.75rem; border-radius: var(--mimo-radius-pill); font-size: 0.7rem !important; border-width: 1px; box-shadow: 0 2px 0 #93ad8080; }
+.world-composer .mimo-field textarea { min-height: 66px; padding: 1.1rem 4.5rem 1.1rem 1.4rem; border: 2px solid #93ad80; border-radius: 28px; background: var(--mimo-cream); font-size: 0.95rem; line-height: 1.5; box-shadow: 0 3px 0 #7d98664d; }
+.world-composer .world-send { top: auto; bottom: 12px; }
+.world-conversation-tools { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.65rem; }
+.world-conversation-tools .mimo-button { min-height: 34px; padding: 0.35rem 0.5rem; gap: 0.4rem; font-size: 0.7rem !important; background: #faf6ebcc; border-radius: var(--mimo-radius-pill); }
+.world-conversation-tools .mimo-button:disabled { background: #faf6eb88; box-shadow: none; color: #697660; border-color: transparent; }
+.world-conversation-tools > span { color: #354e3d; font-size: 0.6rem; }
+.world-thought-note { font-size: 0.65rem; margin-top: 0.6rem; }
+.world-memory-list { display: grid; gap: 0.75rem; }
+.world-memory-item { display: flex; text-align: left; align-items: center; gap: 0.75rem; width: 100%; padding: 1rem; border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-md); background: var(--mimo-paper); color: var(--mimo-forest); transition: background 120ms, transform 120ms; }
+.world-memory-item:hover { background: #edf1df; }.world-memory-item:active { transform: translateY(2px); }
+.world-memory-item > span { flex: 1; min-width: 0; }.world-memory-item > svg { flex-shrink: 0; }
+.world-memory-item strong { display: block; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
+.world-memory-item small { display: block; font-size: 0.7rem; color: var(--mimo-muted); margin-top: 0.2rem; }
+.world-memory-empty { display: grid; justify-items: center; gap: 1rem; padding-block: 1rem; color: var(--mimo-muted); font-size: 0.85rem; text-align: center; }
+.world-memory-detail { display: grid; gap: 0.75rem; }
+.world-memory-detail > .mimo-button--ghost { justify-self: start; margin-left: -0.5rem; }
+.world-memory-detail label { font-size: 0.8rem; font-weight: 600; }
+.world-memory-detail select { width: 100%; min-width: 0; padding: 0.75rem; border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-sm); background: var(--mimo-paper); color: var(--mimo-ink); font: inherit; font-size: 0.8rem; }
+.world-memory-thought { max-height: 120px; overflow-y: auto; overflow-wrap: anywhere; color: var(--mimo-muted); font-size: 0.85rem; padding: 0.5rem; }
+@keyframes world-thinking-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes world-caret { 50% { opacity: 0; } }
+@media (max-width: 1050px) and (min-width: 651px) { .world-conversation-dialogue { width: 280px; left: calc(50% + 90px); } }
+@media (max-width: 650px) {
+  .world-clearing { display: flex; flex-direction: column; flex: 0 0 auto; gap: 0.5rem; min-height: 0; padding: 1.25rem 0 0; }
+  .world-conversation-dialogue { position: relative; inset: auto; transform: none; width: 100%; max-width: 380px; min-height: 0; padding: 0.85rem 1rem; }
+  .world-dialogue .world-typewriter-visual { min-height: 3.8rem; font-size: 0.85rem; line-height: 1.6; }
+  .world-typewriter { padding-bottom: 1.25rem; }
+  .world-dialogue .world-thought-echo { font-size: 0.6rem; padding-top: 0.35rem; margin-top: 0.25rem; }
+  .world-mascot-place { width: min(230px, 62vw); margin-top: 0.2rem; }
+  .world-mascot-hint { font-size: 0.55rem; margin-top: -0.5rem; }
+  .world-thought-area { margin-top: 0.6rem; }
+  .world-composer .mimo-field textarea { font-size: 1rem; padding-left: 1rem; min-height: 62px; }
+  .world-composer .world-send { bottom: 10px; }
+  .world-quick-replies { padding-bottom: 0.6rem; gap: 0.4rem; min-height: 45px; }
+  .world-quick-replies .mimo-button { font-size: 0.65rem !important; padding-inline: 0.6rem; min-height: 32px; }
+  .world-conversation-tools { gap: 0.3rem; margin-top: 0.4rem; justify-content: center; }
+  .world-conversation-tools > span { width: 100%; text-align: center; font-size: 0.55rem; }
+  .world-conversation-tools .mimo-button { min-height: 32px; font-size: 0.65rem !important; }
+  .world-thought-note { font-size: 0.6rem; margin-top: 0.4rem; }
+  .is-conversing .world-greeting h1 { font-size: 1.5rem; }
+  .is-conversing .world-greeting > p { display: none; }
+  .is-conversing .world-main { padding-bottom: 0.75rem; padding-top: 4rem; }
+  .is-conversing .world-footer { display: none; }
+  .world-thinking { min-height: 90px; }
+}
+@media (max-height: 720px) and (max-width: 650px) {
+  .world-main { padding-top: 3.7rem; padding-bottom: 0.5rem; }.world-greeting h1 { font-size: 1.4rem; }.world-greeting > p { display: none; }
+  .world-mascot-place { width: 165px; }.world-clearing { padding-top: 1rem; gap: 0.25rem; }
+  .world-dialogue .world-typewriter-visual { font-size: 0.8rem; min-height: 3rem; }.world-conversation-dialogue { padding: 0.65rem 0.85rem; }
+  .world-footer { display: none; }.world-mascot-hint { display: none; }
+}
+
+.world-dialogue.world-dialogue--greeting {
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--mimo-border);
+  border-radius: 1.5rem;
+  background: var(--mimo-paper);
+  box-shadow: 0 3px 0 #41634b12;
+}
+.world-dialogue--greeting .world-typewriter { padding-bottom: 0; }
+.world-dialogue--greeting .world-typewriter-visual {
+  min-height: 0;
+  font-family: var(--mimo-font-display);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+.world-dialogue--greeting .world-dialogue-flower { display: none; }
+
+@media (min-width: 651px) {
+  .world-dialogue.world-dialogue--greeting {
+    left: calc(50% + 85px);
+    top: 30%;
+    width: 260px;
+  }
+}
+
+@media (max-width: 650px) {
+  .world-dialogue.world-dialogue--greeting {
+    width: min(280px, 100%);
+    margin-bottom: -0.75rem;
+  }
+}
+
+.world-dialogue.world-dialogue--greeting {
+  border: 2px solid #c5d5b6;
+  border-radius: 1.75rem 1.75rem 1.75rem 1.1rem;
+  background: #fffdf6;
+  box-shadow: 0 4px 0 #9ab58626;
+}
+.world-dialogue--greeting .world-dialogue-name {
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--mimo-sage);
+  color: var(--mimo-forest);
+  letter-spacing: 0.02em;
+}
+.world-dialogue.world-dialogue--greeting::after {
+  width: 40px;
+  height: 27px;
+  bottom: -23px;
+  left: 20px;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 27'%3E%3Cpath d='M1 1C8 7 12 18 8 24C22 23 33 12 39 1' fill='%23fffdf6' stroke='%23c5d5b6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+@media (max-width: 650px) {
+  .world-dialogue.world-dialogue--greeting::after {
+    left: calc(50% - 20px);
+  }
+}
+
+@media (min-width: 651px) {
+  .world-dialogue.world-dialogue--greeting { top: calc(30% - 12px); }
+}
+@media (max-width: 650px) {
+  .world-dialogue.world-dialogue--greeting { translate: 0 -12px; }
+}
+
+.world-quick-replies:empty { display: none; }
+.world-thought-area { width: min(36rem, 100%); }
+.world-conversation-tools { flex-wrap: wrap; }
+.world-conversation-tools > span { display: none; }
+.world-thought-note { margin-top: 0.75rem; }
+@media (max-height: 720px) and (max-width: 650px) {
+  .world-header .mimo-navigation { gap: 0.35rem; }
+  .world-mascot-place { width: 180px; }
+}

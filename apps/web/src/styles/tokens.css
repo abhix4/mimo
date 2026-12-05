@@ -1,0 +1,36 @@
+/* Mimo's shared visual vocabulary. Opt in with .mimo-ui. */
+:root {
+  --mimo-sky: #8AD1F0;
+  --mimo-sage: #D6E9C7;
+  --mimo-meadow: #78C976;
+  --mimo-cream: #FFF8EB;
+  --mimo-forest: #28583C;
+  --mimo-pink: #F2B6A7;
+  --mimo-yellow: #F9DC78;
+  --mimo-lavender: #D7E4EE;
+  --mimo-ink: #254734;
+  --mimo-muted: #526B58;
+  --mimo-border: #B3CFA5;
+  --mimo-paper: #FFFCF4;
+  --mimo-pressed: #1D422D;
+  --mimo-error: #9D3C39;
+  --mimo-font-body: 'DM Sans', system-ui, sans-serif;
+  --mimo-font-display: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --mimo-space-1: 0.25rem;
+  --mimo-space-2: 0.5rem;
+  --mimo-space-3: 0.75rem;
+  --mimo-space-4: 1rem;
+  --mimo-space-5: 1.5rem;
+  --mimo-space-6: 2rem;
+  --mimo-space-7: 3rem;
+  --mimo-space-8: 4rem;
+  --mimo-radius-sm: 0.75rem;
+  --mimo-radius-md: 1.25rem;
+  --mimo-radius-lg: 1.75rem;
+  --mimo-radius-pill: 999px;
+  --mimo-stroke: 2px;
+  --mimo-shadow-button: 0 4px 0 var(--mimo-pressed);
+  --mimo-duration-fast: 120ms;
+  --mimo-duration-normal: 240ms;
+  --mimo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

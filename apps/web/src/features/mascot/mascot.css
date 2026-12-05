@@ -1,0 +1,3 @@
+.mimo-canvas { display: block; position: relative; width: 100%; aspect-ratio: 1.2; line-height: 0; }
+.mimo-canvas canvas { display: block; width: 100%; height: 100%; }
+.mimo-canvas-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

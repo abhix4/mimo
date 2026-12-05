@@ -1,0 +1,28 @@
+.journal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); align-items: start; gap: 1.25rem; padding-block: 0.25rem 6rem; }
+.journal-entry { background: var(--mimo-paper); border: 1.5px solid var(--mimo-border); border-radius: 1.5rem; padding: 1.25rem; text-align: left; box-shadow: 0 3px 0 #28583c0a; min-width: 0; }
+.journal-entry-header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #bdd2ad55; }
+.journal-entry-date { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--mimo-muted); font-size: 0.75rem; }
+.journal-entry-actions { display: flex; flex-shrink: 0; gap: 0.25rem; }
+.journal-entry button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 40px; min-height: 40px; border-radius: 0.8rem; color: var(--mimo-forest); }
+.journal-entry button:hover { background: var(--mimo-sage); }
+.journal-entry button:disabled { opacity: 0.45; cursor: not-allowed; }
+.journal-entry-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font-size: 0.95rem; color: var(--mimo-ink); }
+.journal-entry-editor textarea { width: 100%; min-height: 12rem; padding: 0.75rem; border: 1px solid var(--mimo-border); border-radius: 0.8rem; background: var(--mimo-cream); resize: vertical; font: inherit; }
+.journal-entry-edit-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.75rem; }
+.journal-entry-edit-actions button { padding-inline: 0.75rem; }
+.journal-entry-edit-actions button:last-child { background: var(--mimo-sage); }
+
+.journal-loading { display: grid; justify-items: center; align-content: center; min-height: 22rem; padding: 2rem 1rem; }
+.journal-loading-mascot { width: 160px; }
+.journal-loading > p { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 1.1rem; border-radius: 999px; background: var(--mimo-cream); color: var(--mimo-forest); font: 600 0.95rem var(--mimo-font-body); }
+.thought-loading-dots { display: inline-flex; align-items: center; gap: 4px; min-height: 12px; }
+.thought-loading-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .thought-loading-dots i { animation: thought-loading-dot 1.4s ease-in-out infinite; }
+  .thought-loading-dots i:nth-child(2) { animation-delay: .16s; }
+  .thought-loading-dots i:nth-child(3) { animation-delay: .32s; }
+}
+@keyframes thought-loading-dot {
+  0%, 65%, 100% { opacity: .35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}

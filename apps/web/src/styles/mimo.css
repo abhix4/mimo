@@ -1,0 +1,58 @@
+.mimo-ui { font-family: var(--mimo-font-body); color: var(--mimo-ink); text-align: left; line-height: 1.6; }
+.mimo-ui h1, .mimo-ui h2, .mimo-ui h3 { font-family: var(--mimo-font-display); font-weight: 700; line-height: 1.15; }
+.mimo-ui button, .mimo-ui input, .mimo-ui textarea { font: inherit; }
+.mimo-ui :focus-visible { outline: 3px solid var(--mimo-forest); outline-offset: 5px; }
+.mimo-button { display: inline-flex; justify-content: center; align-items: center; gap: var(--mimo-space-2); min-height: 52px; padding: 0.75rem 1.5rem; border: 2px solid transparent; border-radius: var(--mimo-radius-md); font-weight: 700 !important; line-height: 1.25; cursor: pointer; transition: transform var(--mimo-duration-fast), box-shadow var(--mimo-duration-fast), background var(--mimo-duration-fast); }
+.mimo-button--primary { color: var(--mimo-cream); background: var(--mimo-forest); border-color: var(--mimo-forest); box-shadow: var(--mimo-shadow-button); }
+.mimo-button--primary:hover:not(:disabled) { background: #36583f; }
+.mimo-button--secondary { color: var(--mimo-forest); background: var(--mimo-cream); border-color: var(--mimo-border); box-shadow: 0 4px 0 var(--mimo-border); }
+.mimo-button--secondary:hover:not(:disabled) { background: #f0eddc; }
+.mimo-button--ghost { color: var(--mimo-forest); background: transparent; }
+.mimo-button--ghost:hover:not(:disabled) { background: #41634b0c; }
+.mimo-button:active:not(:disabled) { transform: translateY(4px); box-shadow: none; }
+.mimo-button:disabled { background: #e3e6d9; border-color: #e3e6d9; color: #70786a; box-shadow: 0 4px 0 #cbd0c1; cursor: not-allowed; }
+.mimo-button--small { min-height: 42px; padding: 0.5rem 1rem; font-size: 0.875rem !important; border-radius: var(--mimo-radius-sm); }
+.mimo-button--icon { width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--mimo-radius-pill); }
+.mimo-card { padding: var(--mimo-space-5); border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-lg); background: var(--mimo-cream); }
+.mimo-field { display: grid; gap: var(--mimo-space-2); }
+.mimo-field label { font-weight: 700; font-size: 0.875rem; }
+.mimo-field input { width: 100%; min-height: 60px; padding: 0.875rem 1rem; border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-md); background: var(--mimo-paper); color: var(--mimo-ink); box-shadow: inset 0 2px 0 #becbb022; transition: border-color 120ms; }
+.mimo-field input::placeholder { color: #6c7762; }
+.mimo-field input:focus { border-color: var(--mimo-forest); }
+.mimo-field input[aria-invalid=true] { border-color: var(--mimo-error); }
+.mimo-field-hint, .mimo-field-error { margin: 0; font-size: 0.8rem; }
+.mimo-field-hint { color: var(--mimo-muted); }
+.mimo-field-error { color: var(--mimo-error); }
+.mimo-progress { height: 18px; border: 2px solid #ced6bf; border-radius: var(--mimo-radius-pill); background: #e2e8d6; overflow: hidden; }
+.mimo-progress-fill { height: 100%; min-width: 0; border-radius: inherit; background: var(--mimo-meadow); border-bottom: 3px solid #88a874; transition: width 400ms var(--mimo-ease); }
+.mimo-progress-fill > span { display: block; height: 4px; margin: 2px 6px 0; border-radius: 10px; background: #e3efce; }
+.mimo-choice { display: flex; align-items: center; gap: 1rem; min-height: 88px; padding: 1rem 1.25rem; background: var(--mimo-cream); border: 2px solid #d4dbc8; border-bottom-width: 4px; border-radius: var(--mimo-radius-md); cursor: pointer; position: relative; transition: background 150ms, border-color 150ms, transform 120ms; }
+.mimo-choice:hover { border-color: #9ab48c; background: #f4f4e5; }
+.mimo-choice:active { transform: translateY(2px); }
+.mimo-choice.is-selected { background: #e7efd9; border-color: var(--mimo-forest); }
+.mimo-choice:focus-within { outline: 3px solid var(--mimo-forest); outline-offset: 4px; }
+.mimo-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mimo-choice-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; flex-shrink: 0; color: var(--mimo-forest); }
+.mimo-tone-sky { background: var(--mimo-sky); }.mimo-tone-sage { background: var(--mimo-sage); }.mimo-tone-pink { background: var(--mimo-pink); }.mimo-tone-yellow { background: var(--mimo-yellow); }.mimo-tone-lavender { background: var(--mimo-lavender); }
+.mimo-choice-copy { display: grid; flex: 1; gap: 2px; }
+.mimo-choice-title { font-weight: 700; font-size: 0.95rem; }
+.mimo-choice-description { font-size: 0.8rem; color: var(--mimo-muted); }
+.mimo-choice-check { width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid #bbc7ac; border-radius: 50%; flex-shrink: 0; }
+.is-selected .mimo-choice-check { color: var(--mimo-cream); border-color: var(--mimo-forest); background: var(--mimo-forest); }
+.mimo-navigation { min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.mimo-wordmark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mimo-font-display); font-size: 1.8rem; font-weight: 800; color: var(--mimo-forest); }
+.mimo-navigation-actions { display: flex; align-items: center; gap: 1rem; font-size: 0.875rem; }
+.mimo-tooltip-anchor { position: relative; display: inline-flex; align-items: center; border-radius: 50%; }
+.mimo-tooltip { position: absolute; z-index: 70; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(240px, 75vw); padding: 0.6rem 0.9rem; background: var(--mimo-forest); color: var(--mimo-cream); border-radius: var(--mimo-radius-sm); font: 0.8rem/1.5 var(--mimo-font-body); text-align: center; }
+.mimo-dialog-overlay { position: fixed; inset: 0; background: #2d403259; z-index: 80; }
+.mimo-dialog { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 2rem)); max-height: calc(100svh - 3rem); overflow-y: auto; background: var(--mimo-cream); border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-lg); padding: 2.5rem 2rem 2rem; }
+.mimo-dialog-title { font-size: 2rem; margin-bottom: 0.75rem; padding-right: 1rem; }
+.mimo-dialog-description { color: var(--mimo-muted); margin-bottom: 1.5rem; }
+.mimo-dialog-close { position: absolute; right: 0.5rem; top: 0.5rem; }
+.mimo-dialog[data-state=open] { animation: mimo-dialog-in 160ms ease-out; }
+@keyframes mimo-dialog-in { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
+@media(prefers-reduced-motion:reduce) { .mimo-ui *, .mimo-ui *::before, .mimo-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.mimo-field textarea { width: 100%; min-height: 60px; padding: 0.875rem 1rem; border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-md); background: var(--mimo-paper); color: var(--mimo-ink); resize: none; line-height: 1.5; }
+.mimo-field textarea:focus { border-color: var(--mimo-forest); }
+.mimo-field textarea::placeholder { color: #6c7762; }
