@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "idea-vault-core",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-06-18",
+  "observability": { "enabled": true },
+  "vars": { "WEB_ORIGIN": "http://localhost:3000" },
+  "ai": { "binding": "AI", "remote": true },
+  "vectorize": [{ "binding": "VECTORIZE", "index_name": "vector-index", "remote": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "idea-vault", "database_id": "4d939dcb-91d4-4a5c-b893-42405e717289", "migrations_dir": "migrations" }],
+  "queues": {
+    "producers": [{ "binding": "INDEXING_QUEUE", "queue": "wishper-indexing" }],
+    "consumers": [{ "queue": "wishper-indexing", "max_batch_size": 10, "max_concurrency": 1 }]
+  },
+  "triggers": { "crons": ["* * * * *"] }
+}

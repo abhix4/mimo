@@ -1,0 +1,15 @@
+{
+  "name": "wishper",
+  "private": true,
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "dev": "pnpm --parallel --stream --filter @wishper/web --filter @wishper/api run dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @wishper/api test",
+    "db:migrate": "pnpm --filter @wishper/api db:migrate",
+    "dev:web": "pnpm --filter @wishper/web dev",
+    "dev:api": "pnpm --filter @wishper/api dev",
+    "test:web": "pnpm --filter @wishper/web test"
+  }
+}
