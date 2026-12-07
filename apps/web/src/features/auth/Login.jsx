@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -33,40 +34,20 @@ function Login() {
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="meadow-dialog">
-          <div className="relative w-full h-full overflow-hidden">
-            {/* Background SVG */}
-       
-
-            {/* Content */}
-            <div className="relative z-10">
-              <DialogHeader className="items-center pt-6">
-                <img src="/mimo.png" alt="Mimo" width="120" height="80" className="h-20 w-[120px] object-contain" />
-                <DialogTitle className="meadow-dialog-title text-2xl md:text-3xl text-center pt-2">
-                  Welcome to{" "}
-                  <span>Mimo</span>
-                </DialogTitle>
-              </DialogHeader>
-
-              <div className="p-8 space-y-6">
-                <div className="text-center space-y-2">
-                  <p className="meadow-dialog-copy text-sm md:text-base">
-                    Save a thought, revisit a memory, or reflect with Mimo.
-                  </p>
-                </div>
-
-                <Button
-                  onClick={handleLogin}
-                  className="meadow-google"
-                >
-                  <SiGmail className="text-lg md:text-xl text-red-500" />
-                  Continue with Google
-                </Button>
-
-
-              </div>
-            </div>
-          </div>
+        <DialogContent className="meadow-dialog meadow-login-dialog">
+          <DialogHeader className="meadow-login-header items-center space-y-0">
+            <img src="/mimo.png" alt="Mimo" width="120" height="80" className="h-20 w-[120px] object-contain" />
+            <DialogTitle className="meadow-dialog-title">
+              Welcome to <span>Mimo</span>
+            </DialogTitle>
+            <DialogDescription className="meadow-dialog-copy">
+              Save a thought, revisit a memory, or reflect with Mimo.
+            </DialogDescription>
+          </DialogHeader>
+          <Button onClick={handleLogin} className="meadow-google">
+            <SiGmail className="text-lg md:text-xl text-red-500" />
+            Continue with Google
+          </Button>
         </DialogContent>
       </Dialog>
     </div>

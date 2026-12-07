@@ -110,3 +110,28 @@
 }
 
 .mimo-confirmation.mimo-confirmation { z-index: 91; }
+
+.mimo-modal.meadow-login-dialog {
+  width: min(26.25rem, calc(100% - 2rem));
+  text-align: center;
+}
+.meadow-login-dialog .meadow-login-header {
+  align-items: center;
+  gap: .85rem;
+  text-align: center;
+}
+.mimo-modal.meadow-login-dialog .meadow-dialog-title {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.meadow-login-dialog .meadow-dialog-copy {
+  max-width: 32ch;
+  margin: 0 auto;
+  text-align: center;
+}
+.meadow-login-dialog .meadow-google {
+  height: auto;
+  white-space: normal;
+}
