@@ -49,15 +49,27 @@ Apply local migrations with `pnpm db:migrate` before starting this version. Prod
 
 Signed-in home (`/`) shows the meadow scene and existing bunny, a profile-based greeting, gentle idle movement, drifting clouds, and a character-dialogue conversation. For frontend-only review, visit `/world/preview`. The public landing remains separate and unchanged.
 
-Conversations use scripted mock replies and a simulated 1.1–1.6 second pause. Mimo thinks, then speaks through a gentle typewriter animation in the single dialogue area. Reveal a passage immediately or page through longer replies; messages never stack into a chat feed. Quick replies can continue the conversation.
+Home sends a thought to `/talk`. Talk uses the existing Mimo personality, onboarding preferences, journal retrieval, BGE embeddings, and Workers AI response generation. The frontend-only `/world/preview` retains scripted replies.
 
-The input grows to fit several lines. Enter sends, Shift+Enter adds a new line, and IME composition does not accidentally submit. Users can keep drafting during the thinking pause. Reduced-motion preferences disable typing and environmental movement, including changes made mid-visit.
+Talk restores the latest conversation from D1 on refresh. The reset control creates a fresh conversation and keeps previous chats. “Conversations” opens saved chats and offers permanent deletion of a conversation and all its messages. Messages are stored in the authenticated account. Chat text is not indexed into Vectorize.
 
-“Little moments” opens a small memory index. Pick a conversation and a moment to revisit it in Mimo’s dialogue area; “Fresh thought” starts another conversation. History lives only in React state and disappears when the scene is left or reloaded. No conversation text is sent, persisted, or processed by an AI service. Pending timers are cleaned up when switching moments or leaving the screen.
+Each send has a stable request ID. The user message is saved before generation, and a successful assistant response is committed once. Failed responses leave a retryable user message. Per-conversation leases serialize sends, expire after 120 seconds, and prevent stale workers from committing. Retries reuse a completed response or retry the same saved user message. A failed earlier turn cannot be retried after a newer user turn has been sent.
 
-Calendar and Insights remain “coming soon” dialogs. The optional daily pause has a local “I noticed something” completion that makes Mimo celebrate; the carrot balance remains a static placeholder. The account menu retains access to the existing journal, profile, and sign-out.
+The API constructs recent history from D1, ordered by message sequence with user and assistant roles preserved. Client-provided history on the compatibility chat endpoint is ignored. Conversation list pages contain 50 records; message pages contain 100 records and support loading older messages.
 
-Scene code lives in `apps/web/src/features/world`. `WorldHome` supplies the existing authenticated name and sign-out callback; `LittleWorld` owns presentation and local interactions. Conversation state, scripted replies, pagination, typewriter rendering, and memory browsing are separate modules. No new backend or reward logic is involved.
+Configuration in `apps/api/wrangler.jsonc`:
+- `CHAT_HISTORY_MESSAGES` defaults to 12, with a maximum of 40.
+- `CHAT_CONTEXT_TOKENS` defaults to 16384. Context construction uses UTF-8 bytes plus message overhead as a conservative token estimate. It trims journal excerpts first, then oldest history, while retaining the system prompt and current message. A mandatory context that exceeds the budget returns 413.
+- `CHAT_RESPONSE_TOKENS` defaults to 320, with a maximum of 1024.
+
+Apply migration `0005_conversations.sql` with `pnpm db:migrate` for local development. Apply it to the remote D1 database before deploying this version to production. Endpoints under `/api/conversations` support list, create, read, send, and delete, and check authenticated ownership.
+
+Journal creation and editing use Tiptap with headings, lists, quotes, inline formatting, undo/redo, and a slash block menu. Rich entries are saved as Markdown in the existing content field with `contentFormat: "markdown"`. Migration `0006_journal_format.sql` adds the format column, defaulting older entries to plain text. Apply it to remote D1 before deploying the rich editor. The card renderer supports formatted entries and displays legacy plain text literally. Formatting does not introduce conversation or journal embeddings beyond the existing indexing pipeline.
+
+New journal entries earn 5 carrots. The journal, indexing task, and reward are committed in one D1 batch. A stable creation ID prevents a retried save from creating another entry or awarding twice. Editing does not earn carrots, and deleting an entry keeps already-earned carrots. Entries created before migration `0009_journal_rewards.sql` are not backfilled. The navbar loads the authenticated balance from `GET /api/rewards`. Apply that migration before deploying the rewards version.
+
+
+
 
 ## Expressive Canvas mascot
 
@@ -90,6 +102,41 @@ Reflection embeds a question, searches up to five vectors filtered by owner, rec
 | POST | `/api/chat` | `{ "query": "..." }` |
 
 Temporary authenticated adapters under `/thoughts/*` and `/chat` preserve older clients; the web app uses the REST routes. All list endpoints are bounded; the current UI displays the first 50 entries. Thought mutation responses retain the existing array shape. Chat returns `{ result, refinedResponse: { response } }`; `result` contains source records.
+
+## Deploying the existing Vercel project
+
+Vercel hosts the Vite frontend. The API is deployed separately to Cloudflare Workers because it uses D1, Vectorize, Workers AI, Queues, and scheduled jobs.
+
+The root `vercel.json` builds only `@wishper/web`, publishes `apps/web/dist`, and rewrites browser routes such as `/onboarding` and `/talk` to `index.html`. The root `pnpm build` remains a workspace-wide check; Vercel should use the frontend build command from `vercel.json`.
+
+Update the existing project's build settings:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | Repository root (leave empty; remove any old frontend directory) |
+| Framework Preset | Vite |
+| Node.js Version | 22.x |
+| Install Command | Automatic; remove any old npm/yarn override |
+| Build Command | `pnpm --filter @wishper/web build` (configured in `vercel.json`) |
+| Output Directory | `apps/web/dist` (configured in `vercel.json`) |
+
+Configure these Vercel environment variables for the deployment environment:
+
+| Variable | Value |
+| --- | --- |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`, to use the root `packageManager` pin (`pnpm@10.15.1`) |
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Your Supabase public anon/publishable key |
+| `VITE_BASE_URL` | Your deployed Cloudflare Worker origin, without an `/api` suffix |
+| `VITE_REDIRECT_URL` | Your production frontend origin |
+
+The browser client already adds `/api` to endpoint paths. Vite embeds `VITE_*` variables during the build, so changing them requires a new deployment. Never use a service-role key as a frontend variable.
+
+For the Worker, set `WEB_ORIGIN` to the exact frontend origin (scheme and hostname, without a trailing slash) and configure `SUPABASE_URL` and, when needed for legacy HS256 sessions, `SUPABASE_ANON_KEY`. The current CORS configuration permits only that one origin; a Vercel preview URL needs an API environment configured for that origin. Add the production frontend URL to Supabase's allowed authentication redirect URLs too.
+
+Follow the Cloudflare provisioning and migration steps below before deploying the API. Commit the complete workspace, shared contracts, `pnpm-lock.yaml`, and `vercel.json`, then push to the existing Vercel project's production branch. After changing the old project's settings, redeploy without the old build cache. Verify a direct load of `/onboarding`, an authenticated profile request, and a journal save.
+
+Deployment references: [Vite SPA routing](https://vercel.com/docs/frameworks/frontend/vite), [build configuration](https://vercel.com/docs/project-configuration/vercel-json), and [package manager detection](https://vercel.com/docs/package-managers).
 
 ## Cloudflare provisioning and deployment
 
