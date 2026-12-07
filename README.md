@@ -176,7 +176,7 @@ Before the first API deployment:
 
 The workflow passes the two production URLs to Wrangler explicitly, so the local development origin in the checked-in configuration is not deployed by this workflow. Keep Cloudflare credentials in GitHub secrets, never in a `VITE_*` variable.
 
-Commit and push the workflow files to `main`, then open **Actions → Deploy API → Run workflow**, select the default branch, and run it. Enable `apply_migrations` only after reviewing pending D1 migrations and backing up an existing production database. It is off by default. A failed migration stops the deployment; migrations are not automatically rolled back if the subsequent deployment fails. With migrations off, apply any required schema changes separately before deploying code that depends on them.
+Commit and push the workflow files to `main`, then open **Actions → Deploy API → Run workflow**, select the default branch, and run it. Every API deployment automatically applies pending production D1 migrations before publishing the Worker. Already-applied migrations are skipped. Review migration changes before merging and back up an existing production database before deploying schema changes. A failed migration stops the deployment; successfully applied migrations are not automatically rolled back if the subsequent Worker deployment fails.
 
 After the workflow succeeds, use the Worker URL printed in its deployment log as Vercel's `VITE_BASE_URL`, then redeploy the frontend. Check `/health`, sign in, and save a journal entry. Routine API deployments use the same workflow; resource creation remains a one-time setup task.
 

@@ -2,11 +2,6 @@ name: Deploy API
 
 on:
   workflow_dispatch:
-    inputs:
-      apply_migrations:
-        description: Apply reviewed pending migrations to production D1 before deploying
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -56,8 +51,7 @@ jobs:
             }
           }
           NODE
-      - name: Apply reviewed production migrations
-        if: inputs.apply_migrations
+      - name: Apply production migrations
         working-directory: apps/api
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
