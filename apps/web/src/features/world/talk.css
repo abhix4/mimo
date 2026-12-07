@@ -76,14 +76,14 @@
   .talk-mimo-row { gap: .625rem; }
   .talk-bubble-mascot { display: none; }
   .talk-history > .talk-restoring .journal-loading-mascot { display: block; width: min(120px, 40vw); }
-  .talk-mimo-row > :last-child { max-width: 100%; }
+  .talk-mimo-row > :last-child { max-width: 90%; }
   .talk-message, .talk-thinking, .talk-welcome {
     min-height: 0;
     max-width: 78%;
     padding: .65rem .75rem;
     border-radius: 1rem;
   }
-  .talk-message-user { max-width: 78%; }
+  .talk-message-user { max-width: 90%; }
   .talk-message p, .talk-welcome p {
     font-family: var(--mimo-font-body);
     font-size: .9rem;
@@ -105,11 +105,11 @@
   border-radius: 999px;
 }
 .talk-history::-webkit-scrollbar-thumb:hover { background: #668b50; }
-@media (max-width: 650px) {
-  .talk-history { padding: .75rem .5rem .75rem 0; }
-}
-
 .talk-history { padding-left: 0; }
+@media (max-width: 650px) {
+  /* Leave room for both bubble tails inside the scrolling area. */
+  .talk-history { padding: .75rem 1rem; }
+}
 
 .talk-composer > .mimo-button {
   width: 56px;

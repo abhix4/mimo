@@ -17,6 +17,7 @@
 .world-nav-links, .world-account-actions { display: flex; align-items: center; gap: 0.5rem; }
 .world-account-actions { gap: 1rem; }
 .world-nav-links .mimo-button { border-radius: var(--mimo-radius-pill); }
+.world-journal-actions { display: contents; }
 .world-carrots { display: inline-flex; align-items: center; gap: 7px; padding: 0.5rem 0.8rem; background: #f4da914d; border: 1px solid #cfb975; border-radius: var(--mimo-radius-pill); color: var(--mimo-forest); font-size: 0.85rem; font-weight: 700; }
 .world-carrots svg { color: #a35e2c; }
 .world-carrots { position: relative; font-variant-numeric: tabular-nums; }
@@ -369,6 +370,22 @@
     margin-block: -.25rem;
   }
   .world-header .world-nav-links > * { flex: 0 0 auto; white-space: nowrap; }
+  .world-header .world-journal-actions {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .world-header .world-journal-actions .mimo-button {
+    background: var(--mimo-cream);
+    box-shadow: 0 3px 12px #28583c26;
+  }
+  .app-viewport .journal-screen > .mimo-journal-page {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
   .world-header .world-page-link,
   .world-header .world-nav-links .mimo-button {
     min-height: 44px;
