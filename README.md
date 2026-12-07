@@ -1,6 +1,26 @@
-# Mimo
+<p align="center">
+  <img src="apps/web/public/mimo1.png" alt="Mimo the bunny" width="160" />
+</p>
 
-A private journal with AI reflection. This pnpm monorepo contains the existing UI and a modular Cloudflare API.
+<h1 align="center">Mimo</h1>
+
+<p align="center">A private journal with AI-powered reflection.</p>
+
+This pnpm monorepo contains a React web app and a modular Cloudflare API.
+
+## Contents
+
+- [Workspace](#workspace)
+- [Local development](#local-development)
+- [Design system and onboarding](#mimo-design-system-and-unified-onboarding)
+- [Mimo's Little World](#mimos-little-world)
+- [Mascot](#expressive-canvas-mascot)
+- [Request and storage flow](#request-and-storage-flow)
+- [API](#api)
+- [Deploying the web app](#deploying-the-existing-vercel-project)
+- [Cloudflare deployment](#cloudflare-provisioning-and-deployment)
+- [GitHub Actions](#github-actions-ci-and-api-deployment)
+- [Remaining product work](#remaining-product-work)
 
 ## Workspace
 
@@ -186,4 +206,4 @@ Workflow references: [GitHub reusable workflows](https://docs.github.com/en/acti
 
 Add user-facing source links, pagination controls, AI rate limits, and end-to-end testing against configured services before production launch. A future companion belongs in `apps/web/src/features/companion` and can react to journal events while using the existing reflection API.
 
-The original npm lockfiles are retained as `package-lock.legacy.json` migration references, including pre-existing user changes to the web lockfile. pnpm uses the root `pnpm-lock.yaml` exclusively.
+Legacy npm lockfiles are retained as migration references. The workspace uses the root `pnpm-lock.yaml`.
