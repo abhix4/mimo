@@ -193,7 +193,7 @@
 
 .meadow-features, .insights-page {
   min-height: 80svh;
-  padding: clamp(2rem, 6vw, 5rem) 1rem;
+  padding-block: clamp(2rem, 6vw, 5rem);
   background: var(--mimo-paper);
   color: var(--mimo-ink);
 }
@@ -203,7 +203,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 1rem;
-  max-width: 64rem;
   margin: 2rem auto;
 }
 .meadow-feature-list article, .meadow-empty-state {
@@ -212,7 +211,7 @@
   border-radius: var(--mimo-radius-lg);
   background: var(--mimo-cream);
 }
-.meadow-empty-state { max-width: 40rem; margin: 2rem auto; }
+.meadow-empty-state { margin: 2rem auto; }
 .meadow-empty-state svg, .meadow-feature-list svg { margin: 0 auto 1rem; color: var(--mimo-forest); }
 .meadow-feature-list h2, .meadow-empty-state h2 { font-size: 1.6rem; }
 .meadow-feature-list p, .meadow-empty-state p { margin-top: 0.5rem; line-height: 1.6; color: var(--mimo-muted); }

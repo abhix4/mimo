@@ -40,7 +40,7 @@ export default function MascotPlayground() {
     setSelected(expression);
     if (!loop || oneShots[expression]) setPreview({ expression });
   }
-  return <main className="mimo-ui mascot-playground"><div className="mascot-playground-container">
+  return <main className="mimo-ui mascot-playground"><div className="mascot-playground-container mimo-page-container">
     <Navigation><Link to="/world/preview"><ArrowLeft size={16} />Back to the meadow</Link></Navigation>
     <header className="mascot-playground-intro"><p>Development only · Canvas 2D · 60 FPS cap</p><h1>A little more Mimo.</h1><span>Try every expression. Move your pointer nearby, tap for a hop, or tap three times for a giggle.</span></header>
     <div className="mascot-playground-layout">

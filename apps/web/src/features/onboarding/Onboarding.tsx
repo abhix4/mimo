@@ -98,7 +98,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   }
 
   return <main className={`mimo-ui mimo-onboarding${finished ? ' mimo-onboarding--welcome' : ''}`}>
-    <div className="mimo-onboarding-container">
+    <div className="mimo-onboarding-container mimo-page-container">
       <Navigation>
         {onSignOut && <Button variant="ghost" size="small" disabled={saving} onClick={async () => {
           setError('');

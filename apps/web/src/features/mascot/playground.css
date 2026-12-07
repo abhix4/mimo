@@ -1,5 +1,5 @@
 .mascot-playground { min-height: 100svh; background: var(--mimo-cream); }
-.mascot-playground-container { max-width: 1100px; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) 2rem; }
+.mascot-playground-container { padding-block: 0 2rem; }
 .mascot-playground .mimo-navigation { border-bottom: 1px solid var(--mimo-border); }
 .mascot-playground .mimo-navigation a { display: flex; align-items: center; gap: 0.5rem; }
 .mascot-playground-intro { margin: 2rem 0; }.mascot-playground-intro > p { color: var(--mimo-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }

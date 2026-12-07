@@ -1,8 +1,5 @@
 .profile-page {
-  width: 100%;
-  max-width: 60rem;
-  margin-inline: auto;
-  padding: clamp(.75rem, 2vw, 1.5rem) clamp(.85rem, 3vw, 2.5rem) max(.75rem, env(safe-area-inset-bottom));
+  padding-block: clamp(.75rem, 2vw, 1.5rem) max(.75rem, env(safe-area-inset-bottom));
   container: profile / size;
   scrollbar-width: none;
 }
@@ -241,4 +238,18 @@
   .profile-panel-header h2 { gap: .4rem; font-size: 1.15rem; }
   .profile-section-icon { width: 30px; height: 30px; }
   .profile-all-link { padding-inline: .25rem; }
+}
+
+@media (max-width: 650px) {
+  .profile-page .profile-person h1 { font-size: 1.5rem; line-height: 1.25; white-space: normal; overflow: visible; }
+  .profile-page .profile-person div > p { white-space: normal; overflow-wrap: anywhere; font-size: .875rem; }
+  .profile-person .profile-joined { font-size: .8125rem; }
+  .profile-view-switch button { min-height: 44px; font-size: .875rem; }
+  .profile-activity-row { min-height: 48px; font-size: 1rem; }
+  .profile-activity-row time { font-size: .8125rem; }
+  .profile-all-link { min-height: 44px; font-size: .875rem; }
+  .profile-information > div { grid-template-columns: minmax(0, 1fr); gap: .25rem; padding-block: .75rem; }
+  .profile-information dt, .profile-unset { font-size: .875rem; line-height: 1.6; }
+  .profile-information dd { font-size: 1rem; line-height: 1.6; }
+  .profile-goals-list li { font-size: 1rem; line-height: 1.5; }
 }

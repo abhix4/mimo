@@ -75,7 +75,7 @@ export default function LittleWorld({ name = 'friend', onSignOut, showDailyActiv
   return <div className={`mimo-ui mimo-world ${hasConversation ? 'is-conversing' : ''}`} data-conversation-state={thinking ? 'thinking' : typing ? 'speaking' : 'ready'} style={{ '--world-background': `url(${meadow})`, '--world-background-mobile': `url(${meadowPortrait})` } as React.CSSProperties}>
     <div className="world-environment" aria-hidden="true"><div className="world-meadow" /><div className="world-daylight" /><Cloud className="world-cloud world-cloud--two" /></div>
     <WorldNavigation name={name} onSignOut={onSignOut} />
-    <main className="world-main" aria-labelledby="world-greeting">
+    <main className="world-main mimo-page-container" aria-labelledby="world-greeting">
       <div className="world-greeting sr-only"><p className="world-eyebrow"><Leaf size={14} aria-hidden="true" />Mimo’s little world</p><h1 id="world-greeting">Good to see you, {firstName}.</h1><p>A little sunshine. A little space. Just for you.</p></div>
       <section className="world-clearing" aria-label="Spend a moment with Mimo">
         <AnimatePresence>

@@ -112,7 +112,7 @@ export default function Profile() {
     ['Conversation style', tone || 'Not chosen'],
   ];
 
-  return <main className="mimo-ui profile-page" aria-label="Your profile">
+  return <main className="mimo-ui profile-page mimo-page-container" aria-label="Your profile">
     <div className="profile-sheet">
       <header className="profile-person">
         <img

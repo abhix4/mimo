@@ -9,6 +9,7 @@ const features = [
 
 export default function Features() {
   return <main className="mimo-ui meadow-features">
+    <div className="mimo-page-container">
     <h1 className="sr-only">Features</h1>
     <div className="meadow-feature-list">
       {features.map(([Icon, name, description]) => <article key={name}>
@@ -16,5 +17,6 @@ export default function Features() {
       </article>)}
     </div>
     <Login />
+    </div>
   </main>;
 }

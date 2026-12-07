@@ -1,5 +1,4 @@
-.conversations-page { padding: 1.5rem 1rem 2rem; }
-.conversations-content { width: 100%; max-width: 80rem; margin: 0 auto; }
+.conversations-page { padding-block: 1.5rem 2rem; }
 .conversations-note { max-width: 40rem; margin: 0 0 1.5rem; color: #315c43; font-size: .9rem; line-height: 1.6; }
 .conversations-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
 .conversations-list > li { display: flex; align-items: center; gap: .25rem; padding: .75rem; border: 1px solid #cdddbd; border-bottom-width: 3px; border-radius: 1.5rem; background: #fffcf3; }
@@ -16,6 +15,12 @@
 .conversations-loading > p { margin: 0; }
 .conversations-page { position: relative; isolation: isolate; }
 .conversations-page::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(250 246 235 / 18%); pointer-events: none; }
+@media (max-width: 650px) {
+  .conversations-note { font-size: 1rem; line-height: 1.6; }
+  .conversation-summary strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+  .conversation-summary time { font-size: .8125rem; line-height: 1.5; }
+  .conversation-open { padding: .5rem .25rem; }
+}
 .authenticated-landscape:has(.conversations-page) > .mimo-ui > .world-header {
   position: relative;
   isolation: isolate;

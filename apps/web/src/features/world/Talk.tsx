@@ -68,7 +68,7 @@ export default function Talk() {
         if (error) throw error;
       }}
     />
-    <main className="mimo-ui talk-page" aria-label="Talk with Mimo">
+    <main className="mimo-ui talk-page mimo-page-container" aria-label="Talk with Mimo">
     <div className="talk-panel">
 
       <div ref={history} className="talk-history" onScroll={event => {
