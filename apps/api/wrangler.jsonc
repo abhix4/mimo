@@ -12,5 +12,5 @@
     "producers": [{ "binding": "INDEXING_QUEUE", "queue": "wishper-indexing" }],
     "consumers": [{ "queue": "wishper-indexing", "max_batch_size": 10, "max_concurrency": 1 }]
   },
-  "triggers": { "crons": ["* * * * *"] }
+  "triggers": { "crons": ["0 * * * *"] }
 }
