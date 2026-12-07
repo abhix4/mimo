@@ -11,9 +11,9 @@ export async function indexThoughts(env: Bindings, thoughtId: string) {
     try {
       if (task.operation === 'delete') await env.VECTORIZE.deleteByIds([task.thought_id]);
       else {
-        const thought = await env.DB.prepare('SELECT content, content_version FROM thoughts WHERE id = ? AND created_by = ?').bind(task.thought_id, task.user_id).first<{ content: string; content_version: number }>();
+        const thought = await env.DB.prepare('SELECT title, content, content_version FROM thoughts WHERE id = ? AND created_by = ?').bind(task.thought_id, task.user_id).first<{ title: string; content: string; content_version: number }>();
         if (!thought || thought.content_version !== task.version) continue;
-        const values = await embed(thought.content, env);
+        const values = await embed(thought.title ? thought.title + '\n\n' + thought.content : thought.content, env);
         await env.VECTORIZE.upsert([{ id: task.thought_id, values, metadata: { createdBy: task.user_id, thoughtId: task.thought_id, version: task.version } }]);
       }
       await env.DB.batch([

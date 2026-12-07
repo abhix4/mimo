@@ -126,3 +126,180 @@ describe('onboarding profiles', () => {
     expect(await (await asUser('invalid-profile').request('/profile', {}, bindings)).json()).toEqual({ profile: null });
   });
 });
+
+describe('chat journal retrieval', () => {
+  async function reflectAs(userId: string, vectorQuery = vi.fn().mockResolvedValue({ matches: [] })) {
+    const { reflectionRoutes } = await import('../src/modules/reflection/routes');
+    const run = vi.fn().mockImplementation(async model => model.includes('bge')
+      ? { data: [[0.1, 0.2]] }
+      : { response: 'I found your journal entry.' });
+    const configured = { ...bindings, AI: { run }, VECTORIZE: { query: vectorQuery } } as unknown as Bindings;
+    const router = new Hono<AppEnv>();
+    router.use('*', async (c, next) => { c.set('userId', userId); await next(); });
+    router.route('/chat', reflectionRoutes);
+    const response = await router.request('/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'What did I write?' }),
+    }, configured);
+    return { response, run };
+  }
+
+  it('supplies saved entries before their vectors are indexed', async () => {
+    await saveThought(bindings, 'chat-pending', 'I visited the botanical garden.');
+    await saveThought(bindings, 'chat-stranger', 'A private entry from another account.');
+    const { response, run } = await reflectAs('chat-pending');
+    expect(response.status).toBe(200);
+    const body = await response.json() as { result: { content: string }[] };
+    expect(body.result.map(entry => entry.content)).toEqual(['I visited the botanical garden.']);
+    const prompt = run.mock.calls.at(-1)![1].messages[1].content;
+    expect(prompt).toContain('botanical garden');
+    expect(prompt).not.toContain('private entry');
+  });
+
+  it('uses current D1 content and rejects foreign vector matches', async () => {
+    const own = (await saveThought(bindings, 'chat-owner', 'Old note'))![0];
+    const other = (await saveThought(bindings, 'chat-other', 'Private note'))![0];
+    await saveThought(bindings, 'chat-owner', 'Updated note', own.id);
+    const query = vi.fn().mockResolvedValue({ matches: [{ id: own.id }, { id: other.id }] });
+    const { response } = await reflectAs('chat-owner', query);
+    const body = await response.json() as { result: { content: string }[] };
+    expect(body.result.map(entry => entry.content)).toEqual(['Updated note']);
+    expect(query.mock.calls[0][1].filter).toEqual({ createdBy: 'chat-owner' });
+  });
+
+  it('keeps saved entries available when vector search fails', async () => {
+    await saveThought(bindings, 'chat-search-down', 'A walk by the river.');
+    const { response } = await reflectAs('chat-search-down', vi.fn().mockRejectedValue(new Error('Unavailable')));
+    expect(response.status).toBe(200);
+    const body = await response.json() as { result: { content: string }[] };
+    expect(body.result[0].content).toBe('A walk by the river.');
+  });
+});
+
+describe('Mimo conversation requests', () => {
+  it('combines signed-in preferences, journal evidence, and history for a follow-up', async () => {
+    const { reflectionRoutes } = await import('../src/modules/reflection/routes');
+    await saveThought(bindings, 'mimo-context-owner', 'I walked by the river after work.');
+    await env.DB.prepare("INSERT INTO user_profiles (user_id, name, age, gender, gender_description, goals, visit_reason, expression_style, conversation_tone, setup_completed_at, updated_at) VALUES (?, ?, NULL, NULL, '', ?, ?, ?, ?, 1, 1)")
+      .bind('mimo-context-owner', 'Alex', '["Make time to reflect"]', 'calm', 'conversation', 'gentle').run();
+    const run = vi.fn().mockImplementation(async model => model.includes('bge')
+      ? { data: [[0.1]] } : { response: 'You wrote about walking by the river.' });
+    const router = new Hono<AppEnv>();
+    router.use('*', async (c, next) => { c.set('userId', 'mimo-context-owner'); await next(); });
+    router.route('/chat', reflectionRoutes);
+    const response = await router.request('/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'Where was that?', history: [{ role: 'user', content: 'I went for a walk.' }, { role: 'assistant', content: 'How did it feel?' }] }),
+    }, { ...bindings, AI: { run }, VECTORIZE: { query: vi.fn().mockResolvedValue({ matches: [] }) } } as unknown as Bindings);
+    expect(response.status).toBe(200);
+    const messages = run.mock.calls.at(-1)![1].messages;
+    const packet = JSON.parse(messages[1].content);
+    expect(packet.preferences.conversationTone).toBe('gentle');
+    expect(packet.journalEntries[0].content).toContain('river');
+    expect(messages.at(-1).content).toBe('Where was that?');
+    expect(messages.some((message: { content: string }) => message.content === 'How did it feel?')).toBe(false);
+  });
+
+  it('allows casual conversation without entries when semantic retrieval is unavailable', async () => {
+    const { reflectionRoutes } = await import('../src/modules/reflection/routes');
+    const run = vi.fn().mockImplementation(async model => {
+      if (model.includes('bge')) throw new Error('Embedding unavailable');
+      return { response: 'Hey! I was enjoying a little patch of sunshine.' };
+    });
+    const router = new Hono<AppEnv>();
+    router.use('*', async (c, next) => { c.set('userId', 'mimo-new-user'); await next(); });
+    router.route('/chat', reflectionRoutes);
+    const response = await router.request('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: 'Hey Mimo!' }) }, { ...bindings, AI: { run } } as unknown as Bindings);
+    expect(response.status).toBe(200);
+    const body = await response.json() as { result: unknown[]; refinedResponse: { response: string } };
+    expect(body.result).toEqual([]);
+    expect(body.refinedResponse.response).toContain('Hey!');
+  });
+});
+
+describe('journal content formats', () => {
+  it('keeps legacy text plain and round-trips formatted entries', async () => {
+    const plain = (await saveThought(bindings, 'format-owner', 'Literal **stars** and <words>'))![0];
+    expect(plain.contentFormat).toBe('plain');
+    expect(plain.content).toBe('Literal **stars** and <words>');
+    const rich = (await saveThought(bindings, 'format-owner', '# My day\n\nA **small win**.', undefined, 'markdown'))![0];
+    expect(rich.contentFormat).toBe('markdown');
+    await saveThought(bindings, 'format-owner', '## Updated\n\n- A thought', rich.id, 'markdown');
+    const entries = await listThoughts(bindings, 'format-owner');
+    expect(entries.find(entry => entry.id === rich.id)).toMatchObject({ contentFormat: 'markdown', content: '## Updated\n\n- A thought' });
+    expect(entries.find(entry => entry.id === plain.id)?.content).toBe('Literal **stars** and <words>');
+  });
+});
+
+describe('journal names', () => {
+  it('saves titles and preserves them when an older client omits the field', async () => {
+    const saved = (await saveThought(bindings, 'title-owner', 'An evening walk.', undefined, 'markdown', 'Evening notes'))![0];
+    expect(saved.title).toBe('Evening notes');
+    const edited = (await saveThought(bindings, 'title-owner', 'An updated walk.', saved.id, 'markdown'))![0];
+    expect(edited.title).toBe('Evening notes');
+    const cleared = (await saveThought(bindings, 'title-owner', 'An updated walk.', saved.id, 'markdown', ''))![0];
+    expect(cleared.title).toBe('');
+    expect((await listThoughts(bindings, 'another-user')).some(entry => entry.id === saved.id)).toBe(false);
+  });
+});
+
+describe('journal emojis', () => {
+  it('defaults old entries and persists emoji changes without losing them on legacy edits', async () => {
+    const original = (await saveThought(bindings, 'emoji-owner', 'A thought.'))![0];
+    expect(original.emoji).toBe('📔');
+    const edited = (await saveThought(bindings, 'emoji-owner', 'A thought.', original.id, 'plain', 'Evening', '🌙'))![0];
+    expect(edited.emoji).toBe('🌙');
+    const legacy = (await saveThought(bindings, 'emoji-owner', 'Updated thought.', original.id))![0];
+    expect(legacy.emoji).toBe('🌙');
+    expect(legacy.title).toBe('Evening');
+  });
+});
+
+describe('journal carrot rewards', () => {
+  async function balance(user: string) {
+    const row = await bindings.DB.prepare('SELECT COALESCE(SUM(carrots), 0) AS carrots FROM journal_rewards WHERE user_id = ?').bind(user).first<{ carrots: number }>();
+    return row!.carrots;
+  }
+  it('awards five per creation and none for edits, deletion, or failed updates', async () => {
+    const journal = (await saveThought(bindings, 'reward-owner', 'A new journal'))![0];
+    expect(await balance('reward-owner')).toBe(5);
+    await saveThought(bindings, 'reward-owner', 'Edited', journal.id);
+    expect(await balance('reward-owner')).toBe(5);
+    expect(await saveThought(bindings, 'reward-owner', 'Missing', 'missing')).toBeNull();
+    expect(await balance('reward-owner')).toBe(5);
+    await removeThought(bindings, 'reward-owner', journal.id);
+    expect(await balance('reward-owner')).toBe(5);
+    expect(await balance('other-reward-owner')).toBe(0);
+  });
+
+  it('does not duplicate an entry or award on concurrent create retries', async () => {
+    const creationId = crypto.randomUUID();
+    const create = () => saveThought(bindings, 'reward-retry', 'One entry', undefined, 'plain', '', '📔', creationId);
+    const results = await Promise.all([create(), create()]);
+    expect(results[0]![0].id).toBe(creationId);
+    expect(results[1]![0].id).toBe(creationId);
+    expect((await listThoughts(bindings, 'reward-retry')).length).toBe(1);
+    expect(await balance('reward-retry')).toBe(5);
+    await expect(saveThought(bindings, 'reward-retry', 'Changed request', undefined, 'plain', '', '📔', creationId)).rejects.toMatchObject({ status: 409 });
+    await removeThought(bindings, 'reward-retry', creationId);
+    expect(await create()).toBeNull();
+    expect(await balance('reward-retry')).toBe(5);
+    expect(await saveThought(bindings, 'reward-stranger', 'One entry', undefined, 'plain', '', '📔', creationId)).toBeNull();
+    expect(await balance('reward-stranger')).toBe(0);
+  });
+
+  it('rolls back journal creation if the reward cannot be recorded', async () => {
+    await bindings.DB.prepare("CREATE TRIGGER fail_reward BEFORE INSERT ON journal_rewards WHEN NEW.user_id = 'reward-failure' BEGIN SELECT RAISE(ABORT, 'test failure'); END").run();
+    try {
+      await expect(saveThought(bindings, 'reward-failure', 'Should roll back')).rejects.toThrow();
+      expect(await listThoughts(bindings, 'reward-failure')).toEqual([]);
+      expect(await balance('reward-failure')).toBe(0);
+    } finally {
+      await bindings.DB.prepare('DROP TRIGGER fail_reward').run();
+    }
+  });
+
+  it('protects the balance endpoint with authentication', async () => {
+    expect((await app.request('/api/rewards', {}, bindings)).status).toBe(401);
+  });
+});

@@ -1,11 +1,17 @@
 import { Hono } from 'hono';
-import { profileSchema, type UserProfile } from '@wishper/contracts';
+import { profileSchema } from '@wishper/contracts';
 import type { AppEnv } from '../../env';
-interface ProfileRow { name: string; age: number | null; gender: UserProfile['gender']; gender_description: string; goals: string; visit_reason: UserProfile['visitReason']; expression_style: UserProfile['expressionStyle']; conversation_tone: UserProfile['conversationTone'] }
+import { getProfile } from './service';
 export const profileRoutes = new Hono<AppEnv>();
-profileRoutes.get('/', async c => {
-  const row = await c.env.DB.prepare('SELECT name, age, gender, gender_description, goals, visit_reason, expression_style, conversation_tone FROM user_profiles WHERE user_id = ?').bind(c.get('userId')).first<ProfileRow>();
-  return c.json({ profile: row ? { name: row.name, age: row.age, gender: row.gender, genderDescription: row.gender_description, goals: JSON.parse(row.goals), visitReason: row.visit_reason, expressionStyle: row.expression_style, conversationTone: row.conversation_tone } : null });
+profileRoutes.get('/', async c => c.json({ profile: await getProfile(c.env, c.get('userId')) }));
+profileRoutes.get('/counts', async c => {
+  const userId = c.get('userId');
+  const counts = await c.env.DB.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM conversations WHERE user_id = ?1) AS conversations,
+      (SELECT COUNT(*) FROM thoughts WHERE created_by = ?1) AS journals
+  `).bind(userId).first<{ conversations: number; journals: number }>();
+  return c.json(counts ?? { conversations: 0, journals: 0 });
 });
 profileRoutes.put('/', async c => {
   const parsed = profileSchema.parse(await c.req.json());

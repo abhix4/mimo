@@ -8,7 +8,7 @@ describe('reflection response generation', () => {
     const env = { AI: { run } } as unknown as Bindings;
     await expect(answer('Hello', '[]', env)).resolves.toEqual({ response: 'Hello from Mimo.' });
     expect(run.mock.calls[0][0]).toBe('@cf/meta/llama-3.1-8b-instruct-fast');
-    expect(run.mock.calls[0][1].messages[1].content).toContain('Hello');
+    expect(run.mock.calls[0][1].messages.at(-1).content).toContain('Hello');
   });
 
   it.each([{}, { response: '' }, { response: '   ' }])('rejects empty model output %j', async result => {

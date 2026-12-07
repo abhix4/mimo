@@ -9,12 +9,13 @@ thoughtRoutes.get('/', async c => {
   return c.json(await listThoughts(c.env, c.get('userId'), limit, offset));
 });
 thoughtRoutes.post('/', async c => {
-  const { content } = createThoughtSchema.parse(await c.req.json());
-  return c.json(await saveThought(c.env, c.get('userId'), content), 201);
+  const { content, contentFormat, title, emoji, creationId } = createThoughtSchema.parse(await c.req.json());
+  const result = await saveThought(c.env, c.get('userId'), content, undefined, contentFormat, title, emoji, creationId);
+  return result ? c.json(result, 201) : c.json({ error: 'This creation request is no longer available. Start a new entry.' }, 409);
 });
 thoughtRoutes.patch('/:id', async c => {
-  const { content } = createThoughtSchema.parse(await c.req.json());
-  const result = await saveThought(c.env, c.get('userId'), content, c.req.param('id'));
+  const { content, contentFormat, title, emoji } = createThoughtSchema.parse(await c.req.json());
+  const result = await saveThought(c.env, c.get('userId'), content, c.req.param('id'), contentFormat, title, emoji);
   return result ? c.json(result) : c.json({ error: 'Thought not found' }, 404);
 });
 thoughtRoutes.delete('/:id', async c => (await removeThought(c.env, c.get('userId'), c.req.param('id'))) ? c.json({ message: 'Successfully deleted' }) : c.json({ error: 'Thought not found' }, 404));

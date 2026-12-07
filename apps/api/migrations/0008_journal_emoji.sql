@@ -1,0 +1,1 @@
+ALTER TABLE thoughts ADD COLUMN emoji TEXT NOT NULL DEFAULT '📔';
