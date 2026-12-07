@@ -153,6 +153,35 @@ Before using remote bindings, log in with `pnpm --filter @wishper/api exec wrang
 
 The migrations support an existing original `thoughts` table: the first creates it if missing, the second adds versioning and queues existing thoughts for indexing. Back up a production database before migration. No remote migrations or deployments are performed by workspace build commands.
 
+## GitHub Actions CI and API deployment
+
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`. It installs the pinned pnpm version and Node 22, checks the frozen lockfile, typechecks every package, runs frontend tests and API tests in local Workers runtimes, and builds the frontend plus a dry-run Worker bundle. It does not need Cloudflare or Supabase credentials and does not publish anything. Require the `Typecheck, test, and build` check in your branch rules if merges must wait for CI.
+
+Vercel continues to deploy the frontend through its existing Git integration. These workflows do not change Vercel's deployment timing or make Vercel wait for CI.
+
+The separate `Deploy API` workflow is started from GitHub's Actions tab. It deploys only the repository's default branch, reruns CI against the selected commit, and serializes production deployments without cancelling one in progress.
+
+Before the first API deployment:
+
+1. Complete the Cloudflare provisioning above and confirm the D1 ID in `apps/api/wrangler.jsonc` points to the intended production database.
+2. Set the Worker secret once with `pnpm --filter @wishper/api exec wrangler secret put SUPABASE_ANON_KEY` if your Supabase project uses legacy HS256 tokens. Use the public anon/publishable key. The workflow preserves existing Worker secrets; it does not upload `.dev.vars`.
+3. In GitHub repository **Settings → Environments**, create `production` and configure the following values. Repository-level Actions secrets and variables also work as fallbacks.
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | A Cloudflare Worker deployment token scoped to your account; include D1 edit access if applying migrations |
+| Variable | `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account ID |
+| Variable | `WEB_ORIGIN` | Your production frontend HTTPS origin, without a trailing slash |
+| Variable | `SUPABASE_URL` | Your Supabase HTTPS project origin, without a trailing slash |
+
+The workflow passes the two production URLs to Wrangler explicitly, so the local development origin in the checked-in configuration is not deployed by this workflow. Keep Cloudflare credentials in GitHub secrets, never in a `VITE_*` variable.
+
+Commit and push the workflow files to `main`, then open **Actions → Deploy API → Run workflow**, select the default branch, and run it. Enable `apply_migrations` only after reviewing pending D1 migrations and backing up an existing production database. It is off by default. A failed migration stops the deployment; migrations are not automatically rolled back if the subsequent deployment fails. With migrations off, apply any required schema changes separately before deploying code that depends on them.
+
+After the workflow succeeds, use the Worker URL printed in its deployment log as Vercel's `VITE_BASE_URL`, then redeploy the frontend. Check `/health`, sign in, and save a journal entry. Routine API deployments use the same workflow; resource creation remains a one-time setup task.
+
+Workflow references: [GitHub reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows) and [Wrangler deployment](https://developers.cloudflare.com/workers/wrangler/commands/workers/).
+
 ## Remaining product work
 
 Add user-facing source links, pagination controls, AI rate limits, and end-to-end testing against configured services before production launch. A future companion belongs in `apps/web/src/features/companion` and can react to journal events while using the existing reflection API.

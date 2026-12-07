@@ -1,0 +1,78 @@
+name: Deploy API
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_migrations:
+        description: Apply reviewed pending migrations to production D1 before deploying
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-production
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy Cloudflare Worker
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate deployment configuration
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          node <<'NODE'
+          for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'WEB_ORIGIN', 'SUPABASE_URL']) {
+            if (!process.env[name]) throw new Error(`Configure ${name} in GitHub's production environment.`);
+          }
+          for (const name of ['WEB_ORIGIN', 'SUPABASE_URL']) {
+            const value = process.env[name];
+            const url = new URL(value);
+            if (url.protocol !== 'https:' || url.origin !== value) {
+              throw new Error(`${name} must be an HTTPS origin without a trailing slash or path.`);
+            }
+          }
+          NODE
+      - name: Apply reviewed production migrations
+        if: inputs.apply_migrations
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: pnpm exec wrangler d1 migrations apply idea-vault --remote
+      - name: Deploy API
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: >-
+          pnpm exec wrangler deploy
+          --var "WEB_ORIGIN:$WEB_ORIGIN"
+          --var "SUPABASE_URL:$SUPABASE_URL"
