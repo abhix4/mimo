@@ -135,3 +135,6 @@
   height: auto;
   white-space: normal;
 }
+@media (max-width: 650px) {
+  .meadow-login-dialog .meadow-dialog-copy { font-size: 1rem; line-height: 1.65; }
+}

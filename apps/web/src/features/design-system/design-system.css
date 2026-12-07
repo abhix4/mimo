@@ -1,5 +1,4 @@
 .mimo-system-page { min-height: 100svh; background: var(--mimo-cream); }
-.mimo-system-container { max-width: 1100px; padding-inline: clamp(1rem, 4vw, 3rem); margin: auto; }
 .mimo-system-container .mimo-navigation { border-bottom: 1px solid var(--mimo-border); }
 .mimo-system-container .mimo-navigation a { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .mimo-system-intro { max-width: 660px; padding: 4rem 0 2rem; }

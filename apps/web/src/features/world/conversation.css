@@ -19,7 +19,7 @@
 .world-thinking-dots i, .world-mascot-thinking i { width: 5px; height: 5px; background: var(--mimo-forest); border-radius: 50%; animation: world-thinking-dot 1.3s ease-in-out infinite; }
 .world-thinking-dots i:nth-child(2), .world-mascot-thinking i:nth-child(2) { animation-delay: 160ms; }.world-thinking-dots i:nth-child(3), .world-mascot-thinking i:nth-child(3) { animation-delay: 320ms; }
 .world-mascot-thinking { position: absolute; left: 23%; top: 12%; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 4px; width: 45px; height: 33px; border: 1px solid var(--mimo-border); border-radius: 15px 15px 4px 15px; background: var(--mimo-cream); }
-.world-thought-area { width: min(640px, 100%); }
+
 .world-quick-replies { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; min-height: 49px; padding-bottom: 0.75rem; }
 .world-quick-replies .mimo-button { min-height: 34px; padding: 0.4rem 0.75rem; border-radius: var(--mimo-radius-pill); font-size: 0.7rem !important; border-width: 1px; box-shadow: 0 2px 0 #93ad8080; }
 .world-composer .mimo-field textarea { min-height: 66px; padding: 1.1rem 4.5rem 1.1rem 1.4rem; border: 2px solid #93ad80; border-radius: 28px; background: var(--mimo-cream); font-size: 0.95rem; line-height: 1.5; box-shadow: 0 3px 0 #7d98664d; }
@@ -154,11 +154,53 @@
 }
 
 .world-quick-replies:empty { display: none; }
-.world-thought-area { width: min(36rem, 100%); }
+
 .world-conversation-tools { flex-wrap: wrap; }
 .world-conversation-tools > span { display: none; }
 .world-thought-note { margin-top: 0.75rem; }
 @media (max-height: 720px) and (max-width: 650px) {
   .world-header .mimo-navigation { gap: 0.35rem; }
   .world-mascot-place { width: 180px; }
+}
+
+@media (max-width: 650px) {
+  .world-quick-replies {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .world-quick-replies::-webkit-scrollbar { display: none; }
+  .world-quick-replies .mimo-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .world-conversation-tools,
+  .world-conversation-error,
+  .world-thought-note {
+    display: none;
+  }
+  .world-dialogue.world-conversation-dialogue { width: 100%; max-width: 30rem; padding: 1rem 1.25rem; }
+  .world-dialogue .world-typewriter-visual { font-size: 1rem; line-height: 1.6; }
+  .world-dialogue .world-dialogue-name { font-size: .75rem; }
+  .world-conversation-tools .mimo-button {
+    min-height: 44px;
+    max-width: 100%;
+    padding: .6rem .75rem;
+    font-size: .875rem !important;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .world-quick-replies .mimo-button { padding-inline: .85rem; font-size: .75rem !important; }
+  .world-composer .mimo-field textarea { font-size: 1rem; line-height: 1.5; }
+  .world-thought-note {
+    padding: .5rem .75rem;
+    border-radius: .85rem;
+    background: rgb(255 252 244 / 94%);
+    color: #344b3a;
+    font-size: .8125rem;
+    line-height: 1.5;
+    max-width: none;
+  }
 }

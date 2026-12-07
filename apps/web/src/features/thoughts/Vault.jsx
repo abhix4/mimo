@@ -113,7 +113,7 @@ export default function Vault() {
       }}
     />
     <main className="mimo-journal-page min-h-screen pb-12">
-    <div className="max-w-7xl mx-auto px-4">
+    <div className="mimo-page-container">
       <h1 className="sr-only">Journals</h1>
       {!editor && searchOpen && <div className="journal-search-wrap"><input type="search" aria-label="Search journals" placeholder="Search your journals…" value={search} onChange={event => setSearch(event.target.value)} autoFocus /><button type="button" aria-label="Close journal search" onClick={closeSearch}>×</button></div>}
       {editor && <section ref={editorBox} className="journal-compose-box" aria-label="Journal editor">

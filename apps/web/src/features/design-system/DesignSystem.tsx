@@ -9,7 +9,7 @@ export default function DesignSystem() {
   const [choice, setChoice] = useState('gentle');
   const [name, setName] = useState('');
   const [progress, setProgress] = useState(2);
-  return <main className="mimo-ui mimo-system-page"><div className="mimo-system-container">
+  return <main className="mimo-ui mimo-system-page"><div className="mimo-system-container mimo-page-container">
     <Navigation><Link to="/onboarding/preview">Meet Mimo <ArrowRight size={16} /></Link></Navigation>
     <header className="mimo-system-intro"><p className="mimo-system-eyebrow">A little field guide</p><h1>Made for softer days.</h1><p>Mimo’s visual foundation: friendly shapes, room to breathe, and the feeling of a little world that’s happy to see you.</p></header>
     <section className="mimo-system-section" aria-labelledby="colors"><h2 id="colors">Colors from our little world</h2><div className="mimo-swatches">{colors.map(([label, token, hex]) => <div key={token}><div className="mimo-swatch" style={{ background: `var(--mimo-${token})` }} /><strong>{label}</strong><code>{hex}</code></div>)}</div><p className="mimo-system-note">Pastels set the mood. Forest and ink carry text and controls; cream keeps surfaces warm.</p></section>

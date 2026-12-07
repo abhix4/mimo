@@ -6,7 +6,6 @@
     #b0dff4 var(--onboarding-scenery) center bottom / cover no-repeat;
 }
 .mimo-onboarding-container {
-  width: min(76%, 70rem);
   min-height: 0;
   box-sizing: border-box;
   gap: .75rem;
@@ -294,15 +293,11 @@
   font-size: .825rem;
 }
 
-@media (max-width: 850px) {
-  .mimo-onboarding-container { width: calc(100% - 2rem); }
-}
 @media (max-width: 650px) {
   .mimo-onboarding,
   .App.authenticated-landscape .mimo-onboarding {
     --onboarding-scenery: url('../../assets/landscape-portrait.png');
   }
-  .mimo-onboarding-container { width: calc(100% - 1rem); }
   .app-viewport .mimo-onboarding-container > .mimo-onboarding-form { flex: 1; }
   .mimo-onboarding .mimo-navigation { min-height: 52px; }
   .mimo-onboarding .mimo-wordmark { font-size: 1.5rem; }
@@ -341,7 +336,7 @@
   .mimo-companion-glitter { display: none; }
   .mimo-companion-heart { width: 19px; right: 7%; }
   .mimo-question h1 { font-size: clamp(1.6rem, 6vw, 2rem); }
-  .mimo-question-description { margin-top: .4rem; font-size: .82rem; }
+  .mimo-question-description { margin-top: .5rem; font-size: 1rem; line-height: 1.6; }
   .mimo-name-answer, .mimo-answer-options, .mimo-gender-description { margin-top: .7rem; }
   .mimo-onboarding .mimo-field input { font-size: 1rem; }
   .mimo-answer-options { gap: .5rem; }
@@ -350,8 +345,11 @@
   .mimo-answer-options--compact .mimo-choice { min-height: 48px; }
   .mimo-answer-options .mimo-choice-icon { width: 34px; height: 34px; }
   .mimo-answer-options .mimo-choice-copy { min-width: 0; }
-  .mimo-answer-options .mimo-choice-title { font-size: .9rem; }
-  .mimo-answer-options .mimo-choice-description { font-size: .8rem; }
+  .mimo-answer-options .mimo-choice-title { font-size: 1rem; line-height: 1.4; }
+  .mimo-answer-options .mimo-choice-description { font-size: .875rem; line-height: 1.5; }
+  .mimo-answer-options--compact { grid-template-columns: minmax(0, 1fr); }
+  .mimo-answer-options--compact .mimo-choice { min-height: 52px; }
+  .mimo-welcome-preferences li { font-size: .875rem; line-height: 1.5; }
   .mimo-onboarding-footer { margin-inline: .85rem; padding-block: .55rem .7rem; }
   .mimo-footer-hint { display: none; }
   .mimo-footer-actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .35rem; }
@@ -359,7 +357,7 @@
     min-width: 0;
     min-height: 46px;
     padding: .3rem .45rem;
-    font-size: .8rem;
+    font-size: .9375rem;
   }
   .mimo-footer-actions > .mimo-button--ghost,
   .mimo-footer-actions > .mimo-button--primary { width: 100%; white-space: normal; }

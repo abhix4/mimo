@@ -5,7 +5,7 @@ import Login from '../auth/Login';
 export default function Landing() {
   return (
     <div className="min-h-screen relative overflow-hidden bg-[#e6e9ff] bg-cover bg-center bg-no-repeat meadow-landing" style={{ backgroundImage: `url(${meadow})` }}>
-      <div className="landing-content relative pt-32 pb-20 px-4 z-10">
+      <div className="landing-content mimo-page-container relative pt-32 pb-20 z-10">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="gap-3 flex flex-col items-center justify-center max-w-[700px] m-auto">
             <img src="/mimo.png" alt="Mimo, your journaling companion" width="1536" height="1024" className="w-56 sm:w-64 h-auto object-contain" fetchPriority="high" />

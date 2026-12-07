@@ -55,7 +55,7 @@ export default function Conversations() {
   }
 
   return <main className="mimo-ui conversations-page" aria-label="Your conversations">
-    <div className="conversations-content">
+    <div className="conversations-content mimo-page-container">
       <h1 className="sr-only">Your conversations</h1>
       <p className="conversations-note">Your little chats with Mimo, saved here. Revisit one anytime, or delete it and its messages.</p>
       {error && <div className="conversations-error" role="alert"><p>{error}</p>{!selected && <Button variant="secondary" size="small" disabled={loading} onClick={() => void load()}>Try again</Button>}</div>}
