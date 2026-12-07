@@ -1,0 +1,30 @@
+.conversations-page { padding: 1.5rem 1rem 2rem; }
+.conversations-content { width: 100%; max-width: 80rem; margin: 0 auto; }
+.conversations-note { max-width: 40rem; margin: 0 0 1.5rem; color: #315c43; font-size: .9rem; line-height: 1.6; }
+.conversations-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.conversations-list > li { display: flex; align-items: center; gap: .25rem; padding: .75rem; border: 1px solid #cdddbd; border-bottom-width: 3px; border-radius: 1.5rem; background: #fffcf3; }
+.conversation-open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 1rem; padding: .5rem; border-radius: 1rem; color: #315c43; }
+.conversation-open:hover { background: #edf4df; }
+.conversation-open:focus-visible { outline: 3px solid #41634b; outline-offset: 2px; }
+.conversation-summary { flex: 1; min-width: 0; }
+.conversation-summary strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.conversation-summary time { display: block; margin-top: .25rem; color: #708365; font-size: .75rem; }
+.conversations-empty, .conversations-error { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.5rem; margin-bottom: 1rem; border-radius: 1.5rem; background: #fffcf3; color: #41634b; }
+@media (max-width: 650px) { .conversations-list { grid-template-columns: minmax(0, 1fr); } .conversation-open { gap: .65rem; } }
+
+.conversations-loading { min-height: 22rem; }
+.conversations-loading > p { margin: 0; }
+.conversations-page { position: relative; isolation: isolate; }
+.conversations-page::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(250 246 235 / 18%); pointer-events: none; }
+.authenticated-landscape:has(.conversations-page) > .mimo-ui > .world-header {
+  position: relative;
+  isolation: isolate;
+}
+.authenticated-landscape:has(.conversations-page) > .mimo-ui > .world-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(250 246 235 / 18%);
+  pointer-events: none;
+}

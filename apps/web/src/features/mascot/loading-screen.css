@@ -74,3 +74,37 @@
   max-width: 80rem;
   margin-inline: auto;
 }
+
+.mimo-loading-screen {
+  min-height: 100dvh;
+  background: #8ad1f0 url('../../assets/landscape.png') center / cover no-repeat;
+}
+.mimo-loading-art {
+  width: min(55vw, 15rem, 100%);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 8px 0 #315c4314);
+}
+.mimo-loading-screen p {
+  max-width: min(90vw, 34rem);
+  padding: .75rem 1.25rem;
+  border: 1px solid #cbd9bd;
+  border-radius: 999px;
+  background: #fffcf4;
+  color: #41634b;
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  box-shadow: 0 3px 0 #315c4314;
+}
+.mimo-loading-dots { gap: .35rem; padding: .6rem .85rem; border-radius: 999px; background: #fffcf4e8; color: #41634b; }
+.mimo-loading-dots span { width: .38rem; height: .38rem; }
+@media (min-width: 48rem) {
+  .mimo-loading-screen { gap: 1rem; }
+  .mimo-loading-art { width: 16rem; }
+  .mimo-loading-screen p { font-size: 1.3rem; }
+}
+.mimo-loading-art { width: min(78vw, 22rem, 100%); }
+@media (min-width: 48rem) { .mimo-loading-art { width: min(26rem, 42vh); } }
+@media (max-height: 30rem) and (orientation: landscape) { .mimo-loading-art { width: min(13rem, 42svh); } }
+
+@media (max-width: 650px) { .mimo-loading-screen { background-image: url('../../assets/landscape-portrait.png'); background-position: center; } }

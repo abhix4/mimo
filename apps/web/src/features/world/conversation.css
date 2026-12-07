@@ -46,7 +46,16 @@
 @media (max-width: 1050px) and (min-width: 651px) { .world-conversation-dialogue { width: 280px; left: calc(50% + 90px); } }
 @media (max-width: 650px) {
   .world-clearing { display: flex; flex-direction: column; flex: 0 0 auto; gap: 0.5rem; min-height: 0; padding: 1.25rem 0 0; }
-  .world-conversation-dialogue { position: relative; inset: auto; transform: none; width: 100%; max-width: 380px; min-height: 0; padding: 0.85rem 1rem; }
+  .world-conversation-dialogue {
+    position: relative;
+    inset: auto;
+    transform: none;
+    align-self: center;
+    flex-shrink: 0;
+    width: min(380px, 100%);
+    min-height: 0;
+    padding: .85rem 1rem;
+  }
   .world-dialogue .world-typewriter-visual { min-height: 3.8rem; font-size: 0.85rem; line-height: 1.6; }
   .world-typewriter { padding-bottom: 1.25rem; }
   .world-dialogue .world-thought-echo { font-size: 0.6rem; padding-top: 0.35rem; margin-top: 0.25rem; }
@@ -102,7 +111,8 @@
 @media (max-width: 650px) {
   .world-dialogue.world-dialogue--greeting {
     width: min(280px, 100%);
-    margin-bottom: -0.75rem;
+    padding: .75rem 1rem;
+    margin-bottom: .75rem;
   }
 }
 
@@ -134,15 +144,13 @@
 }
 @media (max-width: 650px) {
   .world-dialogue.world-dialogue--greeting::after {
-    left: calc(50% - 20px);
+    left: 50%;
+    transform: translateX(-50%);
   }
 }
 
 @media (min-width: 651px) {
   .world-dialogue.world-dialogue--greeting { top: calc(30% - 12px); }
-}
-@media (max-width: 650px) {
-  .world-dialogue.world-dialogue--greeting { translate: 0 -12px; }
 }
 
 .world-quick-replies:empty { display: none; }

@@ -1,13 +1,8 @@
-import type { Pose } from './controller';
-// Reference-inspired palette. Every part below is an original Canvas path;
-// no bitmap, sprite, trace, pixel mask, or external drawing asset is used.
-export const mimoPalette = {
-  fur: '#F0BFA3', furLight: '#F7D4BC', furShade: '#DDA789',
-  body: '#D69C77', bodyShade: '#C58A65', bodyLight: '#E2B18C',
-  cream: '#FFF1E1', creamShade: '#F8E4CE',
-  earPink: '#F39189', earLight: '#F7B0A2', blush: '#F3A398',
-  ink: '#4D3027', gold: '#F4C34E', lavender: '#B67DAA',
-};
+import { drawEmotes } from './emotes.ts';
+import { mimoPalette } from './minimal.ts';
+import { resolveMimoRig, type MimoRig, type Pose } from './rig.ts';
+
+// All character artwork is drawn from original Canvas paths.
 const tau = Math.PI * 2;
 function ellipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string | CanvasGradient, rotation = 0) {
   c.beginPath(); c.ellipse(x, y, rx, Math.max(0.1, ry), rotation, 0, tau); c.fillStyle = fill; c.fill();
@@ -38,18 +33,75 @@ function ear(c: CanvasRenderingContext2D, x: number, angle: number, bend: number
   c.globalAlpha *= 0.3; ellipse(c, -9 + tip * 0.28, -57, 2.4, 23, mimoPalette.cream, -0.04);
   c.restore();
 }
-function arm(c: CanvasRenderingContext2D, side: -1 | 1, angle: number, curl = 0, shoulderX = 32, shoulderY = -70) {
-  c.save(); c.translate(side * shoulderX, shoulderY); c.rotate(angle);
-  const fill = c.createLinearGradient(-10, 0, 10, 28); fill.addColorStop(0, mimoPalette.body); fill.addColorStop(1, mimoPalette.bodyShade);
-  // Soft elbow bend follows the shoulder without rotating a rigid oval.
-  const bend = Math.sin(angle) * side * 3.5 - Math.sin(curl) * 18;
-  const reach = (1 - Math.cos(curl)) * 18;
-  c.beginPath(); c.moveTo(0, -9);
-  c.bezierCurveTo(-14, -9, -14 + bend, 25 - reach / 2, -8 + bend, 36 - reach);
-  c.bezierCurveTo(-4 + bend, 44 - reach, 9 + bend, 42 - reach, 11 + bend, 31 - reach);
-  c.bezierCurveTo(14 + bend, 15, 13, -9, 0, -9);
-  c.fillStyle = fill; c.fill();
-  c.globalAlpha *= 0.22; c.beginPath(); c.moveTo(-6, 10); c.quadraticCurveTo(-8 + bend / 2, 21, -4 + bend, 30 - reach); stroke(c, mimoPalette.cream, 2);
+function arm(c: CanvasRenderingContext2D, side: -1 | 1, angle: number, curl: number, shoulderX: number, shoulderY: number, front = 0) {
+  c.save();
+  c.translate(side * shoulderX, shoulderY);
+  c.rotate(angle);
+  c.scale(side, 1);
+  if (front > 0) {
+    // Reveal the tip first as the paw comes forward, leaving the root tucked in.
+    c.beginPath();
+    c.rect(-50, 5 + (1 - front) * 40, 100, 50);
+    c.clip();
+  }
+
+  // Bend the tapered outline around a short arc instead of hinging the tip.
+  const bendStart = 10, bendLength = 19;
+  const bend = side * curl;
+  const point = (x: number, y: number): [number, number] => {
+    if (y <= bendStart || Math.abs(bend) < .001) return [x, y];
+    const distance = Math.min(y - bendStart, bendLength);
+    const angle = bend * distance / bendLength;
+    const radius = bendLength / bend;
+    const tail = y - bendStart - distance;
+    return [
+      x * Math.cos(angle) - radius * (1 - Math.cos(angle)) - tail * Math.sin(angle),
+      bendStart + radius * Math.sin(angle) + tail * Math.cos(angle) + x * Math.sin(angle),
+    ];
+  };
+  const fur = c.createLinearGradient(-8, 2, 10, 25);
+  fur.addColorStop(0, mimoPalette.bodyLight);
+  fur.addColorStop(.45, mimoPalette.body);
+  fur.addColorStop(1, mimoPalette.bodyShade);
+  c.beginPath();
+  c.moveTo(-2, -8);
+  c.bezierCurveTo(7, -9, 12, 3, ...point(9, 21));
+  c.bezierCurveTo(...point(9, 31), ...point(6, 38), ...point(0, 38));
+  c.bezierCurveTo(...point(-6, 38), ...point(-8, 33), ...point(-8, 24));
+  c.bezierCurveTo(...point(-9, 12), -10, -6, -2, -8);
+  c.closePath();
+  c.fillStyle = fur;
+  c.fill();
+
+  c.globalAlpha *= .25;
+  c.beginPath();
+  c.moveTo(4, 0);
+  c.quadraticCurveTo(7, 8, ...point(4, 17));
+  stroke(c, mimoPalette.cream, 1.3);
+  c.restore();
+}
+function profileLeg(c: CanvasRenderingContext2D, stride: number, lift: number, near: boolean, amount: number) {
+  const hip = near ? -6 : 6;
+  const foot = stride + (near ? -3 : 3);
+  const sole = 3 - lift;
+  const knee = hip * .55 + foot * .45;
+  c.save();
+  c.globalAlpha *= amount;
+  c.beginPath();
+  c.moveTo(hip - 12, -33);
+  c.bezierCurveTo(hip - 16, -21, knee - 11, sole - 9, foot - 9, sole - 4);
+  c.quadraticCurveTo(foot - 8, sole, foot + 2, sole);
+  c.bezierCurveTo(foot + 23, sole + 2, foot + 19, sole - 8, foot + 9, sole - 9);
+  c.quadraticCurveTo(knee + 9, sole - 14, hip + 12, -32);
+  c.closePath();
+  c.fillStyle = near ? mimoPalette.body : mimoPalette.bodyShade;
+  c.fill();
+  if (near) {
+    c.beginPath();
+    c.moveTo(foot + 9, sole - 5);
+    c.quadraticCurveTo(foot + 11, sole - 4, foot + 11, sole - 2);
+    stroke(c, mimoPalette.furLight, 1.4);
+  }
   c.restore();
 }
 function body(c: CanvasRenderingContext2D, p: Pose) {
@@ -65,13 +117,13 @@ function body(c: CanvasRenderingContext2D, p: Pose) {
   c.beginPath();
   c.moveTo(0, chestY);
   c.bezierCurveTo(shoulderWidth, chestY, hipWidth, chestY * 0.43, hipWidth * 0.69, -21);
-  const sole = 3 - p.footTuck * 2.5;
-  c.bezierCurveTo(hipWidth * 0.65, -15, 35, -10, 35, -4);
+  const sole = 3 - p.footTuck * 2.5 - p.profile * 19;
+  c.bezierCurveTo(hipWidth * 0.65, -15, 35, -10, 35, -4 - p.profile * 15);
   c.bezierCurveTo(35, sole, 25, sole, 17, sole);
-  c.bezierCurveTo(9, sole, 6, -2, 4, -6);
-  c.quadraticCurveTo(0, -10, -4, -6);
-  c.bezierCurveTo(-6, -2, -9, sole, -17, sole);
-  c.bezierCurveTo(-25, sole, -35, sole, -35, -4);
+  c.bezierCurveTo(9, sole, 6, -2 - p.profile * 14, 4, -6 - p.profile * 12);
+  c.quadraticCurveTo(0, -10 - p.profile * 9, -4, -6 - p.profile * 12);
+  c.bezierCurveTo(-6, -2 - p.profile * 14, -9, sole, -17, sole);
+  c.bezierCurveTo(-25, sole, -35, sole, -35, -4 - p.profile * 15);
   c.bezierCurveTo(-35, -10, -hipWidth * 0.65, -15, -hipWidth * 0.69, -21);
 
   c.bezierCurveTo(-hipWidth, chestY * 0.43, -shoulderWidth, chestY, 0, chestY);
@@ -91,23 +143,35 @@ function body(c: CanvasRenderingContext2D, p: Pose) {
   c.fillStyle = belly;
   c.fill();
   c.save();
-  c.globalAlpha *= 0.25;
+  c.globalAlpha *= 0.25 * (1 - p.profile);
   for (const side of [-1, 1]) {
+    const footX = side * 24;
     c.beginPath();
-    c.moveTo(side * 24, sole - 6);
-    c.quadraticCurveTo(side * 22, sole - 4, side * 23, sole - 2);
+    c.moveTo(footX, sole - 6);
+    c.quadraticCurveTo(footX - side * 2, sole - 4, footX - side, sole - 2);
     stroke(c, mimoPalette.cream, 1.5);
   }
   c.restore();
 }
+function heart(c: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  c.save(); c.translate(x, y); c.scale(size, size);
+  c.beginPath(); c.moveTo(0, .85);
+  c.bezierCurveTo(-2, -.28, -1.06, -1.55, 0, -.57);
+  c.bezierCurveTo(1.06, -1.55, 2, -.28, 0, .85);
+  c.fillStyle = '#D95D72'; c.fill(); c.restore();
+}
 function eye(c: CanvasRenderingContext2D, x: number, p: Pose) {
   // A single deforming outline, rather than two eyes crossfading. The upper
   // and lower lids converge into a smiling arc or a relaxed closed lid.
-  const smile = Math.max(0, Math.min(1, p.eyeSmile));
+  const smile = Math.min(1, p.eyeSmile + (x > 0 ? p.wink : 0));
   const open = Math.max(0, Math.min(1.1, p.eyeOpen)) * (1 - smile);
   const center = 2 * (1 - open), arch = -7 * smile + 3 * (1 - smile) * (1 - open);
   const halfHeight = 1.5 + open * 6.8, halfWidth = 5.8 + (1 - open) * 1.1;
-  c.save(); c.translate(x + p.gazeX, p.gazeY);
+  c.save();
+  c.globalAlpha *= x > 0 ? 1 - p.profile : 1;
+  c.translate(x + p.gazeX + p.profile * (x < 0 ? 43 : 0), p.gazeY);
+  c.save();
+  c.globalAlpha *= 1 - Math.max(p.hearts, p.starEyes);
   c.beginPath(); c.moveTo(-halfWidth, center);
   c.bezierCurveTo(-halfWidth, center + arch - halfHeight, halfWidth, center + arch - halfHeight, halfWidth, center);
   c.bezierCurveTo(halfWidth, center + arch + halfHeight, -halfWidth, center + arch + halfHeight, -halfWidth, center);
@@ -119,8 +183,20 @@ function eye(c: CanvasRenderingContext2D, x: number, p: Pose) {
     c.restore();
   }
   c.restore();
+  if (p.hearts > 0) {
+    c.save(); c.globalAlpha *= p.hearts; heart(c, 0, 0, 6); c.restore();
+  }
+  if (p.starEyes > 0) {
+    c.save(); c.globalAlpha *= p.starEyes;
+    ellipse(c, 0, 0, 7, 8, mimoPalette.ink);
+    spark(c, 0, 0, 5.5, 1); c.restore();
+  }
+  c.restore();
 }
 function mouth(c: CanvasRenderingContext2D, p: Pose) {
+  c.save();
+  c.translate(28 * p.profile, 0);
+  c.scale(1 - p.profile * .25, 1);
   c.save();
   c.translate(0, -p.noseTwitch * 1.5);
   c.beginPath(); c.moveTo(-5.5, 10);
@@ -133,6 +209,8 @@ function mouth(c: CanvasRenderingContext2D, p: Pose) {
   c.beginPath(); c.moveTo(0, 15 - p.noseTwitch * 1.5); c.lineTo(0, 21);
   stroke(c, mimoPalette.ink, 2.6);
   const open = Math.max(0, p.mouthOpen);
+  c.save();
+  c.globalAlpha *= 1 - p.roundMouth;
   if (open > 0.001) {
     c.save();
     c.beginPath(); c.moveTo(-11, 21); c.quadraticCurveTo(0, 26, 11, 21); c.bezierCurveTo(10, 21 + 25 * open, -10, 21 + 25 * open, -11, 21); c.closePath();
@@ -141,10 +219,18 @@ function mouth(c: CanvasRenderingContext2D, p: Pose) {
     c.restore();
   }
   c.beginPath(); c.moveTo(-11, 21); c.quadraticCurveTo(-6, 21 + p.mouthSmile * 8, 0, 21); c.quadraticCurveTo(6, 21 + p.mouthSmile * 8, 11, 21); stroke(c, mimoPalette.ink, 3);
+  c.restore();
+  if (p.roundMouth > 0) {
+    c.globalAlpha *= p.roundMouth;
+    ellipse(c, 0, 23, 3 + open * 5, 2 + open * 7, mimoPalette.ink);
+  }
+  c.restore();
 }
-function head(c: CanvasRenderingContext2D, p: Pose) {
-  c.save(); c.translate(p.headX, -122 + p.headY - 84 * (p.scaleY - 1)); c.rotate(p.headTilt);
-  ear(c, -26, p.leftEar, p.leftEarBend); ear(c, 26, p.rightEar, p.rightEarBend);
+function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
+  c.save(); c.translate(p.headX, rig.headY); c.rotate(p.headTilt);
+  c.scale(rig.headScaleX, 1);
+  ear(c, -26 + p.profile * 16, p.leftEar, p.leftEarBend);
+  ear(c, 26 - p.profile * 22, p.rightEar, p.rightEarBend);
   const fur = c.createRadialGradient(-10, -22, 2, 0, 0, 72); fur.addColorStop(0, mimoPalette.furLight); fur.addColorStop(0.75, mimoPalette.fur); fur.addColorStop(1, mimoPalette.furShade);
   c.beginPath();
   c.moveTo(0, -48);
@@ -171,11 +257,18 @@ function head(c: CanvasRenderingContext2D, p: Pose) {
   c.bezierCurveTo(-51, 37, -30, 46, 0, 47);
   c.bezierCurveTo(30, 46, 51, 37, 58, 16);
   stroke(c, mimoPalette.creamShade, 1.6);
+  if (p.profile > 0) {
+    c.save(); c.globalAlpha *= p.profile;
+    ellipse(c, 45, 18, 18, 13, mimoPalette.cream);
+    c.restore();
+  }
   c.save(); c.translate(p.faceX, p.faceY);
   c.save();
   c.globalAlpha *= Math.min(1, p.blush);
   for (const side of [-1, 1]) {
-    const x = side * 39;
+    c.save();
+    if (side < 0) c.globalAlpha *= 1 - p.profile;
+    const x = side * (39 - p.profile * 8);
     const cheek = c.createRadialGradient(x, 19, 1, x, 20, 13);
     cheek.addColorStop(0, mimoPalette.blush);
     cheek.addColorStop(1, '#F3A39855');
@@ -183,40 +276,65 @@ function head(c: CanvasRenderingContext2D, p: Pose) {
     for (const [dx, dy, radius] of [[-4, 0, 1.25], [0, -2, 1.45], [4, 1, 1.1]]) {
       ellipse(c, x + side * dx, 20 + dy, radius, radius, '#FFF1E1B3');
     }
+    c.restore();
   }
   c.restore();
-  ellipse(c, -24, -17 - p.browRaise * 3, 7, 3, mimoPalette.cream, -0.12 - p.browRaise * 0.12);
-  ellipse(c, 24, -17 - p.browRaise, 7, 3, mimoPalette.cream, 0.12);
+  ellipse(c, -24 + p.profile * 43, -17 - p.browRaise * 3, 7, 3, mimoPalette.cream, -0.12 - p.browRaise * 0.12 + p.anger * .6);
+  c.save(); c.globalAlpha *= 1 - p.profile;
+  ellipse(c, 24, -17 - p.browRaise, 7, 3, mimoPalette.cream, 0.12 - p.anger * .6);
+  c.restore();
   eye(c, -24, p); eye(c, 24, p);
   if (p.browConcern > 0) { c.save(); c.globalAlpha *= p.browConcern * 0.8; c.beginPath(); c.moveTo(-32, -12); c.quadraticCurveTo(-24, -13, -18, -18); c.moveTo(32, -12); c.quadraticCurveTo(24, -13, 18, -18); stroke(c, '#98654C', 2.8); c.restore(); }
   mouth(c, p);
+  if (p.tears > 0) {
+    c.save(); c.globalAlpha *= p.tears;
+    for (const side of [-1, 1]) {
+      const x = side * 29;
+      c.beginPath(); c.moveTo(x, 8);
+      c.bezierCurveTo(x, 15, x + side * 11, 21, x + side * 7, 27);
+      c.bezierCurveTo(x + side * 2, 33, x - side * 7, 23, x, 8);
+      c.fillStyle = '#6FB9D5'; c.fill();
+    }
+    c.restore();
+  }
   c.restore(); c.restore();
 }
 function spark(c: CanvasRenderingContext2D, x: number, y: number, size: number, amount: number) {
   c.save(); c.globalAlpha *= amount; c.translate(x, y); c.fillStyle = mimoPalette.gold;
   c.beginPath(); c.moveTo(0, -size); c.quadraticCurveTo(1, -1, size, 0); c.quadraticCurveTo(1, 1, 0, size); c.quadraticCurveTo(-1, 1, -size, 0); c.quadraticCurveTo(-1, -1, 0, -size); c.fill(); c.restore();
 }
-function details(c: CanvasRenderingContext2D, p: Pose) {
-  if (p.sparkles > 0) {
-    const spread = p.sparkleSpread;
-    spark(c, 82 + spread * 15, -175 - spread * 19, 9, p.sparkles);
-    spark(c, -79 - spread * 19, -134 - spread * 25, 6, p.sparkles);
-    spark(c, 74 + spread * 18, -98 - spread * 15, 5, p.sparkles * (1 - spread * 0.45));
-  }
-  if (p.thought > 0) { c.save(); c.globalAlpha *= p.thought; c.beginPath(); c.moveTo(72, -178); c.bezierCurveTo(70, -193, 94, -193, 92, -178); c.bezierCurveTo(92, -170, 82, -172, 82, -163); stroke(c, mimoPalette.lavender, 5); ellipse(c, 82, -154, 2.5, 2.5, mimoPalette.lavender); c.restore(); }
-  if (p.sleep > 0) { c.save(); c.globalAlpha *= p.sleep; for (const [x, y, s] of [[71, -145, 9], [87, -170, 12]]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x + s, y + s); stroke(c, mimoPalette.lavender, 2.5); } c.restore(); }
-}
 /** Draw one complete vector character in a fixed, feet-anchored coordinate rig. */
-export function drawMimo(c: CanvasRenderingContext2D, p: Pose, width: number, height: number) {
-  const scale = height * 0.84 / 270;
-  c.save(); c.translate(width / 2, height * 0.91); c.scale(scale, scale);
+export function drawMimo(c: CanvasRenderingContext2D, p: Pose, x: number, y: number, scale: number) {
+  const rig = resolveMimoRig(p);
+  c.save(); c.translate(x, y); c.scale(scale, scale);
   ellipse(c, 0, 2, 44 * p.shadowScale, 5 * p.shadowScale, `rgba(65,99,75,${p.shadowOpacity})`);
   c.translate(p.x, p.y); c.rotate(p.rotation);
+  if (p.profile > 0) {
+    c.save(); c.globalAlpha *= p.profile;
+    ellipse(c, -41, -29, 12, 11, mimoPalette.creamShade);
+    c.restore();
+    profileLeg(c, -p.stride, p.leftFootLift, false, p.profile);
+  }
+  const { leftShoulderX, rightShoulderX, shoulderY } = rig;
+  arm(c, -1, p.leftArm, p.leftPawCurl, leftShoulderX, shoulderY);
+  if (p.profile < 1) {
+    c.save();
+    c.globalAlpha *= 1 - p.profile;
+    arm(c, 1, p.rightArm, p.rightPawCurl, rightShoulderX, shoulderY);
+    c.restore();
+  }
+  c.save();
+  c.scale(rig.torsoScaleX, 1);
   body(c, p);
-  const shoulderX = 32 * p.scaleX;
-  const shoulderY = -70 * p.scaleY;
-  arm(c, -1, p.leftArm, 0, shoulderX, shoulderY);
-  arm(c, 1, p.rightArm, p.rightPawCurl, shoulderX, shoulderY);
-  head(c, p);
-  details(c, p); c.restore();
+  c.restore();
+  if (p.profile > 0) profileLeg(c, p.stride, p.rightFootLift, true, p.profile);
+  if (p.leftPawFront > 0) {
+    arm(c, -1, p.leftArm, p.leftPawCurl, leftShoulderX, shoulderY, p.leftPawFront);
+  }
+  const rightFront = Math.max(p.profile, p.rightPawFront);
+  if (rightFront > 0) {
+    arm(c, 1, p.rightArm, p.rightPawCurl, rightShoulderX, shoulderY, rightFront);
+  }
+  head(c, p, rig);
+  drawEmotes(c, p); c.restore();
 }

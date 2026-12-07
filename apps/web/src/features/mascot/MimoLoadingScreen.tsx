@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotionPreference } from '../../components/ui/mimo/useReducedMotion';
 import type { MimoHandle } from './MimoMascot';
 import { MimoMascot } from './MimoMascot';
+import meadow from '../../assets/landscape.png';
+import meadowPortrait from '../../assets/landscape-portrait.png';
 import './loading-screen.css';
 
 export default function MimoLoadingScreen({ message = 'Getting your space readyâ€¦' }: { message?: string }) {
@@ -20,6 +22,8 @@ export default function MimoLoadingScreen({ message = 'Getting your space readyâ
 
   return (
     <main className="mimo-loading-screen">
+      <link rel="preload" as="image" href={meadow} fetchPriority="high" media="(min-width: 651px)" />
+      <link rel="preload" as="image" href={meadowPortrait} fetchPriority="high" media="(max-width: 650px)" />
       <div className="mimo-loading-content">
       <div className="mimo-loading-art" aria-hidden="true">
         <MimoMascot ref={mascot} expression={reducedMotion ? 'happy' : 'idle'} />

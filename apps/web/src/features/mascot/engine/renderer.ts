@@ -1,5 +1,8 @@
-import { MascotController, interpolatePoses, type Expression } from './controller';
-import { drawMimo } from './drawing';
+import type { MascotController } from './controller';
+import { drawMimo } from './mimo';
+import { mimoGeometry } from './mimo/minimal';
+import { interpolatePoses } from './mimo/pose';
+import type { Expression } from './mimo/rig';
 
 /** Native Canvas renderer. No image loading, sprite extraction, or React. */
 export class MascotRenderer {
@@ -74,7 +77,7 @@ export class MascotRenderer {
       if (snapshot.pose.state !== this.lastExpression) { this.lastExpression = snapshot.pose.state; this.onExpression?.(snapshot.pose.state); }
       this.context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
       this.context.clearRect(0, 0, this.width, this.height);
-      drawMimo(this.context, pose, this.width, this.height);
+      drawMimo(this.context, pose, this.width / 2, this.height * .91, this.height * .84 / mimoGeometry.height);
       if (!this.hasDrawn) { this.hasDrawn = true; this.resolveReady(); }
     }
     if (!this.reducedMotion) this.frameId = requestAnimationFrame(this.tick);

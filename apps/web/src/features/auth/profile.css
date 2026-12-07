@@ -1,90 +1,244 @@
 .profile-page {
   width: 100%;
-  max-width: 80rem;
+  max-width: 60rem;
   margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem) 4rem;
-  text-align: left;
+  padding: clamp(.75rem, 2vw, 1.5rem) clamp(.85rem, 3vw, 2.5rem) max(.75rem, env(safe-area-inset-bottom));
+  container: profile / size;
+  scrollbar-width: none;
 }
+.profile-page::-webkit-scrollbar { display: none; }
+
 .profile-sheet {
-  background: #fffcf4;
-  border: 1px solid #d6decb;
-  border-radius: 1.5rem;
-  padding: clamp(1.5rem, 4vw, 3rem);
+  display: grid;
+  gap: .75rem;
 }
+
+.profile-person,
+.profile-panel {
+  min-width: 0;
+  border: 1px solid #cbd8bd;
+  border-bottom: 3px solid #b7cba8;
+  border-radius: 1.5rem;
+  background: var(--mimo-paper);
+}
+
 .profile-person {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid #dce2d3;
+  gap: 1rem;
+  padding: clamp(.85rem, 2vw, 1.5rem);
+  background: #edf4e2;
 }
 .profile-photo {
-  width: 80px;
-  height: 80px;
+  width: clamp(48px, 8vw, 72px);
+  aspect-ratio: 1;
+  border: 3px solid var(--mimo-paper);
   border-radius: 50%;
   object-fit: cover;
-  background: #e2ecd6;
+  background: #d8e7c9;
   flex-shrink: 0;
 }
 .profile-person > div { min-width: 0; }
 .profile-person h1 {
-  font-family: var(--mimo-font-display);
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-  line-height: 1.2;
-  color: #28583c;
+  margin: 0;
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 .profile-person p {
-  margin-top: 0.4rem;
-  color: #64705e;
-  font-size: 0.9rem;
+  margin: .3rem 0 0;
+  color: var(--mimo-muted);
+  font-size: .875rem;
   overflow-wrap: anywhere;
 }
+.profile-person .profile-joined {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 0 auto;
+  padding: .55rem .85rem;
+  border: 1px solid #c9d9bb;
+  border-radius: 1rem;
+  background: var(--mimo-paper);
+}
+.profile-joined svg { flex-shrink: 0; }
+.profile-joined time { color: var(--mimo-forest); font-weight: 700; }
+
+.profile-view-switch {
+  display: flex;
+  gap: .25rem;
+  justify-self: start;
+  max-width: 100%;
+  padding: .25rem;
+  border: 1px solid #cbd8bd;
+  border-radius: 1rem;
+  background: var(--mimo-paper);
+}
+.profile-view-switch button {
+  min-height: 36px;
+  padding: .25rem .85rem;
+  border-radius: .75rem;
+  color: var(--mimo-forest);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.profile-view-switch button:hover { background: #eaf2e0; }
+.profile-view-switch button[aria-pressed="true"] { background: var(--mimo-sage); }
+
 .profile-sections {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: clamp(2rem, 6vw, 5rem);
-  padding-top: 2rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
 }
-.profile-sections h2 {
-  margin-bottom: 1.25rem;
-  font-family: var(--mimo-font-body);
-  font-size: 1rem;
+.profile-sections .profile-panel,
+.profile-details-panel {
+  align-self: stretch;
+  padding: clamp(.75rem, 2.4vw, 1.25rem);
+}
+.profile-panel h2 {
+  margin: 0 0 .85rem;
+  font-size: 1.35rem;
+  color: var(--mimo-forest);
+}
+.profile-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+  margin-bottom: .35rem;
+}
+.profile-panel-header h2 {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin: 0;
+}
+.profile-section-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.profile-activity-count {
+  padding: .15rem .45rem;
+  border-radius: 999px;
+  background: #eaf2e0;
+  color: var(--mimo-forest);
+  font: 700 .75rem/1.35 var(--mimo-font-body);
+  font-variant-numeric: tabular-nums;
+}
+.profile-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 38px;
+  padding: .25rem .55rem;
+  border-radius: .65rem;
+  color: var(--mimo-forest);
+  font-size: .8rem;
   font-weight: 700;
-  color: #28583c;
 }
+.profile-all-link:hover, .profile-conversation-link:hover { background: #eaf2e0; }
+
+.profile-activity-list,
+.profile-goals-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.profile-activity-list > li + li { border-top: 1px solid #e4e9d9; }
+.profile-activity-row {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .35rem;
+  color: var(--mimo-forest);
+  font-size: .9rem;
+}
+.profile-conversation-link { border-radius: .65rem; }
+.profile-activity-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.profile-journal-title > span { margin-inline-end: .5rem; }
+.profile-activity-row time {
+  flex-shrink: 0;
+  color: var(--mimo-muted);
+  font-size: .75rem;
+}
+.profile-activity-row svg { flex-shrink: 0; }
+.profile-activity-error { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; }
+
 .profile-information { margin: 0; }
 .profile-information > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 1rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid #e6e9df;
+  gap: .7rem;
   align-items: baseline;
+  padding: .5rem 0;
 }
-.profile-information > div:first-child { padding-top: 0; }
-.profile-information > div:last-child { border-bottom: 0; }
-.profile-information dt { color: #64705e; font-size: 0.875rem; }
-.profile-information dd { margin: 0; font-size: 0.95rem; color: #30432f; overflow-wrap: anywhere; line-height: 1.55; }
-.profile-goals-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.85rem;
-}
+.profile-information > div + div { border-top: 1px solid #e4e9d9; }
+.profile-information dt, .profile-unset { color: var(--mimo-muted); font-size: .875rem; }
+.profile-information dd { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.profile-goals-list { display: flex; flex-wrap: wrap; gap: .5rem; }
 .profile-goals-list li {
-  border-left: 3px solid #9dbd81;
-  padding: 0.5rem 0 0.5rem 1rem;
-  color: #30432f;
-  font-size: 0.95rem;
-  line-height: 1.5;
+  padding: .4rem .75rem;
+  border-radius: .85rem;
+  background: #eaf2e0;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
 }
-.profile-unset { color: #64705e; font-size: 0.9rem; }
-@media (max-width: 650px) {
-  .profile-sections { grid-template-columns: 1fr; gap: 2rem; }
-  .profile-person { gap: 1rem; padding-bottom: 1.5rem; }
-  .profile-photo { width: 64px; height: 64px; }
-  .profile-sections { padding-top: 1.5rem; }
-  .profile-information > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0.75rem; }
+
+@container profile (max-width: 630px) {
+  .profile-sections { grid-template-columns: 1fr; }
+  .profile-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .3rem .65rem;
+  }
+  .profile-photo { grid-row: span 2; }
+  .profile-person .profile-joined {
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: .75rem;
+  }
+  .profile-person h1, .profile-person div > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .profile-view-switch { justify-self: stretch; }
+  .profile-view-switch button { flex: 1; padding-inline: .35rem; }
+  .profile-activity-list > li:nth-child(n + 3) { display: none; }
+}
+
+@container profile (max-height: 380px) {
+  .profile-sheet, .profile-sections { gap: .45rem; }
+  .profile-person, .profile-sections .profile-panel, .profile-details-panel { padding: .55rem .75rem; }
+  .profile-photo { width: 42px; }
+  .profile-section-icon { width: 30px; height: 30px; }
+  .profile-activity-row { min-height: 34px; padding-block: .3rem; }
+  .profile-activity-list > li:nth-child(n + 3) { display: none; }
+  .profile-information > div { padding-block: .3rem; }
+}
+
+@container profile (max-height: 315px) {
+  .profile-activity-list > li:nth-child(n + 2) { display: none; }
+}
+
+@container profile (max-width: 340px) {
+  .profile-panel-header h2 { gap: .4rem; font-size: 1.15rem; }
+  .profile-section-icon { width: 30px; height: 30px; }
+  .profile-all-link { padding-inline: .25rem; }
 }

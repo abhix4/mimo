@@ -11,7 +11,11 @@ export function useConversation(live = false) {
     if (!pending) return;
     let active = true;
     if (live) {
-      reflect(pending.text).then(({ data }) => {
+      const history = (conversation?.moments ?? []).slice(-4).flatMap(moment => [
+        { role: 'user' as const, content: moment.thought.slice(0, 3000) },
+        { role: 'assistant' as const, content: moment.reply.text.slice(0, 3000) },
+      ]);
+      reflect(pending.text, history).then(({ data }) => {
         const text = data.refinedResponse?.response?.trim();
         if (!text) throw new Error('Empty response');
         if (active) dispatch({ type: 'reply', id: pending.id, reply: { text, suggestions: [] } });

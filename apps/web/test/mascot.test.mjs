@@ -2,7 +2,36 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MascotController, expressionNames, interpolatePoses } from '../src/features/mascot/engine/controller.ts';
 import { sampleHop, hopDuration, hopTiming } from '../src/features/mascot/engine/motion.ts';
+import { sampleMimoPose } from '../src/features/mascot/engine/mimo/pose.ts';
 const controller = () => new MascotController({ now: 0, random: () => 0 });
+test('curiosity and thinking keep distinct emotes through blinks and transitions', () => {
+  const curious = sampleMimoPose('curious', 'curious', 500, 500, false);
+  const blink = sampleMimoPose('blink', 'curious', 100, 600, false);
+  const thinking = sampleMimoPose('thinking', 'thinking', 500, 500, false);
+  assert.equal(curious.question, 1);
+  assert.equal(curious.thought, 0);
+  assert.equal(blink.question, 1);
+  assert.equal(thinking.question, 0);
+  assert.equal(thinking.thought, 1);
+  const transition = interpolatePoses(curious, thinking, .5);
+  assert.ok(transition.question > 0 && transition.question < 1);
+  assert.ok(transition.thought > 0 && transition.thought < 1);
+});
+test('sleep emotes rise in both sleep states and remain visible and still with reduced motion', () => {
+  for (const state of ['sleep', 'sleepy']) {
+    const start = sampleMimoPose(state, state, 100, 100, false);
+    const later = sampleMimoPose(state, state, 1500, 1500, false);
+    assert.notEqual(start.snoreRise, later.snoreRise);
+    for (const time of [0, 800, 3200, 10000]) {
+      const still = sampleMimoPose(state, state, time, time, true);
+      assert.equal(still.sleep, 1);
+      assert.equal(still.snoreRise, 0);
+      assert.equal(still.emoteMotion, 0);
+      assert.equal(still.emoteBob, 0);
+      assert.equal(still.emotePulse, 1);
+    }
+  }
+});
 test('every expression produces finite procedural joint controls', () => {
   for (const expression of expressionNames) {
     const c = controller(); c.setState(expression, 1);

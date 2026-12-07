@@ -4,8 +4,10 @@ Mimo is drawn directly with Canvas 2D paths, ellipses, Bézier curves, and subtl
 
 ## Structure
 
-- `engine/drawing.ts`: the character artwork and reference-inspired palette. The rig has separate ears, head, eyes, eyebrows, nose, mouth, arms, body, belly, and feet. All drawing uses a fixed logical coordinate system anchored at the feet.
-- `engine/controller.ts`: framework-independent expression timing and continuous joint/face values. It handles blinks, breathing, ear movement, hops, giggles, idle variations, expression interruptions, local pointer attention, and reduced motion. Numeric controls interpolate over 240ms with face-first, head-following, ear-tip-last easing; interrupted transitions start at the currently visible pose.
+- `engine/mimo/minimal.ts` and `engine/mimo/rig.ts`: Mimo's palette, rest dimensions, pose contract, and resolved attachment points. The rig uses local coordinates with the floor at zero.
+- `engine/mimo/pose.ts`: samples poses from elapsed time and interpolates their controls. Dialogue transitions have their own timing, and can be interrupted from the current pose.
+- `engine/mimo/index.ts`: the character's Canvas drawing entry point. `drawMimo` draws a resolved pose at a caller-supplied foot position and scale. It draws the paws behind the torso, then reveals the front portions needed for gestures.
+- `engine/controller.ts`: owns the action clock, temporary expressions, blinks, hop queue, pointer attention, and reduced-motion state. It samples the character rig without needing a canvas.
 - `engine/motion.ts`: deterministic anticipation, eased hop, impact/settling springs, head/ear lag, shadow response, and diminishing celebration bounces. All curves use elapsed time rather than frame counts.
 - `engine/renderer.ts`: native `requestAnimationFrame` drawing capped at 60 draws/second. It draws one interpolated character, rather than crossfading multiple images. There is no sprite atlas or bitmap-processing pipeline.
 - `MimoMascot.tsx`: React lifecycle and accessibility adapter. React passes semantic states/events to the engine; it does not render animation frames.

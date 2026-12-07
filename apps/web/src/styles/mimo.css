@@ -56,3 +56,9 @@
 .mimo-field textarea { width: 100%; min-height: 60px; padding: 0.875rem 1rem; border: 2px solid var(--mimo-border); border-radius: var(--mimo-radius-md); background: var(--mimo-paper); color: var(--mimo-ink); resize: none; line-height: 1.5; }
 .mimo-field textarea:focus { border-color: var(--mimo-forest); }
 .mimo-field textarea::placeholder { color: #6c7762; }
+
+/* Keep text fields visually calm while they are being edited. */
+.mimo-ui input:focus-visible,
+.mimo-ui textarea:focus-visible,
+.App input:focus-visible,
+.App textarea:focus-visible { outline: none; }

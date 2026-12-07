@@ -317,3 +317,20 @@
   display: block !important;
   margin: 0 auto 1rem;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .journal-title-card { transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-color 180ms ease; }
+  .journal-title-card:hover { transform: translateY(-3px); border-color: #9eb68b; }
+  .world-page-link, .world-header .world-nav-links .mimo-button { transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease; }
+  .world-page-link:hover, .world-header .world-nav-links .mimo-button:hover:not(:disabled) { transform: translateY(-2px); }
+  .journal-search-wrap { transition: border-color 160ms ease, box-shadow 160ms ease; }
+  .journal-search-wrap:focus-within { border-color: #91aa7e; box-shadow: 0 0 0 3px #91aa7e22; }
+  .conversation-open, .conversations-list > li { transition: transform 160ms ease, background-color 160ms ease; }
+  .conversations-list > li:hover { transform: translateY(-2px); }
+  .mimo-button:active:not(:disabled) { transition-duration: 70ms; }
+}
+
+@media (max-width: 650px) {
+  .App.authenticated-landscape { background-image: url('../assets/landscape-portrait.png'); background-position: center center; }
+  .mimo-journal-page { background-image: url('../assets/landscape-portrait.png'); background-position: center center; }
+}

@@ -1,13 +1,15 @@
 import AssetIcon from '../../components/AssetIcon';
 import WorldNavigation from '../../components/WorldNavigation';
 import meadow from '../../assets/landscape.png';
+import meadowPortrait from '../../assets/landscape-portrait.png';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ArrowUp, BookHeart, BookOpen, ChevronLeft, ChevronRight, Plus, CalendarDays, Carrot, ChevronDown, Flower2, Heart, Leaf, LogOut, Sparkles, Sprout, Sun, UserRound } from 'lucide-react';
+import { ArrowRight, ArrowUp, BookHeart, BookOpen, ChevronLeft, ChevronRight, Plus, Carrot, ChevronDown, Flower2, Heart, Leaf, LogOut, Sparkles, Sprout, Sun, UserRound } from 'lucide-react';
 import { Button, Dialog, Navigation, AutoResizeTextarea, Tooltip, useReducedMotionPreference } from '../../components/ui/mimo';
 import { useConversation } from './useConversation';
 import { paginateResponse } from './conversation';
 import DialogueText from './DialogueText';
+import { pickHomeGreeting } from './greetings';
 import Memories from './Memories';
 import { MimoMascot, type MimoHandle } from '../mascot/MimoMascot';
 import type { Expression } from '../mascot/engine/controller';
@@ -16,14 +18,9 @@ import './conversation.css';
 
 type Panel = 'calendar' | 'insights' | 'daily' | null;
 interface LittleWorldProps { onSendThought?: (text: string) => void; liveConversation?: boolean; name?: string; onSignOut?: () => Promise<void>; showDailyActivity?: boolean }
-const greetings = [
-  'Oh, hello! I saved you a sunny little spot.',
-  'A tiny hello, just for you. I’m glad you’re here.',
-  'Some days are for growing. Some are just for being.',
-  'Did you know? You’re very good company.',
-];
+const lastGreetingKey = 'wishper.home.lastGreeting';
 const panels = {
-  calendar: { icon: <CalendarDays size={30} />, title: 'A home for your days.', description: 'Your calendar is still growing. Soon, this will be a little place to revisit the moments you’ve tucked away.', label: 'Coming soon' },
+  calendar: { icon: <AssetIcon name="calendar" size={36} />, title: 'A home for your days.', description: 'Your calendar is still growing. Soon, this will be a little place to revisit the moments you’ve tucked away.', label: 'Coming soon' },
   insights: { icon: <Sprout size={30} />, title: 'Little patterns, gentle discoveries.', description: 'This corner is still taking root. It will be a quiet place to get to know your thoughts, without scores or expectations.', label: 'Coming soon' },
   daily: { icon: <Sun size={30} />, title: 'Notice one good little thing.', description: 'The warmth of your drink. A patch of sunlight. A song you love. Take a moment to notice something small around you.', label: 'Today’s little pause' },
 };
@@ -33,12 +30,22 @@ function Cloud({ className }: { className: string }) {
 export default function LittleWorld({ name = 'friend', onSignOut, showDailyActivity = true, liveConversation = false, onSendThought }: LittleWorldProps) {
   const reducedMotion = useReducedMotionPreference();
   const firstName = name.trim().split(/\s+/)[0] || 'friend';
+  const [greeting] = useState(() => {
+    let previous: string | null = null;
+    try { previous = window.sessionStorage.getItem(lastGreetingKey); } catch { /* Storage may be unavailable. */ }
+    return pickHomeGreeting(previous);
+  });
+  useEffect(() => {
+    try { window.sessionStorage.setItem(lastGreetingKey, greeting); } catch { /* Greetings also work without storage. */ }
+  }, [greeting]);
   const [panel, setPanel] = useState<Panel>(null);
   const [reaction, setReaction] = useState(0);
   const [greetingVisible, setGreetingVisible] = useState(true);
+  const [welcoming, setWelcoming] = useState(true);
   useEffect(() => {
     const timer = window.setTimeout(() => setGreetingVisible(false), 5000);
-    return () => window.clearTimeout(timer);
+    const waveTimer = window.setTimeout(() => setWelcoming(false), 2400);
+    return () => { window.clearTimeout(timer); window.clearTimeout(waveTimer); };
   }, []);
   const [thought, setThought] = useState('');
   const conversation = useConversation(liveConversation);
@@ -48,9 +55,9 @@ export default function LittleWorld({ name = 'friend', onSignOut, showDailyActiv
   const composer = useRef<HTMLTextAreaElement>(null);
   const mascot = useRef<MimoHandle>(null);
   const thinking = !!conversation.state.pending;
-  const pages = paginateResponse(conversation.moment?.reply.text ?? greetings[0]);
+  const pages = paginateResponse(conversation.moment?.reply.text ?? greeting);
   const page = Math.min(pageIndex, pages.length - 1);
-  const mascotExpression: Expression = thinking ? 'thinking' : thought.trim() ? 'listening' : typing ? 'talking' : conversation.moment?.reply.expression ?? 'idle';
+  const mascotExpression: Expression = thinking ? 'thinking' : thought.trim() ? 'listening' : typing ? 'talking' : conversation.moment?.reply.expression ?? (welcoming && !conversation.moment ? 'wave' : 'idle');
   const hasConversation = !!(conversation.moment || thinking);
   const suggestions = conversation.moment?.reply.suggestions ?? ['My mind feels full', 'Something small felt good'];
   useEffect(() => { setPageIndex(0); }, [conversation.moment?.id]);
@@ -65,7 +72,7 @@ export default function LittleWorld({ name = 'friend', onSignOut, showDailyActiv
     setThought(''); setPageIndex(0); setTyping(false);
     composer.current?.focus({ preventScroll: true });
   }
-  return <div className={`mimo-ui mimo-world ${hasConversation ? 'is-conversing' : ''}`} data-conversation-state={thinking ? 'thinking' : typing ? 'speaking' : 'ready'} style={{ '--world-background': `url(${meadow})` } as React.CSSProperties}>
+  return <div className={`mimo-ui mimo-world ${hasConversation ? 'is-conversing' : ''}`} data-conversation-state={thinking ? 'thinking' : typing ? 'speaking' : 'ready'} style={{ '--world-background': `url(${meadow})`, '--world-background-mobile': `url(${meadowPortrait})` } as React.CSSProperties}>
     <div className="world-environment" aria-hidden="true"><div className="world-meadow" /><div className="world-daylight" /><Cloud className="world-cloud world-cloud--two" /></div>
     <WorldNavigation name={name} onSignOut={onSignOut} />
     <main className="world-main" aria-labelledby="world-greeting">
@@ -99,9 +106,9 @@ export default function LittleWorld({ name = 'friend', onSignOut, showDailyActiv
           <AutoResizeTextarea ref={composer} className="world-thought-field" label="A thought to share with Mimo" placeholder={thinking ? 'You can keep writing while Mimo thinks…' : 'What’s on your mind?'} name="world-thought" maxHeight={112} maxLength={2000} autoComplete="off" value={thought} aria-describedby="world-composer-help" onChange={event => setThought(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); if (!thinking) sendThought(thought); } }} />
           <Button className="world-send" type="submit" size="icon" aria-label="Share a thought with Mimo" disabled={!thought.trim() || thinking}><ArrowUp size={21} /></Button>
         </form>
-        <div className="world-conversation-tools"><Button variant="ghost" size="small" onClick={() => setMemoriesOpen(true)} aria-haspopup="dialog"><AssetIcon name="journal" size={16} />Little moments</Button><Button variant="ghost" size="small" onClick={startNewConversation} disabled={thinking || !conversation.state.currentId}><Plus size={16} />Fresh thought</Button><span id="world-composer-help">Enter to share · Shift + Enter for a new line</span></div>
+        <div className="world-conversation-tools"><Button variant="ghost" size="small" disabled aria-disabled="true"><AssetIcon name="journal" size={16} />Little moments <span className="world-nav-soon">Soon</span></Button><Button variant="ghost" size="small" onClick={startNewConversation} disabled={thinking || !conversation.state.currentId}><Plus size={16} />Fresh thought</Button><span id="world-composer-help">Enter to share · Shift + Enter for a new line</span></div>
         {conversation.failure && <div role="alert" className="world-conversation-error"><p>Mimo couldn’t get a response. Your thought is ready to retry.</p><Button variant="secondary" size="small" onClick={() => sendThought(conversation.failure!)}>Try again</Button></div>}
-        <p className="world-thought-note">{liveConversation ? 'Replies draw on your saved journal entries.' : 'A make-believe conversation, just for this visit. Nothing is sent or saved.'}</p>
+        <p className="world-thought-note">{onSendThought ? 'Chats are saved to your account. Manage them in Talk.' : liveConversation ? 'Replies draw on your saved journal entries.' : 'A make-believe conversation, just for this visit. Nothing is sent or saved.'}</p>
       </div>
     </main>
 

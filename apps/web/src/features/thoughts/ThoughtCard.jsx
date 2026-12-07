@@ -1,67 +1,60 @@
-import { useEffect, useState } from 'react';
-import { Clock, PencilLine, Trash2, Check, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import AssetIcon from '../../components/AssetIcon';
 import { useSetRecoilState } from 'recoil';
 import { isThoughtUpdated } from '../../app/state';
 import { toast } from 'react-hot-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../../components/ui/alert-dialog';
-import { removeThought, updateThought } from './api';
+import { removeThought } from './api';
 import './journal-cards.css';
 
-export default function ThoughtCard({ time, content, id }) {
-  const [draft, setDraft] = useState(content);
-  const [editing, setEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
+export default function ThoughtCard({ title = '', emoji = '📔', createdAt, id, onEdit, actionsDisabled = false }) {
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const deletingRef = useRef(false);
   const refresh = useSetRecoilState(isThoughtUpdated);
-  useEffect(() => { if (!editing) setDraft(content); }, [content, editing]);
-  const date = new Date(time);
-  const validDate = Number.isFinite(date.getTime());
-  const dateLabel = validDate ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Saved entry';
-
-  async function save() {
-    if (!draft.trim() || saving) return;
-    setSaving(true);
-    try {
-      await updateThought(id, draft);
-      setEditing(false);
-      refresh(value => !value);
-      toast.success('Entry updated');
-    } catch {
-      toast.error('Couldn’t save your entry. Please try again.');
-    } finally {
-      setSaving(false);
-    }
-  }
+  const name = title.trim() || 'Untitled entry';
 
   async function remove() {
+    if (deletingRef.current) return;
+    deletingRef.current = true;
+    setDeleting(true);
+    setDeleteError('');
     try {
       await removeThought(id);
+      setDeleteOpen(false);
       refresh(value => !value);
       toast.success('Entry removed');
     } catch {
-      toast.error('Couldn’t delete your entry. Please try again.');
+      setDeleteError('Couldn’t delete this entry. Please try again.');
+    } finally {
+      deletingRef.current = false;
+      setDeleting(false);
     }
   }
 
-  return <article className="journal-entry">
-    <header className="journal-entry-header">
-      <span className="journal-entry-date"><Clock size={15} aria-hidden="true" /><time dateTime={validDate ? date.toISOString() : undefined}>{dateLabel}</time></span>
-      <div className="journal-entry-actions">
-        <button type="button" aria-label="Edit entry" disabled={editing} onClick={() => setEditing(true)}><PencilLine size={17} /></button>
-        <AlertDialog>
-          <AlertDialogTrigger asChild><button type="button" aria-label="Delete entry" disabled={saving}><Trash2 size={17} /></button></AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader><AlertDialogTitle>Delete this entry?</AlertDialogTitle><AlertDialogDescription>This entry will be permanently removed from your journal.</AlertDialogDescription></AlertDialogHeader>
-            <AlertDialogFooter><AlertDialogCancel>Keep entry</AlertDialogCancel><AlertDialogAction onClick={remove}>Delete entry</AlertDialogAction></AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
-    </header>
-    {editing ? <div className="journal-entry-editor">
-      <textarea aria-label="Edit journal entry" value={draft} maxLength={10000} onChange={event => setDraft(event.target.value)} autoFocus disabled={saving} />
-      <div className="journal-entry-edit-actions">
-        <button type="button" disabled={saving} onClick={() => setEditing(false)}><X size={16} />Cancel</button>
-        <button type="button" disabled={saving || !draft.trim()} onClick={save}><Check size={16} />{saving ? 'Saving…' : 'Save'}</button>
-      </div>
-    </div> : <p className="journal-entry-content">{content}</p>}
+  return <article className="journal-entry journal-title-card">
+    <button className="journal-card-open" type="button" onClick={event => onEdit(event.currentTarget)} disabled={actionsDisabled} aria-label={`Open journal: ${name}`}>
+      <span className="journal-tile-emoji" aria-hidden="true">{emoji}</span>
+      <span className="journal-tile-title">{name}</span>
+      <time className="journal-tile-date" dateTime={createdAt ? new Date(createdAt).toISOString() : undefined}><AssetIcon name="calendar" size={17} />{createdAt ? new Date(createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date unavailable'}</time>
+    </button>
+    <div className="journal-entry-actions">
+      <button type="button" aria-label={`Edit journal: ${name}`} disabled={actionsDisabled} onClick={event => onEdit(event.currentTarget)}><AssetIcon name="writing" size={24} /></button>
+      <AlertDialog open={deleteOpen} onOpenChange={open => { if (!deleting) { setDeleteOpen(open); setDeleteError(''); } }}>
+        <AlertDialogTrigger asChild><button type="button" aria-label={`Delete journal: ${name}`} disabled={actionsDisabled}><AssetIcon name="trash" size={24} /></button></AlertDialogTrigger>
+        <AlertDialogContent className="journal-delete-dialog" onEscapeKeyDown={event => { if (deleting) event.preventDefault(); }}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>
+            <AlertDialogDescription>This permanently deletes the journal and everything written in it.</AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleteError && <p className="journal-delete-error" role="alert">{deleteError}</p>}
+          <AlertDialogFooter className="journal-delete-actions">
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction className="journal-delete-action" disabled={deleting} onClick={event => { event.preventDefault(); void remove(); }}>{deleting ? 'Deleting…' : 'Delete'}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   </article>;
 }

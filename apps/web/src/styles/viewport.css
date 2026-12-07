@@ -1,0 +1,60 @@
+html, body, #root { height: 100%; overflow: hidden; }
+.app-viewport {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.app-viewport .App,
+.app-viewport .App.authenticated-landscape {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.app-viewport .App > .mimo-ui { flex-shrink: 0; }
+.app-route-viewport { flex: 1; min-height: 0; overflow: hidden; }
+.app-viewport .app-route-viewport > *,
+.app-viewport > .mimo-ui,
+.app-viewport > .mimo-loading-screen {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.app-viewport .mimo-world,
+.app-viewport .talk-screen {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+.app-viewport .world-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.app-viewport .world-header { flex-shrink: 0; }
+.app-viewport .talk-page { min-height: 0; }
+.app-viewport .mimo-onboarding-container { height: 100%; min-height: 0; overflow: hidden; }
+.app-viewport .mimo-onboarding-container > .mimo-navigation,
+.app-viewport .mimo-journey-header { flex-shrink: 0; }
+.app-viewport .mimo-onboarding-form { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.app-viewport .meadow-landing { min-height: 0; justify-content: flex-start; }
+.app-viewport .meadow-landing .landing-content { flex-shrink: 0; }
+.app-viewport .landing-footer-row { flex-shrink: 0; }
+.app-viewport .App > .toast { flex: 0 0 0; }
+.app-viewport .journal-compose-box { scroll-margin-top: 1rem; }
+
+.app-viewport .journal-screen {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.journal-screen > .mimo-ui { flex-shrink: 0; }
+.app-viewport .journal-screen > .mimo-journal-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

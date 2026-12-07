@@ -1,0 +1,59 @@
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .landing-content img[fetchpriority="high"], .landing-title, .landing-subtitle, .landing-login-card,
+    .world-mascot-place, .world-thought-area, .profile-person, .profile-sections > section, .profile-details-panel,
+    .meadow-feature-list > article, .journal-grid > .journal-entry, .conversations-list > li,
+    .journal-search-wrap, .journal-compose-box, .journal-loading, .meadow-empty-state,
+    .conversations-empty, .mimo-loading-content
+  ) {
+    animation: mimo-reveal var(--mimo-reveal-duration, 360ms) cubic-bezier(.22, 1, .36, 1)
+      var(--mimo-reveal-delay, 0ms) backwards;
+  }
+
+  :is(.journal-grid, .conversations-list, .profile-sections, .meadow-feature-list) > :nth-child(2) {
+    --mimo-reveal-delay: 35ms;
+  }
+  :is(.journal-grid, .conversations-list, .profile-sections, .meadow-feature-list) > :nth-child(3) {
+    --mimo-reveal-delay: 70ms;
+  }
+  :is(.journal-grid, .conversations-list, .meadow-feature-list) > :nth-child(4) {
+    --mimo-reveal-delay: 105ms;
+  }
+  :is(.journal-grid, .conversations-list, .meadow-feature-list) > :nth-child(n + 5) {
+    --mimo-reveal-delay: 125ms;
+  }
+
+  .landing-title { --mimo-reveal-delay: 60ms; }
+  .landing-subtitle { --mimo-reveal-delay: 100ms; }
+  .landing-login-card { --mimo-reveal-delay: 145ms; }
+  .world-mascot-place { --mimo-reveal-duration: 460ms; }
+  .world-thought-area { --mimo-reveal-delay: 75ms; }
+
+  .talk-message,
+  .talk-welcome {
+    transform-origin: left bottom;
+    animation: mimo-bubble-in 280ms cubic-bezier(.2, .8, .28, 1.15) backwards;
+  }
+  .talk-message-user { transform-origin: right bottom; }
+
+  .world-account-menu[data-state="open"],
+  .journal-emoji-menu[data-state="open"] {
+    transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+    animation: mimo-menu-in 175ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+@keyframes mimo-reveal {
+  from { opacity: .5; translate: 0 9px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes mimo-bubble-in {
+  from { opacity: .45; translate: 0 5px; scale: .97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes mimo-menu-in {
+  from { opacity: 0; scale: .96; }
+  to { opacity: 1; scale: 1; }
+}
