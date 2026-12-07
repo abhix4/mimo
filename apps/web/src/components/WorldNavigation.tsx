@@ -70,12 +70,14 @@ export default function WorldNavigation({ name = 'friend', onSignOut, onReset, r
           {showConversations && (conversationsDisabled
             ? <span className="world-page-link world-page-link--disabled" aria-disabled="true"><AssetIcon name="conversation" size={24} />Conversations</span>
             : <NavLink className="world-page-link" to="/conversations"><AssetIcon name="conversation" size={24} />Conversations</NavLink>)}
+          {(onSearchJournals || onNewEntry) && <div className="world-journal-actions">
           {onSearchJournals && <Tooltip content="Search journals">
             <Button variant="secondary" size="icon" aria-label="Search journals" disabled={searchDisabled} onClick={onSearchJournals}><AssetIcon name="search" size={24} /></Button>
           </Tooltip>}
           {onNewEntry && <Button ref={newEntryRef} variant="secondary" disabled={newEntryDisabled} onClick={event => onNewEntry(event.currentTarget)}>
             <AssetIcon name="newEntry" size={25} />New entry
           </Button>}
+          </div>}
           {onReset && <Tooltip content="Start a new conversation">
             <Button variant="secondary" size="icon" aria-label="Start a new conversation" disabled={resetDisabled} onClick={onReset}><AssetIcon name="glitter" size={25} /></Button>
           </Tooltip>}
