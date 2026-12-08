@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import api from '../../lib/api';
 import AssetIcon from '../../components/AssetIcon';
+import EmptyStateSticker from '../../components/EmptyStateSticker';
 import { Button } from '../../components/ui/mimo';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../../components/ui/alert-dialog';
 import { MimoMascot } from '../mascot/MimoMascot';
@@ -60,7 +61,7 @@ export default function Conversations() {
       <p className="conversations-note">Your little chats with Mimo, saved here. Revisit one anytime, or delete it and its messages.</p>
       {error && <div className="conversations-error" role="alert"><p>{error}</p>{!selected && <Button variant="secondary" size="small" disabled={loading} onClick={() => void load()}>Try again</Button>}</div>}
       {loading && !items.length ? <div className="journal-loading conversations-loading" role="status"><div className="journal-loading-mascot" aria-hidden="true"><MimoMascot expression="thinking" /></div><p>Finding your conversations<span className="thought-loading-dots" aria-hidden="true"><i /><i /><i /></span></p></div>
-        : !items.length && !error ? <div className="conversations-empty"><AssetIcon name="conversation" size={52} /><p>No conversations yet. Mimo’s ready when you are.</p><Link className="world-page-link" to="/talk">Say hello to Mimo</Link></div>
+        : !items.length && !error ? <div className="conversations-empty"><EmptyStateSticker kind="conversations" /><p>No conversations yet. Mimo’s ready when you are.</p><Link className="world-page-link" to="/talk">Say hello to Mimo</Link></div>
         : <ul className="conversations-list">{items.map(item => <li key={item.id}>
           <Link className="conversation-open" to={`/talk/${item.id}`}>
             <AssetIcon name="conversation" size={44} />

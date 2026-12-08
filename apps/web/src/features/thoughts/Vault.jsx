@@ -1,4 +1,5 @@
 import WorldNavigation from '../../components/WorldNavigation';
+import EmptyStateSticker from '../../components/EmptyStateSticker';
 import { supabase } from '../auth/auth';
 import JournalEmojiPicker from './JournalEmojiPicker';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -139,7 +140,7 @@ export default function Vault() {
         <p>Gathering your thoughts<span className="thought-loading-dots" aria-hidden="true"><i /><i /><i /></span></p>
         <span className="sr-only">Loading journal entries</span>
       </div> : loadError ? <div className="meadow-empty-state" role="alert"><p>{loadError}</p><Button variant="secondary" onClick={() => refresh(value => !value)}>Try again</Button></div>
-        : !thoughts.filter(thought => `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(search.trim().toLowerCase())).length && !editor ? <div className="meadow-empty-state"><h3>{search ? 'No journals found' : 'No thoughts yet'}</h3><p>{search ? 'Try another search.' : 'Choose New entry to begin.'}</p></div>
+        : !thoughts.filter(thought => `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(search.trim().toLowerCase())).length && !editor ? <div className="meadow-empty-state"><EmptyStateSticker kind={search ? 'search' : 'journals'} /><h3>{search ? 'No journals found' : 'Nothing here'}</h3><p>{search ? 'Try another search.' : 'Choose New entry to begin.'}</p></div>
         : <div className="journal-grid">
           {thoughts.filter(thought => `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(search.trim().toLowerCase())).map(thought => <ThoughtCard key={thought.id} createdAt={thought.createdAt} title={thought.title} emoji={thought.emoji} content={thought.content} contentFormat={thought.contentFormat} id={thought.id} onEdit={button => openEditor(thought, button)} actionsDisabled={!!editor} />)}
         </div>)}

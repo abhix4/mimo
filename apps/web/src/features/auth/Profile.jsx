@@ -3,9 +3,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useRecoilValue } from 'recoil';
 import { userState } from '../../app/state';
-import AssetIcon from '../../components/AssetIcon';
-import bookSticker from '../../assets/icons/profile-book-sticker.png';
-import conversationSticker from '../../assets/icons/conversation-sticker.png';
+import journalSticker from '../../assets/icons/profile/journal.png';
+import conversationSticker from '../../assets/icons/profile/conversation.png';
+import calendarSticker from '../../assets/icons/profile/calendar.png';
+import profileSticker from '../../assets/icons/profile/profile.png';
+import goalsSticker from '../../assets/icons/profile/goals.png';
+import emptyConversationsSticker from '../../assets/icons/profile/empty-conversations.png';
+import emptyJournalsSticker from '../../assets/icons/profile/empty-journals.png';
+import emptyGoalsSticker from '../../assets/icons/profile/empty-goals.png';
 import { Button } from '../../components/ui/mimo';
 import api from '../../lib/api';
 import { listThoughts } from '../thoughts/api';
@@ -15,10 +20,36 @@ import './profile.css';
 const previewSize = 4;
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 const profileViews = [
-  ['activity', 'Activity'],
-  ['about', 'About you'],
-  ['goals', 'Goals'],
+  ['activity', 'Activity', 'conversation'],
+  ['about', 'About you', 'profile'],
+  ['goals', 'Goals', 'goals'],
 ];
+
+const profileStickers = {
+  journal: journalSticker,
+  conversation: conversationSticker,
+  calendar: calendarSticker,
+  profile: profileSticker,
+  goals: goalsSticker,
+};
+
+const emptyStickers = {
+  conversation: emptyConversationsSticker,
+  journal: emptyJournalsSticker,
+  goals: emptyGoalsSticker,
+};
+
+function ProfileEmptyState({ kind, children }) {
+  return <div className="profile-empty-state">
+    <img src={emptyStickers[kind]} alt="" aria-hidden="true" width="88" height="88" />
+    <p className="profile-unset">{children}</p>
+  </div>;
+}
+
+function ProfileSticker({ name, size = 36 }) {
+  return <img className="profile-sticker" src={profileStickers[name]} alt="" aria-hidden="true"
+    width={size} height={size} style={{ width: size, height: size }} />;
+}
 
 function ActivityDate({ value }) {
   if (value == null) return null;
@@ -31,7 +62,7 @@ function ActivityPanel({ id, title, icon, to, activity, count, empty, onRetry, c
   return <section className="profile-panel" aria-labelledby={id}>
     <header className="profile-panel-header">
       <h2 id={id}>
-        <span className="profile-section-icon"><img src={icon} width="30" height="30" alt="" /></span>
+        <span className="profile-section-icon"><ProfileSticker name={icon} /></span>
         {title}
         {count != null && <span className="profile-activity-count">{count.toLocaleString()}<span className="sr-only"> total</span></span>}
       </h2>
@@ -43,7 +74,7 @@ function ActivityPanel({ id, title, icon, to, activity, count, empty, onRetry, c
         <Button variant="ghost" size="small" onClick={onRetry}>Try again</Button>
       </div>
       : activity.items.length ? <ul className="profile-activity-list">{activity.items.map(children)}</ul>
-      : <p className="profile-unset">{empty}</p>}
+      : <ProfileEmptyState kind={icon}>{empty}</ProfileEmptyState>}
   </section>;
 }
 
@@ -126,17 +157,17 @@ export default function Profile() {
           {user.email && <p>{user.email}</p>}
         </div>
         {session?.user.created_at && <p className="profile-joined">
-          <AssetIcon name="calendar" size={22} />
+          <ProfileSticker name="calendar" size={28} />
           <span>Member since <ActivityDate value={session.user.created_at} /></span>
         </p>}
       </header>
       <div className="profile-view-switch" role="group" aria-label="Profile sections">
-        {profileViews.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+        {profileViews.map(([id, label, sticker]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}><ProfileSticker name={sticker} size={26} />{label}</button>
         ))}
       </div>
       {view === 'activity' && <div className="profile-sections">
-        <ActivityPanel id="profile-conversations" title="Conversations" icon={conversationSticker} to="/conversations" activity={conversations} count={counts?.conversations} empty="No conversations yet." onRetry={() => setConversationRetry(value => value + 1)}>
+        <ActivityPanel id="profile-conversations" title="Conversations" icon="conversation" to="/conversations" activity={conversations} count={counts?.conversations} empty="No conversations yet." onRetry={() => setConversationRetry(value => value + 1)}>
           {conversation => <li key={conversation.id}>
             <Link className="profile-activity-row profile-conversation-link" to={`/talk/${encodeURIComponent(conversation.id)}`}>
               <span>{conversation.title || 'Untitled conversation'}</span>
@@ -145,7 +176,7 @@ export default function Profile() {
             </Link>
           </li>}
         </ActivityPanel>
-        <ActivityPanel id="profile-journals" title="Journals" icon={bookSticker} to="/journals" activity={journals} count={counts?.journals} empty="No journal entries yet." onRetry={() => setJournalRetry(value => value + 1)}>
+        <ActivityPanel id="profile-journals" title="Journals" icon="journal" to="/journals" activity={journals} count={counts?.journals} empty="No journal entries yet." onRetry={() => setJournalRetry(value => value + 1)}>
           {journal => <li className="profile-activity-row" key={journal.id}>
             <span className="profile-journal-title"><span aria-hidden="true">{journal.emoji || '📔'}</span>{journal.title?.trim() || 'Untitled entry'}</span>
             <ActivityDate value={journal.createdAt} />
@@ -153,7 +184,7 @@ export default function Profile() {
         </ActivityPanel>
       </div>}
       {view === 'about' && <section className="profile-panel profile-details-panel" aria-labelledby="profile-about">
-          <h2 id="profile-about">About you</h2>
+          <h2 id="profile-about"><ProfileSticker name="profile" />About you</h2>
           <dl className="profile-information">
             {details.map(([label, value]) => <div key={label}>
               <dt>{label}</dt>
@@ -162,10 +193,10 @@ export default function Profile() {
           </dl>
       </section>}
       {view === 'goals' && <section className="profile-panel profile-details-panel" aria-labelledby="profile-goals">
-          <h2 id="profile-goals">Your goals</h2>
+          <h2 id="profile-goals"><ProfileSticker name="goals" />Your goals</h2>
           {profile?.goals?.length
             ? <ul className="profile-goals-list">{profile.goals.map(goal => <li key={goal}>{goal}</li>)}</ul>
-            : <p className="profile-unset">No goals chosen.</p>}
+            : <ProfileEmptyState kind="goals">No goals chosen.</ProfileEmptyState>}
       </section>}
     </div>
   </main>;
