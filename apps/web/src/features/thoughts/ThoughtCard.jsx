@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import AssetIcon from '../../components/AssetIcon';
+import JournalSticker from './JournalSticker';
 import { useSetRecoilState } from 'recoil';
 import { isThoughtUpdated } from '../../app/state';
 import { toast } from 'react-hot-toast';
@@ -35,7 +36,7 @@ export default function ThoughtCard({ title = '', emoji = '📔', createdAt, id,
 
   return <article className="journal-entry journal-title-card">
     <button className="journal-card-open" type="button" onClick={event => onEdit(event.currentTarget)} disabled={actionsDisabled} aria-label={`Open journal: ${name}`}>
-      <span className="journal-tile-emoji" aria-hidden="true">{emoji}</span>
+      <JournalSticker value={emoji} className="journal-tile-sticker" />
       <span className="journal-tile-title">{name}</span>
       <time className="journal-tile-date" dateTime={createdAt ? new Date(createdAt).toISOString() : undefined}><AssetIcon name="calendar" size={17} />{createdAt ? new Date(createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date unavailable'}</time>
     </button>
