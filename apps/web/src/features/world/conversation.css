@@ -113,6 +113,7 @@
     width: min(280px, 100%);
     padding: .75rem 1rem;
     margin-bottom: .75rem;
+    top: -12px;
   }
 }
 
@@ -150,7 +151,10 @@
 }
 
 @media (min-width: 651px) {
-  .world-dialogue.world-dialogue--greeting { top: calc(30% - 12px); }
+  .world-dialogue.world-dialogue--greeting {
+    top: calc(30% - 48px);
+    left: calc(50% + 109px);
+  }
 }
 
 .world-quick-replies:empty { display: none; }
