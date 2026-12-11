@@ -1,6 +1,6 @@
 .mimo-onboarding,
 .App.authenticated-landscape .mimo-onboarding {
-  --onboarding-scenery: url('../../assets/landscape.png');
+  --onboarding-scenery: url('../../assets/landscape.webp');
   background:
     linear-gradient(rgb(24 48 36 / 24%), rgb(24 48 36 / 24%)),
     #b0dff4 var(--onboarding-scenery) center bottom / cover no-repeat;
@@ -296,7 +296,7 @@
 @media (max-width: 650px) {
   .mimo-onboarding,
   .App.authenticated-landscape .mimo-onboarding {
-    --onboarding-scenery: url('../../assets/landscape-portrait.png');
+    --onboarding-scenery: url('../../assets/landscape-portrait.webp');
   }
   .app-viewport .mimo-onboarding-container > .mimo-onboarding-form { flex: 1; }
   .mimo-onboarding .mimo-navigation { min-height: 52px; }

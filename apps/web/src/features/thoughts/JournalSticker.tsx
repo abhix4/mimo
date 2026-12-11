@@ -1,5 +1,5 @@
 import type { Thought } from '@wishper/contracts';
-import bunnySheet from '../../assets/icons/bunny.png';
+import bunnySheet from '../../assets/icons/bunny.webp';
 import './journal-stickers.css';
 
 // Retain the stored emoji keys for compatibility with existing journals.

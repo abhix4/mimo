@@ -287,12 +287,12 @@
 }
 
 .mimo-journal-page {
-  background: #8ad1f0 url('../assets/landscape.png') center bottom / cover no-repeat;
+  background: #8ad1f0 url('../assets/landscape.webp') center bottom / cover no-repeat;
 }
 
 .App.authenticated-landscape {
   min-height: 100svh;
-  background: #8ad1f0 url('../assets/landscape.png') center bottom / cover no-repeat;
+  background: #8ad1f0 url('../assets/landscape.webp') center bottom / cover no-repeat;
 }
 .authenticated-landscape > .mimo-ui > .world-header {
   background: transparent;
@@ -330,6 +330,6 @@
 }
 
 @media (max-width: 650px) {
-  .App.authenticated-landscape { background-image: url('../assets/landscape-portrait.png'); background-position: center center; }
-  .mimo-journal-page { background-image: url('../assets/landscape-portrait.png'); background-position: center center; }
+  .App.authenticated-landscape { background-image: url('../assets/landscape-portrait.webp'); background-position: center center; }
+  .mimo-journal-page { background-image: url('../assets/landscape-portrait.webp'); background-position: center center; }
 }

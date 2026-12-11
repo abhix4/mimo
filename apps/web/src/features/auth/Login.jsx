@@ -11,19 +11,19 @@ import {
 import { SiGmail } from "react-icons/si";
 import { login } from "./auth";
 
-function Login() {
+function Login({ showInvitation = true }) {
   const handleLogin = async () => {
     await login();
   };
 
   return (
     <div className="flex flex-col items-center gap-4 py-6 px-2 md:py-6 md:px-8">
-      <div className="text-center space-y-4">
+      {showInvitation && <div className="text-center space-y-4">
         <h2 className="meadow-invitation">
           A little space for what’s on your mind.
         </h2>
     
-      </div>
+      </div>}
 
       <Dialog>
         <DialogTrigger asChild>
@@ -36,7 +36,7 @@ function Login() {
 
         <DialogContent className="meadow-dialog meadow-login-dialog">
           <DialogHeader className="meadow-login-header items-center space-y-0">
-            <img src="/mimo.png" alt="Mimo" width="120" height="80" className="h-20 w-[120px] object-contain" />
+            <img src="/mimo.webp" alt="Mimo" width="120" height="80" className="h-20 w-[120px] object-contain" />
             <DialogTitle className="meadow-dialog-title">
               Welcome to <span>Mimo</span>
             </DialogTitle>

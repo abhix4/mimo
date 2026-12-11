@@ -1,11 +1,36 @@
-import React from 'react'
+import { ArrowUpRight, Github } from 'lucide-react';
+import '../features/landing/landing-footer.css';
 
 function Footer() {
+  function backToWelcome(event) {
+    const welcome = document.getElementById('welcome');
+    if (!welcome) return;
+    event.preventDefault();
+    welcome.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    const start = welcome.querySelector('.meadow-cta');
+    start?.focus({ preventScroll: true });
+  }
   return (
-    <div className="footer w-[1200px] m-auto max-sm:w-full border-t-[1px] border-white py-5 max-sm:py-2">
-     <p className='text-3xl italic text-slate-900 max-sm:text-xl '>@Abhiifour</p>
-    </div>
-  )
+    <footer className="mimo-ui landing-site-footer" aria-label="Mimo footer">
+      <div className="landing-site-footer-inner">
+        <div className="landing-site-footer-top">
+          <section id="landing-footer-about" className="landing-site-footer-about" aria-labelledby="landing-footer-about-heading">
+            <h2 id="landing-footer-about-heading">A little space, just for you.</h2>
+            <p>Write down a thought, keep a memory, or talk things through with Mimo. A gentle companion for the everyday moments, however they find you.</p>
+            <p>No perfect words needed. Just yours.</p>
+          </section>
+          <div className="landing-site-footer-meta">
+            <a href="https://github.com/abhix4/wishper" target="_blank" rel="noopener noreferrer" aria-label="Mimo on GitHub (opens in a new tab)"><Github size={19} aria-hidden="true" />GitHub<ArrowUpRight size={15} aria-hidden="true" /></a>
+            <p>© {new Date().getFullYear()} Mimo</p>
+            <a href="#welcome" onClick={backToWelcome}>Back to the meadow<ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
+        </div>
+        <div className="landing-site-footer-signature" aria-hidden="true">
+          <div className="landing-site-footer-wordmark">mimo</div>
+        </div>
+      </div>
+    </footer>
+  );
 }
 
-export default Footer
+export default Footer;

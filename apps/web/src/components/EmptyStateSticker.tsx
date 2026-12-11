@@ -1,8 +1,8 @@
-import journals from '../assets/icons/empty-states/journals.png';
-import conversations from '../assets/icons/empty-states/conversations.png';
-import insights from '../assets/icons/empty-states/insights.png';
-import memories from '../assets/icons/empty-states/memories.png';
-import search from '../assets/icons/empty-states/search.png';
+import journals from '../assets/icons/empty-states/journals.webp';
+import conversations from '../assets/icons/empty-states/conversations.webp';
+import insights from '../assets/icons/empty-states/insights.webp';
+import memories from '../assets/icons/empty-states/memories.webp';
+import search from '../assets/icons/empty-states/search.webp';
 
 const stickers = { journals, conversations, insights, memories, search };
 

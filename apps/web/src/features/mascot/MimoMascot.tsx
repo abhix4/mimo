@@ -35,6 +35,6 @@ export const MimoMascot = forwardRef<MimoHandle, Props>(function MimoMascot({ ex
   }), []);
   return <span className={`mimo-canvas ${className}`} data-expression={renderedExpression} data-ready={loaded} data-reduced-motion={reduce}>
     <canvas ref={canvas} width={480} height={400} role="img" aria-label={`Mimo the bunny, ${renderedExpression === 'idle' ? 'breathing gently' : renderedExpression}`} aria-hidden={!loaded || failed}>Mimo, your bunny companion.</canvas>
-    {(!loaded || failed) && <img src="/mimo.png" alt="Mimo, your bunny companion" className="mimo-canvas-fallback" />}
+    {(!loaded || failed) && <img src="/mimo.webp" alt="Mimo, your bunny companion" className="mimo-canvas-fallback" />}
   </span>;
 });

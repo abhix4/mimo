@@ -2,6 +2,8 @@
 
 Mimo is drawn directly with Canvas 2D paths, ellipses, Bézier curves, and subtle fur shading. The supplied bunny sheet is a visual reference for the long pink-lined ears, peach head, cream muzzle, rosy cheeks, brown body, oval belly, and small paws. It is not loaded, cropped, traced, or drawn at runtime. The reference file itself remains untouched.
 
+Rounded radial shading, soft upper-left highlights, recessed inner ears, a shaded muzzle and belly, and feathered head/ground contact shadows give the character more depth. Lighting uses the existing palette and follows the local animated rig; it adds no bitmap assets, blur filters, or rendering dependencies.
+
 ## Structure
 
 - `engine/mimo/minimal.ts` and `engine/mimo/rig.ts`: Mimo's palette, rest dimensions, pose contract, and resolved attachment points. The rig uses local coordinates with the floor at zero.
@@ -52,7 +54,7 @@ When idle, curious, or listening, Mimo glances toward a nearby mouse pointer, ea
 
 Live reduced-motion preferences disable breathing, hopping, rotation, random idle motion, and animation loops while retaining static expressive poses. Temporary reactions use a single expiry timer to return to the base state. Rendering pauses when the canvas is offscreen or the document is hidden. RAF callbacks, observers, event listeners, and timers are disposed together. Backing resolution is capped at device pixel ratio 2.
 
-If Canvas is unsupported, the existing `mimo.png` remains a static accessible fallback. The normal Canvas rendering path makes zero `drawImage` calls and has no dependency on the animation sheet.
+If Canvas is unsupported, `public/mimo.webp` (optimized from the original `mimo.png`) provides a static accessible fallback. The normal Canvas rendering path makes zero `drawImage` calls and has no dependency on the animation sheet.
 
 ## Development
 

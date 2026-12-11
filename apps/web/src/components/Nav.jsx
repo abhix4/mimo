@@ -50,7 +50,7 @@ function Nav() {
             onClick={() => navigate("/")}
             className="cursor-pointer group flex items-center gap-2"
           >
-            <img src="/mimo.png" alt="Mimo" width="60" height="40" className="h-12 w-16 object-contain" />
+            <img src="/mimo.webp" alt="Mimo" width="60" height="40" className="h-12 w-16 object-contain" />
             <span className="text-2xl font-semibold tracking-tight text-[#2d4933]" style={{ fontFamily: "'Outfit', sans-serif" }}>Mimo</span>
           </div>
 

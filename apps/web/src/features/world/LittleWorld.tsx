@@ -1,7 +1,7 @@
 import AssetIcon from '../../components/AssetIcon';
 import WorldNavigation from '../../components/WorldNavigation';
-import meadow from '../../assets/landscape.png';
-import meadowPortrait from '../../assets/landscape-portrait.png';
+import meadow from '../../assets/landscape.webp';
+import meadowPortrait from '../../assets/landscape-portrait.webp';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUp, BookHeart, BookOpen, ChevronLeft, ChevronRight, Plus, Carrot, ChevronDown, Flower2, Heart, Leaf, LogOut, Sparkles, Sprout, Sun, UserRound } from 'lucide-react';

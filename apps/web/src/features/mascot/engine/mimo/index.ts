@@ -8,6 +8,13 @@ function ellipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, 
   c.beginPath(); c.ellipse(x, y, rx, Math.max(0.1, ry), rotation, 0, tau); c.fillStyle = fill; c.fill();
 }
 function stroke(c: CanvasRenderingContext2D, color: string, width: number) { c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); }
+/** Feathered light/shadow in local rig coordinates; no blur filters or bitmaps. */
+function softEllipse(c: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, opacity: number) {
+  c.save(); c.translate(x, y); c.scale(rx, ry); c.globalAlpha *= opacity;
+  const fill = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+  fill.addColorStop(0, color); fill.addColorStop(.35, `${color}C0`); fill.addColorStop(1, `${color}00`);
+  ellipse(c, 0, 0, 1, 1, fill); c.restore();
+}
 function earShape(c: CanvasRenderingContext2D, centerY: number, rx: number, ry: number, tip: number, fill: string | CanvasGradient) {
   // Four ellipse-like Bézier segments keep the resting silhouette unchanged,
   // while the upper control points let the tip flex behind the ear root.
@@ -22,14 +29,20 @@ function earShape(c: CanvasRenderingContext2D, centerY: number, rx: number, ry: 
 function ear(c: CanvasRenderingContext2D, x: number, angle: number, bend: number) {
   c.save(); c.translate(x, -33); c.rotate(angle);
   const tip = bend * 100;
-  const fur = c.createLinearGradient(-18, 0, 18, -85); fur.addColorStop(0, mimoPalette.furShade); fur.addColorStop(0.4, mimoPalette.fur); fur.addColorStop(1, mimoPalette.furLight);
+  const fur = c.createLinearGradient(-18, -45, 18, -45);
+  fur.addColorStop(0, mimoPalette.fur); fur.addColorStop(.22, mimoPalette.furLight);
+  fur.addColorStop(.52, mimoPalette.fur); fur.addColorStop(1, mimoPalette.furShade);
   earShape(c, -45, 18, 56, tip, fur);
   c.save();
-  c.globalAlpha *= 0.45;
-  stroke(c, mimoPalette.furShade, 1.4);
+  c.globalAlpha *= 0.3;
+  stroke(c, mimoPalette.furShade, 1);
   c.restore();
-  const pink = c.createLinearGradient(0, -90, 0, -8); pink.addColorStop(0, mimoPalette.earLight); pink.addColorStop(1, mimoPalette.earPink);
+  const pink = c.createLinearGradient(-10, -49, 10, -49);
+  pink.addColorStop(0, mimoPalette.earPink); pink.addColorStop(.6, mimoPalette.earLight); pink.addColorStop(1, mimoPalette.earPink);
   earShape(c, -49, 10.3, 39, tip * 0.76, pink);
+  c.save(); c.clip();
+  softEllipse(c, -10 + tip * .35, -51, 10, 39, mimoPalette.ink, .16);
+  c.restore();
   c.globalAlpha *= 0.3; ellipse(c, -9 + tip * 0.28, -57, 2.4, 23, mimoPalette.cream, -0.04);
   c.restore();
 }
@@ -59,7 +72,7 @@ function arm(c: CanvasRenderingContext2D, side: -1 | 1, angle: number, curl: num
       bendStart + radius * Math.sin(angle) + tail * Math.cos(angle) + x * Math.sin(angle),
     ];
   };
-  const fur = c.createLinearGradient(-8, 2, 10, 25);
+  const fur = c.createRadialGradient(-4, 7, 1, 2, 15, 27);
   fur.addColorStop(0, mimoPalette.bodyLight);
   fur.addColorStop(.45, mimoPalette.body);
   fur.addColorStop(1, mimoPalette.bodyShade);
@@ -94,7 +107,11 @@ function profileLeg(c: CanvasRenderingContext2D, stride: number, lift: number, n
   c.bezierCurveTo(foot + 23, sole + 2, foot + 19, sole - 8, foot + 9, sole - 9);
   c.quadraticCurveTo(knee + 9, sole - 14, hip + 12, -32);
   c.closePath();
-  c.fillStyle = near ? mimoPalette.body : mimoPalette.bodyShade;
+  const fur = c.createLinearGradient(hip - 12, -30, foot + 17, sole);
+  fur.addColorStop(0, near ? mimoPalette.bodyLight : mimoPalette.body);
+  fur.addColorStop(.5, mimoPalette.body);
+  fur.addColorStop(1, mimoPalette.bodyShade);
+  c.fillStyle = fur;
   c.fill();
   if (near) {
     c.beginPath();
@@ -108,9 +125,9 @@ function body(c: CanvasRenderingContext2D, p: Pose) {
   const chestY = -96 * p.scaleY;
   const shoulderWidth = 36 * p.scaleX;
   const hipWidth = 47 * p.scaleX;
-  const fill = c.createLinearGradient(-38, chestY, 40, -5);
+  const fill = c.createRadialGradient(-15, chestY * .66, 3, 0, chestY * .48, 58 * Math.max(p.scaleX, p.scaleY));
   fill.addColorStop(0, mimoPalette.bodyLight);
-  fill.addColorStop(0.45, mimoPalette.body);
+  fill.addColorStop(0.55, mimoPalette.body);
   fill.addColorStop(1, mimoPalette.bodyShade);
 
   // Chest follows the shoulders, hips yield under load, and the base stays planted.
@@ -129,8 +146,12 @@ function body(c: CanvasRenderingContext2D, p: Pose) {
   c.bezierCurveTo(-hipWidth, chestY * 0.43, -shoulderWidth, chestY, 0, chestY);
   c.fillStyle = fill;
   c.fill();
+  c.save(); c.clip();
+  softEllipse(c, -26 * p.scaleX, chestY * .6, 20, 35, mimoPalette.furLight, .35);
+  softEllipse(c, 34 * p.scaleX, -27, 25, 45, mimoPalette.bodyShade, .4);
+  c.restore();
 
-  const belly = c.createLinearGradient(0, chestY * 0.8, 0, -15);
+  const belly = c.createRadialGradient(-9, chestY * .56, 2, 0, -43, 38);
   belly.addColorStop(0, mimoPalette.cream);
   belly.addColorStop(1, mimoPalette.creamShade);
   const bellyTop = chestY * 0.82;
@@ -142,6 +163,11 @@ function body(c: CanvasRenderingContext2D, p: Pose) {
   c.bezierCurveTo(-bellyWidth * 1.2, -27, -bellyWidth, bellyTop, 0, bellyTop);
   c.fillStyle = belly;
   c.fill();
+  // The head casts a soft contact shadow across the chest and belly.
+  c.save();
+  c.beginPath(); c.ellipse(0, chestY * .5, hipWidth * .86, -chestY * .48, 0, 0, tau); c.clip();
+  softEllipse(c, p.headX + 5, -74 * p.scaleY + p.headY, 43 * p.scaleX, 15, mimoPalette.ink, .22);
+  c.restore();
   c.save();
   c.globalAlpha *= 0.25 * (1 - p.profile);
   for (const side of [-1, 1]) {
@@ -175,7 +201,9 @@ function eye(c: CanvasRenderingContext2D, x: number, p: Pose) {
   c.beginPath(); c.moveTo(-halfWidth, center);
   c.bezierCurveTo(-halfWidth, center + arch - halfHeight, halfWidth, center + arch - halfHeight, halfWidth, center);
   c.bezierCurveTo(halfWidth, center + arch + halfHeight, -halfWidth, center + arch + halfHeight, -halfWidth, center);
-  c.fillStyle = mimoPalette.ink; c.fill();
+  const iris = c.createLinearGradient(-3, -7, 4, 8);
+  iris.addColorStop(0, mimoPalette.ink); iris.addColorStop(.65, mimoPalette.ink); iris.addColorStop(1, mimoPalette.bodyShade);
+  c.fillStyle = iris; c.fill();
   if (open > 0.15) {
     c.save(); c.clip(); c.globalAlpha *= Math.min(1, (open - 0.15) / 0.55);
     ellipse(c, -1.8, -2.9 * open, 2, 2.2, '#FFF9F0');
@@ -231,7 +259,9 @@ function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
   c.scale(rig.headScaleX, 1);
   ear(c, -26 + p.profile * 16, p.leftEar, p.leftEarBend);
   ear(c, 26 - p.profile * 22, p.rightEar, p.rightEarBend);
-  const fur = c.createRadialGradient(-10, -22, 2, 0, 0, 72); fur.addColorStop(0, mimoPalette.furLight); fur.addColorStop(0.75, mimoPalette.fur); fur.addColorStop(1, mimoPalette.furShade);
+  const fur = c.createRadialGradient(-21, -24, 4, 4, 4, 67);
+  fur.addColorStop(0, mimoPalette.furLight); fur.addColorStop(.5, mimoPalette.fur);
+  fur.addColorStop(.83, mimoPalette.furShade); fur.addColorStop(1, mimoPalette.bodyShade);
   c.beginPath();
   c.moveTo(0, -48);
   c.bezierCurveTo(-31, -49, -53, -29, -59, -5);
@@ -241,6 +271,11 @@ function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
   c.closePath();
   c.fillStyle = fur;
   c.fill();
+  c.save(); c.clip();
+  softEllipse(c, -24, -27, 35, 23, mimoPalette.cream, .42);
+  softEllipse(c, 45, 15, 30, 42, mimoPalette.bodyShade, .3);
+  softEllipse(c, 3, 30, 56, 22, mimoPalette.bodyShade, .28);
+  c.restore();
 
   c.beginPath();
   c.moveTo(-59, 14);
@@ -249,7 +284,10 @@ function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
   c.bezierCurveTo(29, 17, 43, 7, 59, 14);
   c.bezierCurveTo(54, 36, 33, 46, 0, 47);
   c.bezierCurveTo(-33, 46, -54, 36, -59, 14);
-  c.fillStyle = mimoPalette.cream;
+  const muzzle = c.createRadialGradient(-16, 18, 2, 4, 18, 54);
+  muzzle.addColorStop(0, mimoPalette.cream); muzzle.addColorStop(.5, mimoPalette.cream);
+  muzzle.addColorStop(1, mimoPalette.creamShade);
+  c.fillStyle = muzzle;
   c.fill();
 
   c.beginPath();
@@ -307,11 +345,14 @@ function spark(c: CanvasRenderingContext2D, x: number, y: number, size: number, 
 export function drawMimo(c: CanvasRenderingContext2D, p: Pose, x: number, y: number, scale: number) {
   const rig = resolveMimoRig(p);
   c.save(); c.translate(x, y); c.scale(scale, scale);
-  ellipse(c, 0, 2, 44 * p.shadowScale, 5 * p.shadowScale, `rgba(65,99,75,${p.shadowOpacity})`);
+  softEllipse(c, 0, 3, 52 * p.shadowScale, 8 * p.shadowScale, '#41634B', p.shadowOpacity);
+  softEllipse(c, 0, 2, 31 * p.shadowScale, 3.5 * p.shadowScale, '#41634B', p.shadowOpacity * .7);
   c.translate(p.x, p.y); c.rotate(p.rotation);
   if (p.profile > 0) {
     c.save(); c.globalAlpha *= p.profile;
-    ellipse(c, -41, -29, 12, 11, mimoPalette.creamShade);
+    const tail = c.createRadialGradient(-45, -33, 1, -40, -28, 14);
+    tail.addColorStop(0, mimoPalette.cream); tail.addColorStop(.6, mimoPalette.creamShade); tail.addColorStop(1, mimoPalette.furShade);
+    ellipse(c, -41, -29, 12, 11, tail);
     c.restore();
     profileLeg(c, -p.stride, p.leftFootLift, false, p.profile);
   }

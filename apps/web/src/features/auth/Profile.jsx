@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useRecoilValue } from 'recoil';
 import { userState } from '../../app/state';
-import journalSticker from '../../assets/icons/profile/journal.png';
-import conversationSticker from '../../assets/icons/profile/conversation.png';
-import calendarSticker from '../../assets/icons/profile/calendar.png';
-import profileSticker from '../../assets/icons/profile/profile.png';
-import goalsSticker from '../../assets/icons/profile/goals.png';
-import emptyConversationsSticker from '../../assets/icons/profile/empty-conversations.png';
-import emptyJournalsSticker from '../../assets/icons/profile/empty-journals.png';
-import emptyGoalsSticker from '../../assets/icons/profile/empty-goals.png';
+import journalSticker from '../../assets/icons/profile/journal.webp';
+import conversationSticker from '../../assets/icons/profile/conversation.webp';
+import calendarSticker from '../../assets/icons/profile/calendar.webp';
+import profileSticker from '../../assets/icons/profile/profile.webp';
+import goalsSticker from '../../assets/icons/profile/goals.webp';
+import emptyConversationsSticker from '../../assets/icons/profile/empty-conversations.webp';
+import emptyJournalsSticker from '../../assets/icons/profile/empty-journals.webp';
+import emptyGoalsSticker from '../../assets/icons/profile/empty-goals.webp';
 import { Button } from '../../components/ui/mimo';
 import api from '../../lib/api';
 import { listThoughts } from '../thoughts/api';
@@ -148,7 +148,7 @@ export default function Profile() {
       <header className="profile-person">
         <img
           className="profile-photo"
-          src={user.imageUrl || '/mimo.png'}
+          src={user.imageUrl || '/mimo.webp'}
           alt=""
           referrerPolicy="no-referrer"
         />

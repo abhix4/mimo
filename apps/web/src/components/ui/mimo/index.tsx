@@ -64,7 +64,7 @@ export function Tooltip({ content, children }: { content: string; children: Reac
   </span>;
 }
 export function Navigation({ children, brand = 'Mimo', brandHref }: { children?: ReactNode; brand?: string; brandHref?: string }) {
-  const wordmark = <><img src="/mimo.png" alt="" width="54" height="36" /><span className="mimo-wordmark-label">{brand}</span></>;
+  const wordmark = <><img src="/mimo.webp" alt="" width="54" height="36" /><span className="mimo-wordmark-label">{brand}</span></>;
   return <nav className="mimo-navigation" aria-label="Main navigation">
     {brandHref ? <Link className="mimo-wordmark" to={brandHref} aria-label="Mimo home">{wordmark}</Link> : <span className="mimo-wordmark">{wordmark}</span>}
     <div className="mimo-navigation-actions">{children}</div>

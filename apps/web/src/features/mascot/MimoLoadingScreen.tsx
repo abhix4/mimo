@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotionPreference } from '../../components/ui/mimo/useReducedMotion';
 import type { MimoHandle } from './MimoMascot';
 import { MimoMascot } from './MimoMascot';
-import meadow from '../../assets/landscape.png';
-import meadowPortrait from '../../assets/landscape-portrait.png';
+import meadow from '../../assets/landscape.webp';
+import meadowPortrait from '../../assets/landscape-portrait.webp';
 import './loading-screen.css';
 
 export default function MimoLoadingScreen({ message = 'Getting your space ready…' }: { message?: string }) {

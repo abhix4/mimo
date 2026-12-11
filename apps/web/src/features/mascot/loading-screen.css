@@ -77,7 +77,7 @@
 
 .mimo-loading-screen {
   min-height: 100dvh;
-  background: #8ad1f0 url('../../assets/landscape.png') center / cover no-repeat;
+  background: #8ad1f0 url('../../assets/landscape.webp') center / cover no-repeat;
 }
 .mimo-loading-art {
   width: min(55vw, 15rem, 100%);
@@ -107,4 +107,4 @@
 @media (min-width: 48rem) { .mimo-loading-art { width: min(26rem, 42vh); } }
 @media (max-height: 30rem) and (orientation: landscape) { .mimo-loading-art { width: min(13rem, 42svh); } }
 
-@media (max-width: 650px) { .mimo-loading-screen { background-image: url('../../assets/landscape-portrait.png'); background-position: center; } }
+@media (max-width: 650px) { .mimo-loading-screen { background-image: url('../../assets/landscape-portrait.webp'); background-position: center; } }

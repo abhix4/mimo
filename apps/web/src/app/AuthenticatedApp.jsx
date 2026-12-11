@@ -17,7 +17,6 @@ import { loginState, userState } from "./state";
 import Vault from "../features/thoughts/Vault";
 import Profile from "../features/auth/Profile";
 import { Toaster } from "react-hot-toast";
-import Footer from "../components/Footer";
 import Features from "./Features";
 
 function App() {

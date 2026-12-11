@@ -48,4 +48,4 @@ Keyboard focus uses a forest outline. Motion respects `prefers-reduced-motion`. 
 - `/onboarding/preview`: local-only preview of the unified onboarding conversation.
 - `/onboarding`: authenticated account setup; final confirmation saves the profile.
 
-The gallery and local preview load independently of authentication and never save answers. Account onboarding uses the same component with a save callback and replaces the old `/setup` form; old setup links redirect to `/onboarding`. The bunny uses the existing `public/mimo.png` asset with different poses and decorative mood cues; no new expression sprites are generated.
+The gallery and local preview load independently of authentication and never save answers. Account onboarding uses the same component with a save callback and replaces the old `/setup` form; old setup links redirect to `/onboarding`. The bunny uses the optimized `public/mimo.webp` asset with different poses and decorative mood cues; no new expression sprites are generated.

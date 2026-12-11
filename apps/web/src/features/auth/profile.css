@@ -200,7 +200,7 @@
 .profile-activity-row svg { flex-shrink: 0; }
 .profile-activity-error { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; }
 
-.profile-information { margin: 0; }
+.profile-information { margin: 0; padding-left: 1rem; }
 .profile-information > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
