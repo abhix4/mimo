@@ -1,3 +1,4 @@
+import type { Accessory } from '@wishper/contracts';
 import { drawEmotes } from './emotes.ts';
 import { mimoGeometry, mimoPalette } from './minimal.ts';
 import { resolveMimoRig, type MimoRig, type Pose } from './rig.ts';
@@ -215,7 +216,7 @@ function mouth(c: CanvasRenderingContext2D, p: Pose) {
   }
   c.restore();
 }
-function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
+function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig, accessory: Accessory | null) {
   c.save(); c.translate(p.headX, rig.headY); c.rotate(p.headTilt);
   c.scale(rig.headScaleX * mimoGeometry.head.scale, mimoGeometry.head.scale);
   ear(c, -16 + p.profile * 9, p.leftEar - .14 * (1 - p.profile), p.leftEarBend);
@@ -236,6 +237,7 @@ function head(c: CanvasRenderingContext2D, p: Pose, rig: MimoRig) {
   }
   c.restore();
   ellipse(c, 45 * p.profile + p.faceX, 22 + p.faceY, 23 - 5 * p.profile, 18, mimoPalette.cream);
+  if (accessory) drawAccessory(c, accessory, p);
   c.save(); c.translate(p.faceX, p.faceY);
   c.save();
   c.globalAlpha *= Math.min(1, p.blush);
@@ -273,7 +275,7 @@ function spark(c: CanvasRenderingContext2D, x: number, y: number, size: number, 
   c.beginPath(); c.moveTo(0, -size); c.quadraticCurveTo(1, -1, size, 0); c.quadraticCurveTo(1, 1, 0, size); c.quadraticCurveTo(-1, 1, -size, 0); c.quadraticCurveTo(-1, -1, 0, -size); c.fill(); c.restore();
 }
 /** Draw one complete vector character in a fixed, feet-anchored coordinate rig. */
-export function drawMimo(c: CanvasRenderingContext2D, p: Pose, x: number, y: number, scale: number) {
+export function drawMimo(c: CanvasRenderingContext2D, p: Pose, x: number, y: number, scale: number, accessory: Accessory | null = null) {
   const rig = resolveMimoRig(p);
   c.save(); c.translate(x, y); c.scale(scale, scale);
   softEllipse(c, 0, 3, 52 * p.shadowScale, 8 * p.shadowScale, '#41634B', p.shadowOpacity);
@@ -309,6 +311,51 @@ export function drawMimo(c: CanvasRenderingContext2D, p: Pose, x: number, y: num
     arm(c, 1, p.rightArm, p.rightPawCurl, rightShoulderX, shoulderY, rightFront);
   }
   c.restore();
-  head(c, p, rig);
+  head(c, p, rig, accessory);
   drawEmotes(c, p); c.restore();
+}
+
+function drawAccessory(c: CanvasRenderingContext2D, item: Accessory, p: Pose) {
+  c.save();
+  if (item === 'crown') {
+    c.translate(0, -55);
+    softEllipse(c, 0, 2, 25, 6, '#874C24', .32);
+    c.beginPath();
+    c.moveTo(-18, 0); c.lineTo(-23, -22); c.lineTo(-10, -13);
+    c.lineTo(0, -29); c.lineTo(10, -13); c.lineTo(23, -22);
+    c.lineTo(18, 0); c.quadraticCurveTo(0, 5, -18, 0);
+    c.fillStyle = '#FFD359'; c.fill(); stroke(c, '#C47B28', 2);
+    for (const side of [-1, 0, 1]) {
+      ellipse(c, side * 23, side ? -22 : -29, 3.5, 3.5, '#FFED99');
+      stroke(c, '#C47B28', 1.5);
+    }
+    ellipse(c, 0, -8, 4, 5, '#FA7875');
+    ellipse(c, -1, -10, 1.5, 1.5, '#FFF6E1');
+  } else {
+    c.translate(-37 + p.profile * 25, -48);
+    c.rotate(p.leftEar * .45 - .2);
+    softEllipse(c, 0, 4, 23, 14, '#803D24', .28);
+    if (item === 'bow') {
+      for (const side of [-1, 1]) {
+        c.save(); c.scale(side, 1);
+        c.beginPath(); c.moveTo(0, 0);
+        c.bezierCurveTo(22, -21, 24, -13, 23, 6);
+        c.quadraticCurveTo(22, 19, 0, 3);
+        c.fillStyle = '#FA8092'; c.fill(); stroke(c, '#BB485C', 2);
+        ellipse(c, 10, 0, 6, 2, '#D95672', -.2);
+        c.restore();
+      }
+      ellipse(c, 0, 0, 7, 8, '#FFB0B1'); stroke(c, '#BB485C', 2);
+    } else {
+      ellipse(c, 15, -3, 13, 6, '#74A861', -.6);
+      for (let petal = 0; petal < 7; petal++) {
+        ellipse(c, 0, -10, 6.5, 9, '#FFFEF4');
+        c.rotate(tau / 7);
+      }
+      ellipse(c, 0, 0, 8, 8, '#F0A333');
+      ellipse(c, 0, -1, 7, 6, '#FFD65C');
+      ellipse(c, -2, -3, 2, 1.5, '#FFF7AE');
+    }
+  }
+  c.restore();
 }
