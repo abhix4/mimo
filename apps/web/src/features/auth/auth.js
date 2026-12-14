@@ -1,5 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 
+// Supabase may remove OAuth parameters while restoring the session, before
+// React Router mounts. Capture them before creating the auth client.
+export const initialAuthCallback = typeof window !== 'undefined' && (
+  new URLSearchParams(window.location.search).has('code') ||
+  new URLSearchParams(window.location.hash.slice(1)).has('access_token')
+);
+
 // Assuming you have a function to get environment variables
 
 // Make sure to restart your development server after adding or changing environment variables in .env

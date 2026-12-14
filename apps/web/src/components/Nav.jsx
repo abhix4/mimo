@@ -18,7 +18,8 @@ import {
 import { Button } from "./ui/button";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState} from "recoil";
-import { isThoughtUpdated, loginState, userState } from "../app/state";
+import { userState } from "../app/state";
+import { useAccount } from "../features/auth/SessionGate";
 import { supabase } from "../features/auth/auth";
 import { toast } from 'react-hot-toast';
 import Mimo from "../features/reflection/Reflection";
@@ -26,7 +27,8 @@ import Mimo from "../features/reflection/Reflection";
 function Nav() {
   const navigate = useNavigate();
   const [userData, setUserData] = useRecoilState(userState);
-  const [isLogged, setIsLogged] = useRecoilState(loginState);
+  const { session } = useAccount();
+  const isLogged = !!session;
 
  
 
@@ -34,7 +36,6 @@ function Nav() {
     try {
       await supabase.auth.signOut();
       setUserData({});
-      setIsLogged(false);
       navigate("/");
     } catch (e) {
       toast.error("Failed to logout");

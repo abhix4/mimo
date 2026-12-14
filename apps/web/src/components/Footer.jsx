@@ -12,10 +12,10 @@ function Footer() {
   }
   return (
     <footer className="mimo-ui landing-site-footer" aria-label="Mimo footer">
-      <div className="landing-site-footer-inner">
+      <div className="landing-site-footer-inner wrap">
         <div className="landing-site-footer-top">
           <section id="landing-footer-about" className="landing-site-footer-about" aria-labelledby="landing-footer-about-heading">
-            <h2 id="landing-footer-about-heading">A little space, just for you.</h2>
+            <h2 id="landing-footer-about-heading">A little space for your thoughts.</h2>
             <p>Write down a thought, keep a memory, or talk things through with Mimo. A gentle companion for the everyday moments, however they find you.</p>
             <p>No perfect words needed. Just yours.</p>
           </section>

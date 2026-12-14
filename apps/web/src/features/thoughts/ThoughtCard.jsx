@@ -43,7 +43,7 @@ export default function ThoughtCard({ title = '', emoji = '📔', createdAt, id,
     <div className="journal-entry-actions">
       <button type="button" aria-label={`Edit journal: ${name}`} disabled={actionsDisabled} onClick={event => onEdit(event.currentTarget)}><AssetIcon name="writing" size={24} /></button>
       <AlertDialog open={deleteOpen} onOpenChange={open => { if (!deleting) { setDeleteOpen(open); setDeleteError(''); } }}>
-        <AlertDialogTrigger asChild><button type="button" aria-label={`Delete journal: ${name}`} disabled={actionsDisabled}><AssetIcon name="trash" size={24} /></button></AlertDialogTrigger>
+        <AlertDialogTrigger asChild><button className="journal-card-delete" type="button" aria-label={`Delete journal: ${name}`} disabled={actionsDisabled}><AssetIcon name="trash" size={24} /></button></AlertDialogTrigger>
         <AlertDialogContent className="journal-delete-dialog" onEscapeKeyDown={event => { if (deleting) event.preventDefault(); }}>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{name}”?</AlertDialogTitle>

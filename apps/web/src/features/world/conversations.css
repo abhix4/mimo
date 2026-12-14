@@ -14,23 +14,18 @@
 
 .conversations-loading { min-height: 22rem; }
 .conversations-loading > p { margin: 0; }
-.conversations-page { position: relative; isolation: isolate; }
-.conversations-page::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(250 246 235 / 18%); pointer-events: none; }
-@media (max-width: 650px) {
-  .conversations-note { font-size: 1rem; line-height: 1.6; }
-  .conversation-summary strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
-  .conversation-summary time { font-size: .8125rem; line-height: 1.5; }
-  .conversation-open { padding: .5rem .25rem; }
-}
-.authenticated-landscape:has(.conversations-page) > .mimo-ui > .world-header {
-  position: relative;
-  isolation: isolate;
-}
-.authenticated-landscape:has(.conversations-page) > .mimo-ui > .world-header::before {
+.App.authenticated-landscape:has(.conversations-page) { position: relative; isolation: isolate; }
+.App.authenticated-landscape:has(.conversations-page)::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   background: rgb(250 246 235 / 18%);
   pointer-events: none;
+}
+@media (max-width: 650px) {
+  .conversations-note { font-size: 1rem; line-height: 1.6; }
+  .conversation-summary strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+  .conversation-summary time { font-size: .8125rem; line-height: 1.5; }
+  .conversation-open { padding: .5rem .25rem; }
 }

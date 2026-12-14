@@ -28,7 +28,7 @@ function Login({ showInvitation = true }) {
       <Dialog>
         <DialogTrigger asChild>
           <Button
-            className="meadow-cta meadow-journal-cta"
+            className="meadow-cta meadow-journal-cta btn btn--primary"
           >
             Start your journal
           </Button>

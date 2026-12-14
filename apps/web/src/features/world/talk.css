@@ -13,8 +13,8 @@
   min-width: 0;
   min-height: 76px;
   padding: 1rem 1.25rem;
-  background: #fffdf6;
-  border: 2px solid #c5d5b6;
+  background: var(--mimo-paper);
+  border: 1px solid var(--mimo-border);
   border-radius: 1.5rem;
   box-shadow: 0 3px 0 #9ab58620;
   color: var(--mimo-ink);
@@ -34,24 +34,24 @@
   content: '';
   position: absolute;
   box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  top: calc(50% - 9px);
-  left: -10px;
-  background: #fffdf6;
-  border-left: 2px solid #c5d5b6;
-  border-bottom: 2px solid #c5d5b6;
-  border-bottom-left-radius: 5px;
+  width: 12px;
+  height: 12px;
+  top: calc(50% - 6px);
+  left: -7px;
+  background: var(--mimo-paper);
+  border-left: 1px solid var(--mimo-border);
+  border-bottom: 1px solid var(--mimo-border);
+  border-bottom-left-radius: 3px;
   transform: rotate(45deg);
 }
 .talk-message-user::after {
   left: auto;
-  right: -10px;
+  right: -7px;
   border-left: 0;
   border-bottom: 0;
-  border-right: 2px solid #c5d5b6;
-  border-top: 2px solid #c5d5b6;
-  border-radius: 0 5px 0 0;
+  border-right: 1px solid var(--mimo-border);
+  border-top: 1px solid var(--mimo-border);
+  border-radius: 0 3px 0 0;
 }
 .talk-speaker {
   display: block;
@@ -96,6 +96,8 @@
 .talk-history {
   scrollbar-width: thin;
   scrollbar-color: #8fae78 transparent;
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
   padding-right: 1.5rem;
 }
 .talk-history::-webkit-scrollbar { width: 3px; }
@@ -108,7 +110,8 @@
 .talk-history { padding-left: 0; }
 @media (max-width: 650px) {
   /* Leave room for both bubble tails inside the scrolling area. */
-  .talk-history { padding: .75rem 1rem; }
+  .talk-history { padding: .75rem 1.5rem; }
+  .app-viewport .talk-screen :is(.talk-message, .talk-thinking, .talk-welcome) { border-radius: 1rem; }
 }
 
 .talk-composer > .mimo-button {
