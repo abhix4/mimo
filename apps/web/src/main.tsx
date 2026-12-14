@@ -5,6 +5,7 @@ import "./styles/dialogs.css";
 import "./styles/viewport.css";
 import "./styles/layout.css";
 import "./styles/motion.css";
+import "./styles/restyle.css";
 import App from "./app/App";
 import { BrowserRouter } from "react-router-dom";
 import { RecoilRoot } from "recoil";

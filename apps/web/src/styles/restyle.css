@@ -1,0 +1,96 @@
+/* Mimo's existing layouts, with cool surfaces and forest accents. */
+html:root {
+  --mimo-cream: #F5FAFC;
+  --mimo-paper: #FFFFFF;
+  --mimo-header: #DFF1F9;
+  --bg: var(--mimo-cream);
+  --ink: var(--mimo-ink);
+  --action: var(--mimo-forest);
+  --mimo-font-display: "Funnel Display", system-ui, sans-serif;
+  --mimo-font-body: "Funnel Sans", system-ui, sans-serif;
+  --mimo-radius-sm: 10px;
+  --mimo-radius-md: 16px;
+  --mimo-radius-lg: 24px;
+  --mimo-shadow-button: 0 2px 0 var(--mimo-pressed);
+}
+.app-viewport { font-family: var(--mimo-font-body); color: var(--mimo-ink); }
+.app-viewport :is(.App, .mimo-ui) { font-family: var(--mimo-font-body); }
+.app-viewport :is(.App, .mimo-ui) :is(h1, h2, h3) {
+  font-family: var(--mimo-font-display);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+/* Keep the original logo lettering distinct from the reading typography. */
+.app-viewport .mimo-wordmark { font-family: 'Baloo 2', ui-rounded, sans-serif; }
+.app-viewport :is(.mimo-button, .meadow-cta, .meadow-google) {
+  font-family: var(--mimo-font-body);
+  font-weight: 500 !important;
+  border-width: 1px;
+  border-radius: 16px;
+}
+.app-viewport .mimo-button--primary { box-shadow: var(--mimo-shadow-button); }
+.app-viewport .mimo-button--secondary { background: var(--mimo-paper); box-shadow: none; }
+.app-viewport .mimo-button--icon { border-radius: 50%; }
+.app-viewport .mimo-button--small { min-height: 44px; }
+.app-viewport :is(.mimo-card, .journal-entry, .journal-compose-box, .profile-person, .profile-panel, .profile-details-panel, .talk-message, .talk-welcome, .conversations-list > li, .meadow-feature-list > article, .shop-items li) {
+  border-width: 1px;
+  border-color: var(--mimo-border);
+  border-radius: var(--mimo-radius-lg);
+  box-shadow: none;
+  background-color: var(--mimo-paper);
+}
+.app-viewport :is(.mimo-field input, .mimo-field textarea, .journal-entry-editor textarea, .journal-compose-box textarea) {
+  font-family: var(--mimo-font-body);
+  font-size: 16px;
+  color: var(--mimo-ink);
+  background: var(--mimo-paper);
+  border: 1px solid var(--mimo-border);
+  border-radius: var(--mimo-radius-md);
+  box-shadow: none;
+}
+.app-viewport :is(button, a, [role="button"]):focus-visible,
+.meadow-dialog :is(button, a):focus-visible {
+  outline: 2px solid var(--mimo-forest);
+  outline-offset: 4px;
+}
+.app-viewport :is(.App, .mimo-ui) :is(input, textarea, [contenteditable="true"]):is(:focus, :focus-visible),
+.mimo-dialog :is(input, textarea, [contenteditable="true"]):is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.app-viewport .mimo-field :is(input, textarea):focus:not([aria-invalid="true"]) { border-color: var(--mimo-border); }
+.app-viewport .mimo-choice { border-width: 1px; border-radius: var(--mimo-radius-md); }
+.app-viewport .mimo-choice-title, .app-viewport .mimo-field label { font-weight: 500; }
+.app-viewport :is(.mimo-choice-description, .mimo-field-hint, .mimo-field-error, .mimo-system-note, .journal-entry-date) { font-size: 14px; line-height: 1.5; }
+.app-viewport .mimo-onboarding-container { --onboarding-lavender: var(--mimo-forest); --onboarding-cream: var(--mimo-paper); }
+.app-viewport .mimo-answer-options .mimo-choice:hover { background: var(--mimo-cream); border-color: var(--mimo-border); }
+.app-viewport .mimo-answer-options .mimo-choice.is-selected { background: #eaf2e2; border-color: var(--mimo-forest); }
+.app-viewport .mimo-onboarding .mimo-field input:focus:not([aria-invalid="true"]) { border-color: var(--mimo-border); }
+.app-viewport .mimo-onboarding .mimo-choice:has(> input:focus-visible) { outline: 2px solid var(--mimo-forest); outline-offset: 4px; }
+.app-viewport .mimo-welcome-preferences li { color: var(--mimo-forest); background: #eaf2e2; }
+.app-viewport .mimo-profile-page {
+  --mimo-cream: #F5FAFC; --mimo-paper: #FFFFFF; --mimo-forest: #28583C;
+  --mimo-ink: #254734; --mimo-muted: #526B58; --mimo-border: #B3CFA5;
+  --mimo-sage: #D6E9C7; --mimo-meadow: #78C976; --mimo-pressed: #1D422D;
+  background: var(--mimo-cream);
+}
+.app-viewport .profile-page-header { background: var(--mimo-header); border-bottom-color: #BED9E3; }
+.app-viewport .world-header { background: transparent; border-bottom: 0; box-shadow: none; backdrop-filter: none; }
+.app-viewport .App.authenticated-landscape > .mimo-ui > .world-header::before { background: transparent; }
+.app-viewport .world-page-link { font-weight: 500; border-radius: 12px; }
+.app-viewport :is(.world-dialogue, .world-composer .mimo-field textarea) { background: var(--mimo-paper); border-width: 1px; box-shadow: 0 4px 20px #2547340a; }
+.app-viewport :is(.talk-message, .talk-welcome, .journal-entry-content, .conversation-preview) { line-height: 1.75; }
+.app-viewport .journal-entry button { min-width: 44px; min-height: 44px; }
+.app-viewport .conversation-summary time { color: var(--mimo-muted); font-size: 14px; }
+.app-viewport .mimo-system-eyebrow { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; }
+.meadow-dialog { --meadow-cream: var(--mimo-paper); font-family: var(--mimo-font-body); }
+.meadow-dialog .meadow-dialog-title { font-family: var(--mimo-font-display); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) {
+  .app-viewport .mimo-button:not(:disabled):hover { transform: translateY(-1px); }
+}
+.app-viewport .mimo-button:not(:disabled):active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+  .app-viewport *, .app-viewport *::before, .app-viewport *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
+  .app-viewport .mimo-button:not(:disabled):is(:hover, :active) { transform: none; }
+}

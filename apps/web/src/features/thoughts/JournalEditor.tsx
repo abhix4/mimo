@@ -35,6 +35,7 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
   const slashVisible = useRef(false);
   const [selected, setSelected] = useState(0);
   const [menuPosition, setMenuPosition] = useState({ top: 64, left: 24 });
+  const blockMenu = useRef<HTMLDivElement>(null);
   const selection = useRef(0);
   const choose = useRef<(value: string) => void>(() => {});
   const editor = useEditor({
@@ -50,6 +51,7 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
       })),
     },
     contentType: format === 'markdown' ? 'markdown' : 'json',
+    autofocus: false,
     editable: !disabled,
     immediatelyRender: false,
     editorProps: {
@@ -75,7 +77,6 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
     },
     onCreate: ({ editor }) => {
       notify.current(editor.getMarkdown(), !editor.getText().trim());
-      editor.commands.focus('end', { scrollIntoView: false });
     },
     onSelectionUpdate: ({ editor }) => {
       if (slashVisible.current && editor.state.selection.$from.parent.textContent !== '/') {
@@ -111,6 +112,15 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
     }),
   });
   useEffect(() => { editor?.setEditable(!disabled); }, [editor, disabled]);
+  useEffect(() => {
+    const menu = blockMenu.current;
+    const item = menu?.querySelector<HTMLElement>('.is-selected');
+    if (!menu || !item) return;
+    if (item.offsetTop < menu.scrollTop) menu.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight) {
+      menu.scrollTop = item.offsetTop + item.offsetHeight - menu.clientHeight;
+    }
+  }, [selected, slashOpen]);
 
   choose.current = value => {
     if (!editor || disabled) return;
@@ -140,7 +150,7 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
       <button type="button" aria-label="Undo" title="Undo" disabled={disabled || !state?.canUndo} onClick={() => editor.chain().focus().undo().run()}><Undo2 size={17} /></button>
       <button type="button" aria-label="Redo" title="Redo" disabled={disabled || !state?.canRedo} onClick={() => editor.chain().focus().redo().run()}><Redo2 size={17} /></button>
     </div>
-    {slashOpen && !disabled && <div className="journal-block-menu" style={menuPosition} role="group" aria-label="Insert a block">
+    {slashOpen && !disabled && <div ref={blockMenu} className="journal-block-menu" style={menuPosition} role="group" aria-label="Insert a block">
       <span>Choose a block</span>
       {blocks.map(([value, label], index) => <button key={value} type="button" className={selected === index ? 'is-selected' : ''} onMouseDown={event => event.preventDefault()} onClick={() => choose.current(value)}>{label}</button>)}
     </div>}

@@ -1,6 +1,5 @@
 @media (prefers-reduced-motion: no-preference) {
   :is(
-    .landing-content img[fetchpriority="high"], .landing-title, .landing-subtitle, .landing-login-card,
     .world-mascot-place, .world-thought-area, .profile-person, .profile-sections > section, .profile-details-panel,
     .meadow-feature-list > article, .journal-grid > .journal-entry, .conversations-list > li,
     .journal-search-wrap, .journal-compose-box, .journal-loading, .meadow-empty-state,
@@ -23,9 +22,6 @@
     --mimo-reveal-delay: 125ms;
   }
 
-  .landing-title { --mimo-reveal-delay: 60ms; }
-  .landing-subtitle { --mimo-reveal-delay: 100ms; }
-  .landing-login-card { --mimo-reveal-delay: 145ms; }
   .world-mascot-place { --mimo-reveal-duration: 460ms; }
   .world-thought-area { --mimo-reveal-delay: 75ms; }
 

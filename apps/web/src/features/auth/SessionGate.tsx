@@ -4,12 +4,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import type { UserProfile } from '@wishper/contracts';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useSetRecoilState } from 'recoil';
-import { supabase } from './auth';
+import { useRecoilState, useSetRecoilState } from 'recoil';
+import { initialAuthCallback, supabase } from './auth';
 import { loginState, userState } from '../../app/state';
 import api from '../../lib/api';
 interface AccountContext { profile: UserProfile | null; session: Session | null; completeOnboarding: (profile: UserProfile) => Promise<void> }
-const Account = createContext<AccountContext | null>(null);
+export const Account = createContext<AccountContext | null>(null);
 export function useAccount() {
   const account = useContext(Account);
   if (!account) throw new Error('Account provider required');
@@ -22,9 +22,9 @@ export default function SessionGate({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
-  const setLogged = useSetRecoilState(loginState);
+  const [isLogged, setLogged] = useRecoilState(loginState);
   const setUser = useSetRecoilState(userState);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   useEffect(() => {
     let active = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
@@ -60,7 +60,12 @@ export default function SessionGate({ children }: { children: ReactNode }) {
     setProfile(data.profile);
     setUser((previous: { userId: string; name: string; email: string; imageUrl: string }) => ({ ...previous, name: data.profile.name }));
   }
-  if (loading) return <MimoLoadingScreen />;
+  // Render the public homepage while checking an anonymous session. The same
+  // provider/children stay mounted when that check completes, so the landing
+  // entrance does not restart. Protected routes still wait for authentication.
+  const oauthReturn = initialAuthCallback || new URLSearchParams(search).has('code') || new URLSearchParams(hash.slice(1)).has('access_token');
+  const publicLanding = pathname === '/' && !session && (ready || (!isLogged && !oauthReturn));
+  if (loading && !publicLanding) return <MimoLoadingScreen />;
   if (error) return <main className="setup-status"><p>We couldn’t load your profile. Please check your connection and try again.</p><button className="meadow-cta" onClick={() => setRetry(v => v + 1)}>Try again</button><button onClick={() => supabase.auth.signOut()}>Sign out</button></main>;
   const isOnboarding = pathname === '/setup' || pathname.startsWith('/setup/') || pathname === '/onboarding' || pathname.startsWith('/onboarding/');
   if (!session && (isOnboarding || pathname.toLowerCase() === '/vault' || ['/profile', '/talk', '/journals', '/insights', '/shop'].includes(pathname.toLowerCase()))) return <Navigate to="/" replace />;

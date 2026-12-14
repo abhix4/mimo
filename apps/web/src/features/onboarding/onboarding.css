@@ -173,7 +173,7 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.mimo-question h1:focus { outline: none; }
+.mimo-question h1:focus { outline: 2px solid var(--mimo-forest); outline-offset: 4px; }
 .mimo-question-description {
   max-width: 45ch;
   margin-top: .6rem;
@@ -205,7 +205,7 @@
 }
 .mimo-answer-options .mimo-choice:hover { background: #f6f0fa; border-color: #d8cae9; }
 .mimo-answer-options .mimo-choice.is-selected { background: #eee6f7; border-color: #c6b1e4; }
-.mimo-onboarding .mimo-choice:focus-within { outline: none; }
+.mimo-onboarding .mimo-choice:focus-within { outline: 2px solid var(--mimo-forest); outline-offset: 4px; }
 .mimo-onboarding .mimo-choice:has(> input:focus-visible) {
   outline: 2px solid var(--onboarding-lavender);
   outline-offset: 1px;

@@ -1,0 +1,99 @@
+/* A restyle of the existing centred hero: cream paper, forest ink, meadow at its foot. */
+.landing-page {
+  font-family: var(--mimo-font-body);
+}
+.landing-page .wrap { width: min(calc(100% - 160px), 1280px); margin-inline: auto; }
+.app-viewport .landing-page > main > .meadow-landing {
+  position: relative;
+  min-height: 100svh;
+  background: var(--mimo-cream);
+  font-family: var(--mimo-font-body);
+  isolation: isolate;
+  overflow: hidden;
+}
+.landing-page .landing-scenery {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 27svh;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: 0;
+}
+.app-viewport .landing-page .landing-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(32px, 5svh, 64px) 0 32px;
+}
+.landing-page .landing-intro { width: 100%; text-align: center; }
+.landing-heading-group { display: flex; flex-direction: column; align-items: center; }
+.landing-page .landing-bunny { width: clamp(180px, 28svh, 270px); height: auto; margin-bottom: 16px; }
+.landing-eyebrow { color: var(--mimo-muted); font-size: 14px; font-weight: 500; margin-bottom: 16px; }
+.app-viewport .landing-page .landing-title {
+  color: var(--mimo-forest);
+  font-family: var(--mimo-font-display);
+  font-size: clamp(40px, 5.1vw, 72px);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -.045em;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  margin: 0;
+}
+.app-viewport .landing-page .landing-subtitle {
+  max-width: 440px;
+  margin: 24px auto 0;
+  color: var(--mimo-ink);
+  font-size: 18px;
+  line-height: 1.65;
+  font-weight: 400;
+  text-shadow: none;
+}
+.landing-login { margin: 24px auto 0; width: min(100%, 320px); }
+.landing-login > div { padding: 0; }
+.landing-page .landing-login .meadow-cta {
+  min-height: 54px;
+  width: 100%;
+  background: var(--mimo-forest);
+  color: var(--mimo-cream);
+  border: 1px solid var(--mimo-forest);
+  border-radius: 16px;
+  box-shadow: 0 2px 0 var(--mimo-pressed);
+  font-size: 16px;
+  font-weight: 500;
+}
+.landing-signin-note { margin-top: 12px; font-size: 13px; color: var(--mimo-muted); }
+.landing-page .landing-login .meadow-cta:hover { background: var(--mimo-pressed); }
+.landing-page .landing-footer { margin-top: 48px; padding: 10px 16px; background: var(--mimo-cream); border-radius: 12px; color: var(--mimo-ink); font-size: 13px; font-weight: 400; }
+.landing-page .landing-site-footer { min-height: 100svh; display: flex; padding-bottom: 72px; }
+.landing-page .landing-site-footer-inner { max-width: none; display: flex; flex-direction: column; justify-content: space-between; }
+.landing-page .landing-site-footer-wordmark { font-size: clamp(112px, 20vw, 288px); }
+@media (max-width: 1023px) {
+  .landing-page .wrap { width: calc(100% - 96px); }
+  .landing-page .landing-site-footer-wordmark { font-size: 31vw; }
+}
+.landing-skip { position: fixed; left: 24px; top: 16px; z-index: 100; padding: 12px 20px; background: var(--mimo-forest); color: var(--mimo-cream); border-radius: 12px; transform: translateY(-160%); }
+.landing-skip:focus { transform: none; }
+.landing-page :focus-visible { outline: 3px solid var(--mimo-forest); outline-offset: 5px; }
+/* Let the public page scroll as a document; the workspace keeps its viewport layout. */
+html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page) { height: auto; overflow: visible; }
+.app-viewport:has(.landing-page), .app-viewport .App:has(.landing-page), .app-route-viewport:has(.landing-page), .app-viewport .app-route-viewport > .landing-page { height: auto; max-height: none; overflow: visible; }
+@media (max-width: 650px) {
+  .landing-page .wrap { width: calc(100% - 48px); }
+  .app-viewport .landing-page .landing-content { padding-top: 40px; padding-bottom: 24px; }
+  .app-viewport .landing-page .landing-subtitle { font-size: 17px; margin-top: 20px; }
+  .landing-page .landing-bunny { width: 204px; }
+  .landing-eyebrow { font-size: 13px; }
+}
+@media (max-height: 700px) {
+  .app-viewport .landing-page .landing-content { padding-top: 24px; }
+  .landing-page .landing-bunny { width: 132px; margin-bottom: 8px; }
+  .app-viewport .landing-page .landing-title { font-size: clamp(34px, 5vw, 56px); }
+  .landing-login { margin-top: 16px; }
+  .landing-page .landing-footer { margin-top: 24px; }
+}

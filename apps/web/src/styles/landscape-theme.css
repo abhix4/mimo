@@ -49,19 +49,6 @@
   padding: 0.875rem 1rem;
 }
 .mimo-profile-page [class*="border-purple"] { border-color: var(--mimo-meadow); }
-.meadow-landing .landing-title {
-  font-family: var(--mimo-font-display);
-  color: var(--mimo-cream);
-  -webkit-text-stroke-color: var(--mimo-forest);
-}
-.meadow-landing .landing-subtitle { color: var(--mimo-forest); font-family: var(--mimo-font-body); }
-.meadow-landing .landing-login-card {
-  background: var(--mimo-cream);
-  border: 2px solid var(--mimo-border);
-  box-shadow: 0 5px 0 #28583c18;
-  backdrop-filter: none;
-  border-radius: 2rem;
-}
 .world-header .world-nav-links .mimo-button, .world-page-link {
   background: var(--mimo-cream);
   border: 1px solid var(--mimo-border);
@@ -225,25 +212,10 @@
 .mimo-answer-options { row-gap: 0.75rem; }
 @media (max-width: 650px) {
   .world-quick-replies .mimo-button, .world-conversation-tools .mimo-button { min-height: 44px; }
-  .meadow-landing .landing-content { padding-top: clamp(2rem, 8svh, 5rem); padding-bottom: 6rem; }
   .profile-world .profile-panels { gap: 1.25rem; }
   .section-navigation { flex-wrap: wrap; }
 }
 
-.meadow-landing {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100svh;
-}
-.meadow-landing .landing-content {
-  display: grid;
-  align-content: center;
-  flex: 1;
-  padding-block: clamp(2rem, 7vh, 5rem) 1.5rem;
-}
-.landing-footer-row { padding: 1rem 1rem max(1.5rem, env(safe-area-inset-bottom)); }
-.landing-login-card .meadow-cta { min-height: 48px; }
 .journal-write {
   position: fixed;
   right: max(1rem, calc((100vw - 78rem) / 2));
