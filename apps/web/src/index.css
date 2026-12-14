@@ -107,7 +107,7 @@
 }
 .meadow-landing .landing-subtitle {
   color: #39543e;
-  font-weight: 600;
+  font-weight: 500;
   font-size: clamp(1rem, 2.5vw, 1.25rem);
   text-shadow: 0 1px 10px #fffbee;
 }
@@ -139,6 +139,18 @@
 }
 .meadow-cta:hover { background: #345334; transform: translateY(-1px); }
 .meadow-cta:active { transform: translateY(2px); box-shadow: 0 2px 0 #2d4933; }
+.meadow-journal-cta {
+  background: #f3d779;
+  border-color: #b49a43;
+  color: #513348;
+  box-shadow: 0 5px 0 #b49a43;
+}
+.meadow-cta.meadow-journal-cta:hover {
+  background-color: #e8bd48;
+  border-color: #9f8131;
+  color: #513348;
+}
+.meadow-journal-cta:active { box-shadow: 0 2px 0 #b49a43; }
 .meadow-cta:focus-visible,
 .meadow-google:focus-visible { outline: 3px solid var(--meadow-sun); outline-offset: 4px; }
 .meadow-dialog {
