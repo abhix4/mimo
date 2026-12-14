@@ -58,6 +58,20 @@ function ActivityDate({ value }) {
   return <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time>;
 }
 
+function ActivitySkeleton({ title, icon }) {
+  return <div role="status">
+    <span className="sr-only">Loading {title.toLowerCase()}…</span>
+    <ul className="profile-activity-list" aria-hidden="true">
+      {Array.from({ length: previewSize }, (_, index) => <li className="profile-activity-row profile-loading-row" key={index}>
+        {icon === 'journal' && <span className="profile-skeleton profile-skeleton-icon" />}
+        <span className="profile-skeleton profile-skeleton-title" />
+        <span className="profile-skeleton profile-skeleton-date" />
+        {icon === 'conversation' && <ArrowRight size={15} className="profile-skeleton-arrow" />}
+      </li>)}
+    </ul>
+  </div>;
+}
+
 function ActivityPanel({ id, title, icon, to, activity, count, empty, onRetry, children }) {
   return <section className="profile-panel" aria-labelledby={id}>
     <header className="profile-panel-header">
@@ -68,7 +82,7 @@ function ActivityPanel({ id, title, icon, to, activity, count, empty, onRetry, c
       </h2>
       <Link className="profile-all-link" to={to} aria-label={`View all ${title.toLowerCase()}`}>View all <ArrowRight size={15} aria-hidden="true" /></Link>
     </header>
-    {activity.status === 'loading' ? <p className="profile-unset" role="status">Loading {title.toLowerCase()}…</p>
+    {activity.status === 'loading' ? <ActivitySkeleton title={title} icon={icon} />
       : activity.status === 'error' ? <div className="profile-activity-error">
         <p className="profile-unset" role="status">Couldn’t load your {title.toLowerCase()}.</p>
         <Button variant="ghost" size="small" onClick={onRetry}>Try again</Button>
