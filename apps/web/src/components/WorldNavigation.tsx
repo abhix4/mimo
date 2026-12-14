@@ -1,6 +1,6 @@
 import { useRecoilValue } from 'recoil';
-import { isThoughtUpdated, userState } from '../app/state';
-import api from '../lib/api';
+import { userState } from '../app/state';
+import { useWardrobe } from '../features/shop/Wardrobe';
 import AssetIcon from './AssetIcon';
 import { useEffect, useState, type Ref } from 'react';
 import { Link, NavLink } from 'react-router-dom';
@@ -20,23 +20,19 @@ interface CarrotBalance {
 
 export default function WorldNavigation({ name = 'friend', onSignOut, onReset, resetDisabled, onNewEntry, newEntryDisabled, newEntryRef, showConversations, conversationsDisabled, onSearchJournals, searchDisabled }: Props) {
   const user = useRecoilValue(userState) as { userId?: string };
-  const journalUpdated = useRecoilValue(isThoughtUpdated);
+  const wardrobe = useWardrobe();
+  const amount = wardrobe?.wallet?.carrots;
   const [balance, setBalance] = useState<CarrotBalance | null>(null);
   const signedIn = Boolean(onSignOut && user.userId);
   useEffect(() => {
     const userId = user.userId;
-    if (!signedIn || !userId) return;
-    const request = new AbortController();
-    api.get<{ carrots: number }>('/api/rewards', { signal: request.signal }).then(({ data }) => {
-      if (request.signal.aborted || !Number.isFinite(data.carrots)) return;
-      setBalance(previous => {
-        if (previous?.userId !== userId) return { userId, value: data.carrots, revision: 0, delta: 0 };
-        const delta = data.carrots - previous.value;
-        return delta ? { userId, value: data.carrots, revision: previous.revision + 1, delta } : previous;
-      });
-    }).catch(() => { /* Keep the last known balance on a failed refresh. */ });
-    return () => request.abort();
-  }, [user.userId, journalUpdated, signedIn]);
+    if (!signedIn || !userId || amount == null) return;
+    setBalance(previous => {
+      if (previous?.userId !== userId) return { userId, value: amount, revision: 0, delta: 0 };
+      const delta = amount - previous.value;
+      return delta ? { userId, value: amount, revision: previous.revision + 1, delta } : previous;
+    });
+  }, [user.userId, amount, signedIn]);
 
   useEffect(() => {
     if (!balance?.delta) return;
@@ -93,7 +89,7 @@ export default function WorldNavigation({ name = 'friend', onSignOut, onReset, r
               {carrots == null ? 'Carrot balance unavailable' : `Carrot balance: ${carrots.toLocaleString()}`}
             </span>
           </Tooltip>
-          <Dropdown.Root><Dropdown.Trigger asChild><Button variant="secondary" size="icon" className="world-avatar" aria-label="Open your account">{firstName.charAt(0).toUpperCase()}<ChevronDown size={11} aria-hidden="true" /></Button></Dropdown.Trigger><Dropdown.Portal><Dropdown.Content className="mimo-ui world-account-menu" sideOffset={10} align="end"><Dropdown.Label className="world-account-label">Your little space, {firstName}</Dropdown.Label><Dropdown.Item asChild><Link to="/profile"><AssetIcon name="profile" size={24} />My profile</Link></Dropdown.Item><Dropdown.Item disabled><AssetIcon name="shopBag" size={24} />Shop<span className="world-nav-soon">Soon</span></Dropdown.Item>{onSignOut && <><Dropdown.Separator /><Dropdown.Item disabled={signingOut} onSelect={() => { void signOut(); }}><AssetIcon name="signOut" size={24} />{signingOut ? 'Signing out…' : 'Sign out'}</Dropdown.Item></>}</Dropdown.Content></Dropdown.Portal></Dropdown.Root>
+          <Dropdown.Root><Dropdown.Trigger asChild><Button variant="secondary" size="icon" className="world-avatar" aria-label="Open your account">{firstName.charAt(0).toUpperCase()}<ChevronDown size={11} aria-hidden="true" /></Button></Dropdown.Trigger><Dropdown.Portal><Dropdown.Content className="mimo-ui world-account-menu" sideOffset={10} align="end"><Dropdown.Label className="world-account-label">Your little space, {firstName}</Dropdown.Label><Dropdown.Item asChild><Link to="/profile"><AssetIcon name="profile" size={24} />My profile</Link></Dropdown.Item><Dropdown.Item asChild><Link to="/shop"><AssetIcon name="shopBag" size={24} />Shop</Link></Dropdown.Item>{onSignOut && <><Dropdown.Separator /><Dropdown.Item disabled={signingOut} onSelect={() => { void signOut(); }}><AssetIcon name="signOut" size={24} />{signingOut ? 'Signing out…' : 'Sign out'}</Dropdown.Item></>}</Dropdown.Content></Dropdown.Portal></Dropdown.Root>
         </div>
       </Navigation>
     </header>

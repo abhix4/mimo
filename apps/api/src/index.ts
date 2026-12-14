@@ -1,3 +1,4 @@
+import { rewardRoutes } from './modules/rewards';
 import { conversationRoutes } from './modules/conversations/routes';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
@@ -18,10 +19,7 @@ app.get('/health', c => c.json({ status: 'ok' }));
 app.use('/api/*', authenticate, rateLimit);
 app.use('/thoughts/*', authenticate, rateLimit);
 app.use('/chat', authenticate, rateLimit);
-app.get('/api/rewards', async c => {
-  const row = await c.env.DB.prepare('SELECT COALESCE(SUM(carrots), 0) AS carrots FROM journal_rewards WHERE user_id = ?').bind(c.get('userId')).first<{ carrots: number }>();
-  return c.json({ carrots: row?.carrots ?? 0 });
-});
+app.route('/api/rewards', rewardRoutes);
 app.route('/api/profile', profileRoutes);
 app.route('/api/thoughts', thoughtRoutes);
 app.route('/thoughts', legacyThoughtRoutes);

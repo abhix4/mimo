@@ -1,3 +1,4 @@
+import { WardrobeProvider } from '../shop/Wardrobe';
 import MimoLoadingScreen from '../mascot/MimoLoadingScreen';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -62,8 +63,10 @@ export default function SessionGate({ children }: { children: ReactNode }) {
   if (loading) return <MimoLoadingScreen />;
   if (error) return <main className="setup-status"><p>We couldn’t load your profile. Please check your connection and try again.</p><button className="meadow-cta" onClick={() => setRetry(v => v + 1)}>Try again</button><button onClick={() => supabase.auth.signOut()}>Sign out</button></main>;
   const isOnboarding = pathname === '/setup' || pathname.startsWith('/setup/') || pathname === '/onboarding' || pathname.startsWith('/onboarding/');
-  if (!session && (isOnboarding || pathname.toLowerCase() === '/vault' || ['/profile', '/talk', '/journals', '/insights'].includes(pathname.toLowerCase()))) return <Navigate to="/" replace />;
+  if (!session && (isOnboarding || pathname.toLowerCase() === '/vault' || ['/profile', '/talk', '/journals', '/insights', '/shop'].includes(pathname.toLowerCase()))) return <Navigate to="/" replace />;
   if (session && !profile && !isOnboarding) return <Navigate to="/onboarding" replace />;
   if (session && profile && isOnboarding) return <Navigate to="/" replace />;
-  return <Account.Provider value={{ session, profile, completeOnboarding }}>{children}</Account.Provider>;
+  return <Account.Provider value={{ session, profile, completeOnboarding }}>
+    {session ? <WardrobeProvider key={session.user.id} userId={session.user.id}>{children}</WardrobeProvider> : children}
+  </Account.Provider>;
 }

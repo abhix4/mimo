@@ -1,11 +1,14 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import type { Accessory } from '@wishper/contracts';
+import { createContext, useContext, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useReducedMotionPreference } from '../../components/ui/mimo/useReducedMotion';
 import { MascotController, type Expression } from './engine/controller';
 import { MascotRenderer } from './engine/renderer';
 import './mascot.css';
 export interface MimoHandle { reset: () => void; tap: () => void; celebrate: () => void; play: (expression: Expression, duration?: number) => void }
+export const EquippedAccessory = createContext<Accessory | null>(null);
 interface Props { expression?: Expression; reducedMotion?: boolean; onExpressionChange?: (expression: Expression) => void; className?: string }
 export const MimoMascot = forwardRef<MimoHandle, Props>(function MimoMascot({ expression = 'idle', reducedMotion, onExpressionChange, className = '' }, ref) {
+  const worn = useContext(EquippedAccessory);
   const preference = useReducedMotionPreference();
   const reduce = reducedMotion ?? preference;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -25,6 +28,7 @@ export const MimoMascot = forwardRef<MimoHandle, Props>(function MimoMascot({ ex
     renderer.ready.then(() => { if (active) setLoaded(true); }).catch(() => { if (active) setFailed(true); renderer.dispose(); });
     return () => { active = false; renderer.dispose(); engine.current = null; };
   }, []);
+  useEffect(() => { engine.current?.renderer.setAccessory(worn); }, [worn]);
   useEffect(() => { engine.current?.controller.setState(expression, performance.now()); engine.current?.renderer.invalidate(); }, [expression]);
   useEffect(() => { engine.current?.renderer.setReducedMotion(reduce); }, [reduce]);
   useImperativeHandle(ref, () => ({

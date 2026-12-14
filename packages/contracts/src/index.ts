@@ -1,4 +1,11 @@
 import { z } from 'zod';
+export const accessories = [
+  { id: 'daisy', name: 'Meadow daisy', price: 5 },
+  { id: 'bow', name: 'Berry bow', price: 10 },
+  { id: 'crown', name: 'Sunshine crown', price: 15 },
+] as const;
+export type Accessory = typeof accessories[number]['id'];
+export interface Rewards { carrots: number; owned: Accessory[] }
 export const contentSchema = z.string().trim().min(1).max(10000);
 export const journalEmojiOptions = [
   '📔', '📓', '🌱', '🌻', '🌙', '☀️', '💭', '💚', '✨', '🥕', '🐰', '🌊',

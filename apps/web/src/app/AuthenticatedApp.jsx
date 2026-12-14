@@ -1,3 +1,4 @@
+import Shop from '../features/shop/Shop';
 import Conversations from '../features/world/Conversations';
 import { useLayoutEffect, useRef } from "react";
 import { useReducedMotionPreference } from "../components/ui/mimo/useReducedMotion";
@@ -59,6 +60,7 @@ function App() {
         <Route path="/insights" element={<Insights />} />
         <Route path="/Vault" element={<Vault />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/shop" element={<Shop />} />
       </Routes>
       </div>
    

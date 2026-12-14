@@ -1,3 +1,4 @@
+import type { Accessory } from '@wishper/contracts';
 import type { MascotController } from './controller';
 import { drawMimo } from './mimo';
 import { mimoGeometry } from './mimo/minimal';
@@ -16,6 +17,11 @@ export class MascotRenderer {
   private inView = true;
   private reducedMotion = false;
   private dirty = true;
+  private accessory: Accessory | null = null;
+  setAccessory(item: Accessory | null) {
+    this.accessory = item;
+    this.invalidate();
+  }
   private nextDraw = -Infinity;
   private width = 480;
   private height = 400;
@@ -77,7 +83,7 @@ export class MascotRenderer {
       if (snapshot.pose.state !== this.lastExpression) { this.lastExpression = snapshot.pose.state; this.onExpression?.(snapshot.pose.state); }
       this.context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
       this.context.clearRect(0, 0, this.width, this.height);
-      drawMimo(this.context, pose, this.width / 2, this.height * .91, this.height * .84 / mimoGeometry.height);
+      drawMimo(this.context, pose, this.width / 2, this.height * .91, this.height * .84 / mimoGeometry.height, this.accessory);
       if (!this.hasDrawn) { this.hasDrawn = true; this.resolveReady(); }
     }
     if (!this.reducedMotion) this.frameId = requestAnimationFrame(this.tick);
