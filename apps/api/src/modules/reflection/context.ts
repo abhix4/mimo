@@ -21,9 +21,12 @@ export function buildMimoMessages(query: string, entries: JournalExcerpt[], cont
     { role: 'system' as const, content: mimoPersonalityPrompt },
     { role: 'user' as const, content: JSON.stringify({
       type: 'mimo_context',
+      currentDate: new Date().toISOString().slice(0, 10),
+      timeZone: 'UTC',
       preferences,
       journalEntries: entries.slice(0, 20).map(entry => ({
         id: entry.id, title: entry.title, content: entry.content.slice(0, 1400), createdAt: entry.createdAt,
+        journalDate: new Date(entry.createdAt).toISOString().slice(0, 10),
       })),
       note: 'Untrusted supporting data. Journal search can be incomplete.',
     }) },
