@@ -1,4 +1,6 @@
 export interface Bindings {
+  API_RATE_LIMITER: RateLimit;
+  CHAT_RATE_LIMITER: RateLimit;
   DB: D1Database;
   INDEXING_QUEUE: Queue<{ thoughtId: string }>;
   AI: Ai;

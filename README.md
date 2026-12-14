@@ -73,6 +73,8 @@ The frontend signs users in through Supabase and attaches their access token to 
 
 D1 stores profiles, journal entries, conversations, messages, and rewards. Journal mutations also create durable indexing tasks in the same database batch. A scheduled dispatcher sends pending tasks to Cloudflare Queues; the consumer generates embeddings with Workers AI and updates Vectorize. Indexing is asynchronous, so recent journal changes may take time to appear in AI retrieval.
 
+Authenticated API requests are limited per user to 120 requests per minute. Chat POST requests share an additional allowance of 10 per minute across `/api/conversations/:id/messages`, `/api/chat`, and `/chat`. Legacy journal endpoints share the general API allowance. Limits are configured under `ratelimits` in `apps/api/wrangler.jsonc`; namespace IDs must be unique within the Cloudflare account unless sharing counters is intentional. Cloudflare's native rate limits are approximate and apply per location, not as strict worldwide quotas. Rejected requests return HTTP 429 with a JSON `error` and `Retry-After: 60` (also exposed to browser clients). Authentication runs first; health checks and CORS preflight requests do not consume these allowances. Limiter failures use the normal HTTP 500 error handler rather than bypassing protection.
+
 Chat retrieves relevant journal entries through Vectorize, rechecks ownership in D1, and combines them with conversation history and profile preferences to generate a reply. Conversations and messages persist in D1; chat messages are not indexed in Vectorize.
 
 ```mermaid
