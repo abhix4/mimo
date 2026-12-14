@@ -14,6 +14,7 @@ export const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min
 export function interpolatePoses(previous: Pose, next: Pose, progress: number): Pose {
   const t = clamp(progress);
   const result = { ...next };
+  if (t === 1) return result;
   for (const key of Object.keys(next) as (keyof Pose)[]) {
     if (key === 'state') continue;
     // Face leads, head follows, soft extremities arrive last. Bounded easing
@@ -63,6 +64,11 @@ export function sampleMimoPose(
     profile: 0, stride: 0, leftFootLift: 0, rightFootLift: 0,
     wink: 0, tears: 0, hearts: 0, anger: 0, starEyes: 0, roundMouth: 0, snoreRise: 0 };
   switch (visualState) {
+    case 'idle':
+    case 'blink':
+      pose.leftArm = .49 + breath * .025;
+      pose.rightArm = -pose.leftArm;
+      break;
     case 'neutral':
       pose.scaleX = 1; pose.scaleY = 1; pose.x = 0;
       break;
