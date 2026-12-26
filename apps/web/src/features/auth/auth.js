@@ -22,18 +22,10 @@ export const supabase = createClient(
 
 
 
-export const login = async () => {
-  try {
-    const {data , error} = await supabase.auth.signInWithOAuth({
-      provider:"google",
-      options: {
-        redirectTo: import.meta.env.VITE_REDIRECT_URL // <- Define this in your .env file
-      }
-    })
-  } catch (e) {
-    console.log(e)
-  }   
-}
+export const login = () => supabase.auth.signInWithOAuth({
+  provider: "google",
+  options: { redirectTo: import.meta.env.VITE_REDIRECT_URL },
+});
 
 export const getUser =async () => {
   try {

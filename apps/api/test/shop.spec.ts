@@ -41,3 +41,24 @@ it('prevents spending the same carrots on two accessories', async () => {
   expect(responses.map(r => r.status).sort()).toEqual([200, 409]);
   expect([{ carrots: 0, owned: ['bow'] }, { carrots: 5, owned: ['daisy'] }]).toContainEqual(await owner.wallet());
 });
+
+it('unlocks Pip and Clover once per account at their server prices', async () => {
+  const owner = shop('meadow');
+  for (let i = 0; i < 8; i++) await owner.earn();
+  const purchases = await Promise.all([owner.buy('pip'), owner.buy('pip')]);
+  expect(purchases.map(response => response.status)).toEqual([200, 200]);
+  expect(await owner.wallet()).toEqual({ carrots: 25, owned: ['pip'] });
+  expect((await owner.buy('clover')).status).toBe(200);
+  expect((await owner.buy('pip')).status).toBe(200);
+  expect(await owner.wallet()).toEqual({ carrots: 0, owned: expect.arrayContaining(['pip', 'clover']) });
+  expect(await shop('other-meadow').wallet()).toEqual({ carrots: 0, owned: [] });
+});
+
+it('checks the same balance for a friend and an accessory bought together', async () => {
+  const owner = shop('shared-carrots');
+  for (let i = 0; i < 3; i++) await owner.earn();
+  expect((await owner.buy('clover')).status).toBe(409);
+  const purchases = await Promise.all([owner.buy('pip'), owner.buy('crown')]);
+  expect(purchases.map(response => response.status).sort()).toEqual([200, 409]);
+  expect([{ carrots: 0, owned: ['pip'] }, { carrots: 0, owned: ['crown'] }]).toContainEqual(await owner.wallet());
+});

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MascotController, expressionNames, interpolatePoses } from '../src/features/mascot/engine/controller.ts';
-import { sampleHop, hopDuration, hopTiming } from '../src/features/mascot/engine/motion.ts';
+import { sampleHop, hopDuration, hopTiming, msPerSecond } from '../src/features/mascot/engine/motion.ts';
 import { sampleMimoPose } from '../src/features/mascot/engine/mimo/pose.ts';
+const apexTime = hopTiming.anticipation + hopTiming.flight / 2;
 const controller = () => new MascotController({ now: 0, random: () => 0 });
 test('curiosity and thinking keep distinct emotes through blinks and transitions', () => {
   const curious = sampleMimoPose('curious', 'curious', 500, 500, false);
@@ -51,12 +52,12 @@ test('joint interpolation is bounded and keeps the destination expression identi
 });
 test('tap hops, repeated taps giggle, and reactions return to the base expression', () => {
   const c = controller(); c.tap(100);
-  assert.ok(c.sample(500).pose.y < -20, 'a tap lifts the feet into a hop');
-  c.tap(400); c.tap(600);
-  assert.equal(c.sample(700).pose.state, 'laughing');
-  assert.ok(c.sample(700).pose.mouthOpen > 0.8);
-  c.tap(800); assert.equal(c.sample(900).pose.state, 'laughing');
-  assert.equal(c.sample(2400).pose.state, 'idle');
+  assert.ok(c.sample(100 + apexTime).pose.y < -20, 'a tap lifts the feet into a hop');
+  c.tap(660); c.tap(720);
+  assert.equal(c.sample(820).pose.state, 'laughing');
+  assert.ok(c.sample(820).pose.mouthOpen > 0.8);
+  c.tap(850); assert.equal(c.sample(950).pose.state, 'laughing');
+  assert.equal(c.sample(3100).pose.state, 'idle');
 });
 test('lifecycle events promptly take over and completed activities celebrate temporarily', () => {
   const c = controller(); c.tap(100);
@@ -64,7 +65,7 @@ test('lifecycle events promptly take over and completed activities celebrate tem
   c.setState('thinking', 300); assert.equal(c.sample(320).pose.state, 'thinking');
   c.setState('talking', 400); assert.equal(c.sample(420).pose.state, 'talking');
   c.celebrate(500); assert.equal(c.sample(700).pose.state, 'celebrating');
-  assert.equal(c.sample(2800).pose.state, 'talking');
+  assert.equal(c.sample(4200).pose.state, 'talking');
 });
 test('state changes morph and repeated base updates do not restart an expression', () => {
   const c = controller(); c.setState('curious', 100);
@@ -72,17 +73,55 @@ test('state changes morph and repeated base updates do not restart an expression
   assert.ok(midway.blend > 0 && midway.blend < 1);
   assert.equal(midway.previous.state, 'idle');
   c.setState('curious', 240);
-  assert.equal(c.sample(350).blend, 1);
+  assert.equal(c.sample(400).blend, 1);
 });
-test('idle blinking and occasional variations do not interrupt thinking', () => {
-  const c = controller(); assert.equal(c.sample(3001).pose.state, 'blink');
+test('automatic blinks stay on the face layer and idle gestures leave dialogue alone', () => {
+  const c = controller();
+  assert.equal(c.sample(3001).machine.face, 'blink');
+  assert.equal(c.sample(3101).pose.state, 'idle');
   c.sample(3530); c.sample(6302); c.sample(6830);
-  assert.equal(c.sample(8001).pose.state, 'ears');
+  assert.equal(c.sample(8001).pose.state, 'idle');
+  assert.equal(c.sample(9000).machine.reaction, null);
+  assert.ok(c.sample(9132).pose.noseTwitch > .9);
   const listening = controller(); listening.setState('listening', 1);
-  assert.equal(listening.sample(3002).pose.state, 'blink');
+  assert.equal(listening.sample(3002).machine.face, 'blink');
+  assert.equal(listening.sample(3102).pose.state, 'listening');
   assert.equal(listening.sample(3530).pose.state, 'listening');
   const busy = controller(); busy.setState('thinking', 1);
   assert.equal(busy.sample(100000).pose.state, 'thinking');
+});
+test('automatic blinks fully close without replaying the listening gesture', () => {
+  const c = controller();
+  c.setState('listening', 0);
+  c.sample(3000);
+  for (const time of [3120, 3240, 3450, 3650]) {
+    const { pose, previous } = c.sample(time);
+    const uninterrupted = sampleMimoPose('listening', 'listening', time, time, false);
+    assert.equal(previous, null);
+    assert.equal(pose.leftArm, uninterrupted.leftArm);
+    assert.equal(pose.rightEar, uninterrupted.rightEar);
+    assert.equal(pose.headTilt, uninterrupted.headTilt);
+    if (time === 3120) assert.equal(pose.eyeOpen, 0);
+    if (time >= 3450) assert.equal(pose.eyeOpen, uninterrupted.eyeOpen);
+  }
+});
+test('switching to reduced motion clears a spontaneous blink immediately', () => {
+  const c = controller();
+  c.sample(3000);
+  assert.equal(c.sample(3120).pose.eyeOpen, 0);
+  c.setReducedMotion(true, 3120);
+  assert.deepEqual(c.sample(3120).pose, sampleMimoPose('idle', 'idle', 0, 0, true));
+});
+test('the wave stays behind the cheek and holds still with reduced motion', () => {
+  const greet = (time, reduced = false) => sampleMimoPose('wave', 'wave', time, time, reduced);
+  assert.equal(greet(0).wave, 0);
+  assert.equal(greet(500).wave, 1);
+  assert.ok(greet(500).rightArm < -Math.PI / 2);
+  assert.equal(greet(500).rightPawFront, 0);
+  assert.notEqual(greet(350).rightPawCurl, greet(650).rightPawCurl);
+  assert.equal(greet(1.2 * msPerSecond.gesture).wave, 0);
+  assert.equal(greet(0, true).wave, 1);
+  assert.deepEqual(greet(0, true), greet(650, true));
 });
 test('reduced motion has no hop, breathing, rotation or random animation, but still expresses reactions', () => {
   const c = controller(); c.setReducedMotion(true, 0); c.tap(100);
@@ -118,7 +157,7 @@ test('interrupting an expression starts the next morph at the visible joint posi
 });
 
 test('hop has a grounded anticipation, ballistic arc, landing spring and full settle', () => {
-  const crouch = sampleHop(80), apex = sampleHop(hopTiming.anticipation + hopTiming.flight / 2);
+  const crouch = sampleHop(80), apex = sampleHop(apexTime);
   assert.equal(crouch.lift, 0); assert.ok(crouch.squash < 0);
   assert.equal(apex.lift, -26); assert.ok(apex.shadowScale < crouch.shadowScale);
   assert.equal(crouch.tuck, 0); assert.equal(apex.tuck, 1);
@@ -137,16 +176,21 @@ test('takeoff and stretch-release curves have no pose discontinuities', () => {
 });
 test('mid-air taps queue a hop rather than teleporting to the floor', () => {
   const c = controller(); c.tap(0);
-  const before = c.sample(300).pose.y; c.tap(300);
-  const after = c.sample(301).pose.y;
+  const before = c.sample(apexTime).pose.y; c.tap(apexTime);
+  const after = c.sample(apexTime + 1).pose.y;
   assert.ok(before < -20 && after < -20);
   assert.ok(Math.abs(before - after) < 1);
-  assert.ok(c.sample(hopDuration + hopTiming.anticipation + hopTiming.flight / 2).pose.y < -20);
+  assert.equal(c.sample(hopTiming.anticipation + hopTiming.flight).pose.cheekPress, 1, 'the first squeeze holds through the descent');
+  const next = c.sample(hopDuration + apexTime).pose;
+  assert.ok(next.y < -20);
+  assert.equal(next.cheekPress, 0);
+  assert.ok(next.grin > 0);
+  assert.equal(c.sample(2 * hopDuration).machine.reaction, null);
 });
 test('giggles preserve the current landing and cancel surplus queued hops', () => {
   const c = controller(); c.tap(0); c.tap(200); c.tap(350);
   assert.equal(c.sample(400).pose.state, 'laughing');
-  assert.ok(c.sample(400).pose.y < -20);
+  assert.ok(c.sample(apexTime).pose.y < -20);
   assert.ok(c.sample(hopDuration + 200).pose.y >= -2);
 });
 test('expression changes preserve the physical hop trajectory', () => {
@@ -169,18 +213,59 @@ test('attention approaches the pointer gently, times out, and respects focused/r
   assert.equal(c.sample(3300).pose.gazeX, 0);
 });
 test('successive hops vary within a gentle range without changing an active trajectory', () => {
-  const c = controller(); c.tap(0); const first = c.sample(360).pose.y;
-  c.sample(hopDuration + 1); c.tap(1300); const second = c.sample(1660).pose.y;
+  const c = controller(); c.tap(0); const first = c.sample(apexTime).pose.y;
+  const next = hopDuration + 200; c.tap(next); const second = c.sample(next + apexTime).pose.y;
   assert.ok(first < -20 && second < -20);
   assert.notEqual(first, second);
   assert.ok(Math.abs(first - second) < 4);
 });
-test('a held happy pose waves, then rests its paw; speech has quiet pauses', () => {
+test('the happy cheek squeeze meets the tap hop at its peak and releases after landing', () => {
+  const c = controller();
+  c.tap(0);
+  assert.equal(c.nextChangeAt, 1680);
+  const top = c.sample(apexTime).pose;
+  assert.equal(top.y, -24);
+  assert.ok(top.cheekPress > .95 && top.grin > .9);
+  assert.ok(top.leftArm > 2.5 && top.rightArm < -2.5);
+  assert.equal(top.eyeSmile, 1);
+  assert.equal(top.wave, 0);
+  const landing = c.sample(hopTiming.anticipation + hopTiming.flight).pose;
+  assert.equal(landing.y, 0);
+  assert.equal(landing.cheekPress, 1);
+  assert.equal(c.sample(1600).pose.cheekPress, 0);
+  assert.equal(c.sample(1680).machine.transition.duration, 400);
+});
+
+test('held Happy settles into a grin and squints without replaying the gesture', () => {
   const c = controller(); c.setState('happy', 0);
-  assert.ok(c.sample(800).pose.rightArm < -1);
-  assert.equal(c.sample(2700).pose.rightArm, -0.25);
+  const frame = seconds => c.sample(seconds * msPerSecond.gesture).pose;
+  const dip = frame(.11), peak = frame(.43);
+  assert.ok(dip.scaleY < 1 && peak.scaleY > 1);
+  assert.equal(peak.y, 0);
+  assert.equal(peak.cheekPress, 1);
+  assert.ok(peak.sparkles > 0);
+  const settled = frame(1.8);
+  assert.equal(settled.sparkles, 0);
+  assert.ok(settled.grin > 0 && settled.grin < peak.grin);
+  assert.equal(settled.eyeSmile, 0);
+  const squint = frame(2.85);
+  assert.equal(squint.eyeSmile, 1);
+  assert.equal(squint.cheekPress, 0);
+  assert.equal(squint.rightArm, -.25);
+  assert.equal(squint.leftArm, .25);
+});
+
+test('reduced motion holds the happy squeeze even at the start of the clip', () => {
+  const still = sampleMimoPose('happy', 'happy', 0, 0, true);
+  assert.equal(still.cheekPress, 1);
+  assert.ok(still.grin > .9);
+  assert.equal(still.y, 0);
+});
+
+test('speech has quiet pauses', () => {
+  const c = controller();
   c.setState('talking', 3000);
-  assert.ok(c.sample(5100).pose.mouthOpen < 0.05);
+  assert.ok(c.sample(3000 + 2.1 * msPerSecond.speech).pose.mouthOpen < 0.05);
 });
 test('ear tips flex independently and remain still with reduced motion', () => {
   const c = controller(); c.setState('ears', 0);

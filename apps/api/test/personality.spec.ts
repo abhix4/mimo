@@ -3,6 +3,7 @@ import { chatSchema, type UserProfile } from '@wishper/contracts';
 import { buildMimoMessages } from '../src/modules/reflection/context';
 import { mimoPersonalityPrompt } from '../src/modules/reflection/personality';
 import { generateMimoReply } from '../src/modules/reflection/generation';
+import { conversationLimits } from '../src/modules/conversations/settings';
 import type { Bindings } from '../src/env';
 
 const profile: UserProfile = {
@@ -41,6 +42,34 @@ describe('Mimo conversation context', () => {
       'I had a rough day at work.', 'Would you like to tell me about it?',
       'I missed an important deadline.', 'What could I do next?',
     ]);
+  });
+
+  it('keeps a correction and listening request in a full conversation with long journal excerpts', () => {
+    const history = [
+      { role: 'user', content: 'I want to vent. No more questions or suggestions for now.' },
+      { role: 'assistant', content: 'I can listen.' },
+      { role: 'user', content: 'I was on my own all weekend.' },
+      { role: 'assistant', content: 'It sounds like you were lonely.' },
+      { role: 'user', content: 'I liked the quiet. I was upset that nobody asked before making plans for me.' },
+      { role: 'assistant', content: 'I misunderstood. You wanted a say in how you spent the weekend.' },
+      { role: 'user', content: 'Here is the exchange from Friday. '.padEnd(2000, 'a') },
+      { role: 'assistant', content: 'They had already picked a time.' },
+      { role: 'user', content: 'This is what I sent back. '.padEnd(2000, 'b') },
+      { role: 'assistant', content: 'You were clear about keeping Saturday free.' },
+      { role: 'user', content: 'Then they sent me this. '.padEnd(2000, 'c') },
+      { role: 'assistant', content: 'They were still counting on you to be there.' },
+    ] as const;
+    const entries = Array.from({ length: 10 }, (_, i) => ({
+      id: String(i), content: 'I felt lonely on Sunday. '.repeat(80), createdAt: 1,
+    }));
+    const limits = conversationLimits({} as Bindings);
+    const messages = buildMimoMessages('Exactly.', entries, {
+      profile, history: [...history], tokenBudget: limits.contextTokens, messageLimit: limits.historyMessages,
+    });
+    expect(messages.slice(2)).toEqual([...history, { role: 'user', content: 'Exactly.' }]);
+    const packet = JSON.parse(messages[1].content);
+    expect(packet.journalEntries[0].id).toBe('0');
+    expect(packet.journalEntries.length).toBeLessThan(entries.length);
   });
 
   it('uses preferences without exposing unrelated demographics', () => {

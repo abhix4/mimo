@@ -22,7 +22,7 @@ Components import the token and component CSS. Wrap screens in `mimo-ui`; dialog
 - Source of truth: `src/styles/tokens.css`. Use the eight named palette tokens rather than ad hoc accent colors.
 - Forest and ink for readable text. Pastels for backgrounds and icon accents, not light text on cream.
 - Pale sky blue for headers; cloud white for surfaces and white for editable fields. No glass effects or gradient backgrounds.
-- Funnel Display for headings, Funnel Sans for body and controls. Existing brand lettering stays on the logo.
+- Fredoka for headings and the wordmark, Nunito for reading and controls. Both fonts are served locally.
 - A 4px spacing scale, 10/16/24px corner radii, 1px borders. Prefer space and borders to drop shadows.
 - Buttons have a subtle 2px base that presses down on activation. Primary actions use forest; secondary actions use cloud white. Disabled states are inert.
 - New screens use `mimo-ui`; `restyle.css` unifies the existing screens and the gallery.

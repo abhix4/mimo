@@ -1,4 +1,5 @@
 import { ArrowUpRight, Github } from 'lucide-react';
+import StickerPile from '../features/landing/StickerPile';
 import '../features/landing/landing-footer.css';
 
 function Footer() {
@@ -12,8 +13,8 @@ function Footer() {
   }
   return (
     <footer className="mimo-ui landing-site-footer" aria-label="Mimo footer">
-      <div className="landing-site-footer-inner wrap">
-        <div className="landing-site-footer-top">
+      <div className="landing-site-footer-inner">
+        <div className="landing-site-footer-top wrap">
           <section id="landing-footer-about" className="landing-site-footer-about" aria-labelledby="landing-footer-about-heading">
             <h2 id="landing-footer-about-heading">A little space for your thoughts.</h2>
             <p>Write down a thought, keep a memory, or talk things through with Mimo. A gentle companion for the everyday moments, however they find you.</p>
@@ -25,8 +26,9 @@ function Footer() {
             <a href="#welcome" onClick={backToWelcome}>Back to the meadow<ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>
         </div>
-        <div className="landing-site-footer-signature" aria-hidden="true">
-          <div className="landing-site-footer-wordmark">mimo</div>
+        <div className="landing-site-footer-signature">
+          <div className="landing-site-footer-wordmark" aria-hidden="true">mimo</div>
+          <StickerPile />
         </div>
       </div>
     </footer>

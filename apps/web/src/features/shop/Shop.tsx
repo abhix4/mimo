@@ -1,34 +1,59 @@
 import { useLayoutEffect, useRef } from 'react';
-import { accessories, type Accessory } from '@wishper/contracts';
+import { accessories, meadowFriends, type Accessory } from '@wishper/contracts';
 import AssetIcon from '../../components/AssetIcon';
 import { Button } from '../../components/ui/mimo';
-import { drawMimo } from '../mascot/engine/mimo';
+import { FriendArt } from '../friends/FriendArt';
+import { createMimo } from '../mascot/engine/mimo';
 import { sampleMimoPose } from '../mascot/engine/mimo/pose';
 import { useWardrobe } from './Wardrobe';
 import './shop.css';
 
 function Preview({ item }: { item: Accessory }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const host = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, 200, 200);
-    drawMimo(ctx, sampleMimoPose('idle', 'idle', 0, 0, true), 100, 269, 1, item);
+    const character = createMimo();
+    character.svg.setAttribute('viewBox', '-100 -269 200 200');
+    character.update(sampleMimoPose('idle', 'idle', 0, 0, true), item);
+    host.current!.replaceChildren(character.svg);
+    return () => character.svg.remove();
   }, [item]);
-  return <canvas ref={canvas} className="shop-preview" width="200" height="200" aria-hidden="true" />;
+  return <span ref={host} className="shop-preview" aria-hidden="true" />;
 }
 
 export default function Shop() {
   const wardrobe = useWardrobe();
   if (!wardrobe) return null;
-  const { wallet, equipped, busy, error, apply, refresh } = wardrobe;
+  const { wallet, equipped, visiting, busy, error, apply, toggleFriend, refresh } = wardrobe;
   return <main className="mimo-ui mimo-page-container shop-page" aria-labelledby="shop-title">
-    <header className="shop-heading">
-      <div className="shop-title"><AssetIcon name="shopBag" size={48} /><h1 id="shop-title">Mimo’s shop</h1></div>
-      <p>Earn 5 carrots for each new journal entry. Buy once and switch looks anytime.</p>
+    <header className="page-heading shop-heading">
+      <h1 id="shop-title"><AssetIcon name="shopBag" size={40} />Mimo’s shop</h1>
+      <p>Each new journal entry earns 5 carrots. Friends join Mimo at home.</p>
     </header>
+    {error && <div role="alert">{error} <Button size="small" variant="ghost" onClick={refresh}>Refresh</Button></div>}
+    {busy && <span className="sr-only" role="status">Saving purchase…</span>}
     {wallet ? <>
-      <ul className="shop-items">
+      <h2 id="shop-friends">Meadow friends</h2>
+      <ul className="shop-items shop-friends" aria-labelledby="shop-friends">
+        {meadowFriends.map(friend => {
+          const owned = wallet.owned.includes(friend.id);
+          const here = visiting.includes(friend.id);
+          const shortfall = friend.price - wallet.carrots;
+          const action = !owned ? 'Unlock' : here ? 'Hide' : 'Invite back';
+          return <li key={friend.id} data-visitor={friend.id} data-wearing={here}>
+            <FriendArt friend={friend.id} />
+            <div>
+              <strong>{friend.name} the {friend.species}</strong>
+              {owned ? <small>{here ? 'With Mimo at home' : 'Unlocked'}</small>
+                : <small><AssetIcon name="carrot" size={20} /> {friend.price} carrots</small>}
+            </div>
+            <Button size="small" variant={here ? 'secondary' : 'primary'} disabled={busy || (!owned && shortfall > 0)}
+              aria-label={action + ' ' + friend.name + (owned ? '' : ' for ' + friend.price + ' carrots' + (shortfall > 0 ? ', need ' + shortfall + ' more' : ''))}
+              onClick={() => void toggleFriend(friend.id)}>{!owned && shortfall > 0 ? 'Need ' + shortfall + ' more' : action}</Button>
+          </li>;
+        })}
+      </ul>
+      <h2 id="shop-accessories">Accessories</h2>
+      <ul className="shop-items" aria-labelledby="shop-accessories">
         {accessories.map(item => {
           const owned = wallet.owned.includes(item.id);
           const wearing = equipped === item.id;
@@ -38,7 +63,7 @@ export default function Shop() {
             <Preview item={item.id} />
             <div>
               <strong>{item.name}</strong>
-              <small>{wearing ? 'Wearing now' : owned ? 'Owned' : item.price + ' carrots'}</small>
+              <small>{wearing ? 'Wearing now' : owned ? 'Owned' : <><AssetIcon name="carrot" size={20} /> {item.price} carrots</>}</small>
               {!owned && shortfall > 0 && <small>Need {shortfall} more</small>}
             </div>
             <Button size="small" variant={wearing ? 'secondary' : 'primary'}
@@ -49,7 +74,5 @@ export default function Shop() {
         })}
       </ul>
     </> : !error && <p role="status">Counting carrots…</p>}
-    {busy && <span role="status">Saving purchase…</span>}
-    {error && <div role="alert">{error} <Button size="small" variant="ghost" onClick={refresh}>Refresh</Button></div>}
   </main>;
 }

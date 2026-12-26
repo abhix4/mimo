@@ -2,14 +2,14 @@ import { useRecoilValue } from 'recoil';
 import { userState } from '../app/state';
 import { useWardrobe } from '../features/shop/Wardrobe';
 import AssetIcon from './AssetIcon';
-import { useEffect, useState, type Ref } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { ChevronDown } from 'lucide-react';
-import { Button, Navigation, Tooltip } from './ui/mimo';
+import { Button, Navigation } from './ui/mimo';
 import '../features/world/world.css';
 
-interface Props { name?: string; onSignOut?: () => Promise<void>; onReset?: () => void; resetDisabled?: boolean; onNewEntry?: (button: HTMLButtonElement) => void; newEntryDisabled?: boolean; newEntryRef?: Ref<HTMLButtonElement>; showConversations?: boolean; conversationsDisabled?: boolean; onSearchJournals?: () => void; searchDisabled?: boolean }
+interface Props { name?: string; onSignOut: () => Promise<void> }
 
 interface CarrotBalance {
   userId: string;
@@ -18,21 +18,22 @@ interface CarrotBalance {
   delta: number;
 }
 
-export default function WorldNavigation({ name = 'friend', onSignOut, onReset, resetDisabled, onNewEntry, newEntryDisabled, newEntryRef, showConversations, conversationsDisabled, onSearchJournals, searchDisabled }: Props) {
+export default function WorldNavigation({ name = 'friend', onSignOut }: Props) {
+  const { pathname } = useLocation();
+  const section = pathname.toLowerCase().split('/')[1];
   const user = useRecoilValue(userState) as { userId?: string };
   const wardrobe = useWardrobe();
   const amount = wardrobe?.wallet?.carrots;
   const [balance, setBalance] = useState<CarrotBalance | null>(null);
-  const signedIn = Boolean(onSignOut && user.userId);
   useEffect(() => {
     const userId = user.userId;
-    if (!signedIn || !userId || amount == null) return;
+    if (!userId || amount == null) return;
     setBalance(previous => {
       if (previous?.userId !== userId) return { userId, value: amount, revision: 0, delta: 0 };
       const delta = amount - previous.value;
       return delta ? { userId, value: amount, revision: previous.revision + 1, delta } : previous;
     });
-  }, [user.userId, amount, signedIn]);
+  }, [user.userId, amount]);
 
   useEffect(() => {
     if (!balance?.delta) return;
@@ -42,7 +43,7 @@ export default function WorldNavigation({ name = 'friend', onSignOut, onReset, r
     return () => window.clearTimeout(timeout);
   }, [balance]);
 
-  const currentBalance = signedIn && balance?.userId === user.userId ? balance : null;
+  const currentBalance = balance?.userId === user.userId ? balance : null;
   const carrots = currentBalance?.value;
   const delta = currentBalance?.delta ?? 0;
   const direction = delta > 0 ? 'up' : delta < 0 ? 'down' : undefined;
@@ -50,7 +51,7 @@ export default function WorldNavigation({ name = 'friend', onSignOut, onReset, r
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState('');
   async function signOut() {
-    if (!onSignOut || signingOut) return;
+    if (signingOut) return;
     setSigningOut(true);
     setError('');
     try { await onSignOut(); }
@@ -62,34 +63,36 @@ export default function WorldNavigation({ name = 'friend', onSignOut, onReset, r
   return <div className="mimo-ui">
     <header className="world-header">
       <Navigation brandHref="/">
-        <div className="world-nav-links"><NavLink className="world-page-link" to="/journals"><AssetIcon name="journal" />Journals</NavLink><NavLink className="world-page-link" to="/talk"><AssetIcon name="talk" />Talk</NavLink><span className="world-page-link world-page-link--disabled" aria-disabled="true"><AssetIcon name="insights" />Insights<span className="world-nav-soon">Soon</span></span>
-          {showConversations && (conversationsDisabled
-            ? <span className="world-page-link world-page-link--disabled" aria-disabled="true"><AssetIcon name="conversation" size={24} />Conversations</span>
-            : <NavLink className="world-page-link" to="/conversations"><AssetIcon name="conversation" size={24} />Conversations</NavLink>)}
-          {(onSearchJournals || onNewEntry) && <div className="world-journal-actions">
-          {onSearchJournals && <Tooltip content="Search journals">
-            <Button variant="secondary" size="icon" aria-label="Search journals" disabled={searchDisabled} onClick={onSearchJournals}><AssetIcon name="search" size={24} /></Button>
-          </Tooltip>}
-          {onNewEntry && <Button ref={newEntryRef} variant="secondary" disabled={newEntryDisabled} onClick={event => onNewEntry(event.currentTarget)}>
-            <AssetIcon name="newEntry" size={25} />New entry
-          </Button>}
-          </div>}
-          {onReset && <Tooltip content="Start a new conversation">
-            <Button variant="secondary" size="icon" aria-label="Start a new conversation" disabled={resetDisabled} onClick={onReset}><AssetIcon name="glitter" size={25} /></Button>
-          </Tooltip>}
+        <div className="world-nav-links">
+          <Link className="world-page-link" to="/" aria-current={section === '' ? 'page' : undefined}><AssetIcon name="home" size={26} />Home</Link>
+          <Link className="world-page-link" to="/journals" aria-current={section === 'journals' || section === 'vault' ? 'page' : undefined}><AssetIcon name="journal" size={26} />Journals</Link>
+          <Link className="world-page-link" to="/talk" aria-current={section === 'talk' || section === 'conversations' ? 'page' : undefined}><AssetIcon name="talk" size={26} />Talk</Link>
+          <Link className="world-page-link" to="/insights" aria-current={section === 'insights' ? 'page' : undefined}><AssetIcon name="insights" size={26} />Insights</Link>
         </div>
         <div className="world-account-actions">
-          <Tooltip content="Your little carrot stash">
+          <Link to="/shop" className="world-shop-link" aria-current={section === 'shop' ? 'page' : undefined} aria-label={carrots == null ? 'Open shop' : `Open shop, ${carrots.toLocaleString()} carrots`}>
             <span key={currentBalance?.revision ?? 0} className="world-carrots" data-change={direction} aria-hidden="true">
-              <AssetIcon name="carrot" />
+              <AssetIcon name="carrot" size={28} />
               <span>{carrots?.toLocaleString() ?? '—'}</span>
               {direction && <span className="world-carrot-delta">{delta > 0 ? '+' : '−'}{Math.abs(delta).toLocaleString()}</span>}
             </span>
-            <span className="sr-only" role="status">
-              {carrots == null ? 'Carrot balance unavailable' : `Carrot balance: ${carrots.toLocaleString()}`}
-            </span>
-          </Tooltip>
-          <Dropdown.Root><Dropdown.Trigger asChild><Button variant="secondary" size="icon" className="world-avatar" aria-label="Open your account">{firstName.charAt(0).toUpperCase()}<ChevronDown size={11} aria-hidden="true" /></Button></Dropdown.Trigger><Dropdown.Portal><Dropdown.Content className="mimo-ui world-account-menu" sideOffset={10} align="end"><Dropdown.Label className="world-account-label">Your little space, {firstName}</Dropdown.Label><Dropdown.Item asChild><Link to="/profile"><AssetIcon name="profile" size={24} />My profile</Link></Dropdown.Item><Dropdown.Item asChild><Link to="/shop"><AssetIcon name="shopBag" size={24} />Shop</Link></Dropdown.Item>{onSignOut && <><Dropdown.Separator /><Dropdown.Item disabled={signingOut} onSelect={() => { void signOut(); }}><AssetIcon name="signOut" size={24} />{signingOut ? 'Signing out…' : 'Sign out'}</Dropdown.Item></>}</Dropdown.Content></Dropdown.Portal></Dropdown.Root>
+          </Link>
+          <span className="sr-only" role="status">{carrots == null ? 'Carrot balance unavailable' : `Carrot balance: ${carrots.toLocaleString()}`}</span>
+          <Dropdown.Root>
+            <Dropdown.Trigger asChild>
+              <Button variant="secondary" size="icon" className="world-avatar" aria-current={section === 'profile' ? 'page' : undefined} aria-label="Open your account">{firstName.charAt(0).toUpperCase()}<ChevronDown size={14} aria-hidden="true" /></Button>
+            </Dropdown.Trigger>
+            <Dropdown.Portal>
+              <Dropdown.Content className="mimo-ui world-account-menu" sideOffset={10} align="end" collisionPadding={12}>
+                <Dropdown.Label className="world-account-label">Hi, {firstName}</Dropdown.Label>
+                <Dropdown.Item asChild><Link to="/profile"><AssetIcon name="profile" size={24} />My profile</Link></Dropdown.Item>
+                <Dropdown.Item asChild><Link to="/conversations"><AssetIcon name="conversation" size={24} />Conversations</Link></Dropdown.Item>
+                <Dropdown.Item asChild><Link to="/shop"><AssetIcon name="shopBag" size={24} />Shop</Link></Dropdown.Item>
+                <Dropdown.Separator />
+                <Dropdown.Item disabled={signingOut} onSelect={() => { void signOut(); }}><AssetIcon name="signOut" size={24} />{signingOut ? 'Signing out…' : 'Sign out'}</Dropdown.Item>
+              </Dropdown.Content>
+            </Dropdown.Portal>
+          </Dropdown.Root>
         </div>
       </Navigation>
     </header>

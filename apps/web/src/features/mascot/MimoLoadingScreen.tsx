@@ -13,7 +13,7 @@ export default function MimoLoadingScreen({ message = 'Getting your space readyâ
   useEffect(() => {
     if (reducedMotion) return;
     const firstHop = window.setTimeout(() => mascot.current?.tap(), 300);
-    const timer = window.setInterval(() => mascot.current?.tap(), 2600);
+    const timer = window.setInterval(() => mascot.current?.tap(), 3200);
     return () => {
       window.clearTimeout(firstHop);
       window.clearInterval(timer);
@@ -22,8 +22,8 @@ export default function MimoLoadingScreen({ message = 'Getting your space readyâ
 
   return (
     <main className="mimo-loading-screen">
-      <link rel="preload" as="image" href={meadow} fetchPriority="high" media="(min-width: 651px)" />
-      <link rel="preload" as="image" href={meadowPortrait} fetchPriority="high" media="(max-width: 650px)" />
+      <link rel="preload" as="image" href={meadow} fetchPriority="high" media="(orientation: landscape)" />
+      <link rel="preload" as="image" href={meadowPortrait} fetchPriority="high" media="(orientation: portrait)" />
       <div className="mimo-loading-content">
       <div className="mimo-loading-art" aria-hidden="true">
         <MimoMascot ref={mascot} expression={reducedMotion ? 'happy' : 'idle'} />

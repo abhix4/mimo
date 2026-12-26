@@ -10,12 +10,12 @@
   --mimo-lavender: #D7E4EE;
   --mimo-ink: #254734;
   --mimo-muted: #526B58;
-  --mimo-border: #B3CFA5;
+  --mimo-border: #C7D5B6;
   --mimo-paper: #FFFCF4;
   --mimo-pressed: #1D422D;
   --mimo-error: #9D3C39;
-  --mimo-font-body: 'DM Sans', system-ui, sans-serif;
-  --mimo-font-display: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --mimo-font-body: 'Nunito Variable', system-ui, sans-serif;
+  --mimo-font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --mimo-space-1: 0.25rem;
   --mimo-space-2: 0.5rem;
   --mimo-space-3: 0.75rem;
@@ -29,8 +29,13 @@
   --mimo-radius-lg: 1.75rem;
   --mimo-radius-pill: 999px;
   --mimo-stroke: 2px;
-  --mimo-shadow-button: 0 4px 0 var(--mimo-pressed);
+  --mimo-shadow-button: 0 3px 0 var(--mimo-pressed), 0 6px 12px #29432b1a;
+  --meadow-shadow: 0 3px 0 #67513228, 0 6px 18px #48391b14;
+  --meadow-scenery: url('../assets/landscape.webp');
   --mimo-duration-fast: 120ms;
   --mimo-duration-normal: 240ms;
   --mimo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (orientation: portrait) {
+  :root { --meadow-scenery: url('../assets/landscape-portrait.webp'); }
 }

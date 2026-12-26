@@ -49,18 +49,6 @@
   padding: 0.875rem 1rem;
 }
 .mimo-profile-page [class*="border-purple"] { border-color: var(--mimo-meadow); }
-.world-header .world-nav-links .mimo-button, .world-page-link {
-  background: var(--mimo-cream);
-  border: 1px solid var(--mimo-border);
-}
-.world-page-link.active { background: var(--mimo-sage); }
-.world-greeting h1 { color: var(--mimo-forest); }
-.world-carrots { background: var(--mimo-yellow); color: var(--mimo-forest); }
-.world-composer .mimo-field textarea {
-  background: var(--mimo-cream);
-  border-color: var(--mimo-forest);
-  box-shadow: 0 3px 0 #28583c26;
-}
 @media (max-width: 650px) {
   .section-navigation { padding: 0.75rem; gap: 0.25rem; }
   .section-navigation a { padding-inline: 0.6rem; }
@@ -209,7 +197,6 @@
 .world-quick-replies { row-gap: 0.5rem; }
 .profile-identity-text h2, .profile-email { overflow-wrap: anywhere; }
 .profile-facts dd { font-variant-numeric: tabular-nums; }
-.mimo-answer-options { row-gap: 0.75rem; }
 @media (max-width: 650px) {
   .world-quick-replies .mimo-button, .world-conversation-tools .mimo-button { min-height: 44px; }
   .profile-world .profile-panels { gap: 1.25rem; }
@@ -251,20 +238,17 @@
 .profile-facts dt { font-weight: 600; }
 .world-header .world-page-link:focus-visible, .section-navigation a:focus-visible { outline-offset: 2px; }
 @media (max-width: 650px) {
-  .world-header .world-nav-links { gap: .35rem; }
-  .world-header .world-page-link { padding-inline: .8rem; }
-  .world-composer .mimo-field textarea { font-size: 1rem; }
   .profile-identity { align-items: center; text-align: center; }
   .profile-email, .profile-traits { justify-content: center; }
 }
 
 .mimo-journal-page {
-  background: #8ad1f0 url('../assets/landscape.webp') center bottom / cover no-repeat;
+  background: var(--mimo-sky) var(--meadow-scenery) center bottom / cover no-repeat;
 }
 
 .App.authenticated-landscape {
   min-height: 100svh;
-  background: #8ad1f0 url('../assets/landscape.webp') center bottom / cover no-repeat;
+  background: var(--mimo-sky) var(--meadow-scenery) center bottom / cover no-repeat;
 }
 .authenticated-landscape > .mimo-ui > .world-header {
   background: transparent;
@@ -272,8 +256,7 @@
 .authenticated-landscape .mimo-journal-page,
 .authenticated-landscape .insights-page,
 .authenticated-landscape .meadow-features,
-.authenticated-landscape .profile-world,
-.authenticated-landscape .mimo-onboarding {
+.authenticated-landscape .profile-world {
   background: transparent;
   min-height: 0;
 }
@@ -290,18 +273,42 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journal-title-card { transition: transform 180ms cubic-bezier(.2,.75,.25,1), border-color 180ms ease; }
-  .journal-title-card:hover { transform: translateY(-3px); border-color: #9eb68b; }
-  .world-page-link, .world-header .world-nav-links .mimo-button { transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease; }
-  .world-page-link:hover, .world-header .world-nav-links .mimo-button:hover:not(:disabled) { transform: translateY(-2px); }
   .journal-search-wrap { transition: border-color 160ms ease, box-shadow 160ms ease; }
   .journal-search-wrap:focus-within { border-color: #91aa7e; box-shadow: 0 0 0 3px #91aa7e22; }
-  .conversation-open, .conversations-list > li { transition: transform 160ms ease, background-color 160ms ease; }
-  .conversations-list > li:hover { transform: translateY(-2px); }
   .mimo-button:active:not(:disabled) { transition-duration: 70ms; }
 }
 
+/* Soften the meadow behind longer reading sessions. */
+.authenticated-landscape { isolation: isolate; }
+.authenticated-landscape::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#fff9e71f, #fffdf65e);
+  pointer-events: none;
+}
+.authenticated-landscape:has(.mimo-world)::before { background: linear-gradient(#fff9e717, transparent); }
+.app-viewport .page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.35rem;
+  text-align: left;
+}
+.app-viewport .page-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: 0;
+  font-size: clamp(1.85rem, 4vw, 2.6rem);
+  font-weight: 570;
+  color: #173f30;
+  line-height: 1.18;
+}
 @media (max-width: 650px) {
-  .App.authenticated-landscape { background-image: url('../assets/landscape-portrait.webp'); background-position: center center; }
-  .mimo-journal-page { background-image: url('../assets/landscape-portrait.webp'); background-position: center center; }
+  .app-viewport .page-heading h1 { gap: .4rem; }
+  .page-heading h1 img { width: 32px !important; height: 32px !important; }
 }

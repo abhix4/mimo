@@ -29,6 +29,7 @@ Mimo is a pnpm monorepo with a React frontend, a Cloudflare Workers API, and sha
 ```text
 .
 ├── apps/
+│   ├── chrome-extension/           # One-click Chrome toolbar launcher
 │   ├── web/
 │   │   ├── public/                 # Static public assets
 │   │   ├── src/
@@ -90,6 +91,22 @@ flowchart LR
   Indexer --> D1
   Indexer --> AI
   Indexer --> Vectorize
+```
+
+## Chrome extension
+
+Click the Mimo bunny on Chrome’s toolbar to open [Mimo](https://ideavault.abhii.space/) in a new tab. The extension requests no browser permissions.
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Choose **Load unpacked** and select [apps/chrome-extension](apps/chrome-extension). If you downloaded the ZIP, extract it first and select the folder containing `manifest.json`.
+3. Open Chrome’s **Extensions** menu and pin **Mimo Journal**. Keep the folder in place while the extension is installed.
+
+No build is required. To create a ZIP for distribution, run the following from the repository root.
+
+```bash
+mkdir -p dist
+cd apps/chrome-extension
+zip -r ../../dist/mimo-chrome-extension.zip manifest.json background.js icons
 ```
 
 ## Local development

@@ -1,3 +1,4 @@
+import home from '../assets/icons/home.svg';
 import journal from '../assets/icons/journal.svg';
 import insights from '../assets/icons/insights.svg';
 import talk from '../assets/icons/talk.svg';
@@ -13,17 +14,17 @@ import glitter from '../assets/icons/glitter-sticker.webp';
 import shopBag from '../assets/icons/shop-bag-sticker.webp';
 import signOut from '../assets/icons/sign-out-sticker.webp';
 import profileBook from '../assets/icons/profile-book-sticker.webp';
-import leaf from '../assets/icons/leaf-sticker.webp';
+import leaf from '../assets/icons/sprig.svg';
 import heart from '../assets/icons/heart-sticker.webp';
-import sun from '../assets/icons/sun-sticker.webp';
+import sun from '../assets/icons/sun.svg';
 import drawing from '../assets/icons/drawing-sticker.webp';
 import sprout from '../assets/icons/sprout-sticker.webp';
-import moon from '../assets/icons/moon-sticker.webp';
-import flower from '../assets/icons/flower-sticker.webp';
+import moon from '../assets/icons/moon.svg';
+import flower from '../assets/icons/daisy.svg';
 import back from '../assets/icons/reset-sticker.webp';
 
 const icons = {
-  journal, insights, talk, profile, carrot, conversation, calendar, writing, trash, newEntry,
+  home, journal, insights, talk, profile, carrot, conversation, calendar, writing, trash, newEntry,
   search, glitter, shopBag, signOut, profileBook, leaf, heart, sun, drawing, sprout, moon, flower, back,
 };
 

@@ -4,7 +4,7 @@ import Login from '../features/auth/Login';
 const features = [
   ['journal', 'Journals', 'Write down a thought and come back to it whenever you like.'],
   ['talk', 'Talk', 'Spend a quiet moment talking things through with Mimo.'],
-  ['insights', 'Insights', 'A place for reflection, still growing in the meadow.'],
+  ['insights', 'Insights', 'See what comes up in your journal and find a question to write about.'],
 ];
 
 export default function Features() {

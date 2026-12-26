@@ -8,7 +8,9 @@
 .journal-compose-box:has(.journal-tiptap) > form > header {
   padding: 1.25rem clamp(1.25rem, 4vw, 3rem);
   margin: 0;
-  border-bottom: 1px solid #e4e7dd;
+  background: var(--cover);
+  border-radius: var(--mimo-radius-lg) var(--mimo-radius-lg) 0 0;
+  border-bottom: 2px solid var(--binding);
 }
 .journal-compose-box:has(.journal-tiptap) > form > header h2 {
   font-family: var(--mimo-font-body);
@@ -123,14 +125,13 @@
   outline: none;
   background: transparent;
   color: #2e4229;
-  font: 700 clamp(1.7rem, 4vw, 2.4rem)/1.3 var(--mimo-font-body);
+  font: 540 clamp(1.7rem, 4vw, 2.4rem)/1.3 var(--mimo-font-display);
 }
 .journal-document-title::placeholder { color: var(--mimo-muted); font-weight: 400; }
-.journal-document-title:focus-visible { outline: 0; }
-.app-viewport .journal-compose-box :is(.tiptap, .journal-document-title):is(:focus, :focus-visible) {
+.journal-document:focus-within { box-shadow: inset 3px 0 0 var(--mimo-forest); }
+.app-viewport .journal-compose-box .journal-document-title:focus-visible {
   outline: none;
-  border: 0;
-  box-shadow: none;
+  box-shadow: 0 2px 0 var(--mimo-forest);
 }
 .journal-document-body { flex: 1; min-height: 0; }
 .journal-document-body .tiptap { min-height: 100%; max-width: 72ch; margin-inline: auto; }
@@ -176,8 +177,8 @@
   overflow-y: auto;
   scrollbar-width: thin;
 }
-.journal-editor-meta { display: flex; align-items: center; flex-shrink: 0; gap: .75rem; color: #718266; font-size: .75rem; }
-.journal-editor-meta time { padding: .35rem .65rem; border-radius: 999px; background: #f0f4e8; white-space: nowrap; }
+.journal-editor-meta { display: flex; align-items: center; flex-shrink: 0; gap: .75rem; color: #415847; font-size: .86rem; font-weight: 650; }
+.journal-editor-meta time { padding: .35rem .65rem; border-radius: 999px; background: var(--mimo-paper); white-space: nowrap; }
 .journal-editor-meta > span { white-space: nowrap; }
 @media (max-width: 650px) {
   .journal-editor-meta { gap: .5rem; font-size: .8125rem; flex-wrap: wrap; }
