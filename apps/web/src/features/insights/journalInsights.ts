@@ -72,6 +72,21 @@ export function entryCount(count: number) {
   return count === 1 ? '1 entry' : count.toLocaleString() + ' entries';
 }
 
+export function validJournalPage(page: Entry[], before?: Entry) {
+  if (!Array.isArray(page)) return false;
+  let previous = before;
+  for (const row of page) {
+    if (!row || typeof row.id !== 'string' || !row.id || typeof row.content !== 'string' ||
+        typeof row.title !== 'string' || (row.createdAt !== null &&
+          (!Number.isSafeInteger(row.createdAt) || !Number.isFinite(new Date(row.createdAt).getTime())))) return false;
+    // Reject a replayed or out-of-order page rather than looping or displaying partial counts.
+    if (previous && ((row.createdAt ?? -Infinity) > (previous.createdAt ?? -Infinity) ||
+      (row.createdAt === previous.createdAt && row.id >= previous.id))) return false;
+    previous = row;
+  }
+  return true;
+}
+
 function plainText(entry: Entry) {
   if (entry.contentFormat !== 'markdown') return entry.content;
   return entry.content.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -84,11 +99,42 @@ type Match = { title: boolean; index: number; word: string };
 export type Passage = { entry: Entry; text: string; match?: Match };
 type Theme = Pick<Topic, 'label' | 'sticker' | 'question'> & { passages: Passage[] };
 
+// Keep the original character offsets for highlighting and expansion.
+export function passagePreview({ text, match }: Passage) {
+  if (!match || text.length <= 420) return null;
+  const index = match.title ? 0 : match.index;
+  let start = Math.max(0, Math.min(index - 160, text.length - 420));
+  let end = start + 420;
+  if (start > 0) {
+    const space = text.slice(start, start + 60).search(/\s/);
+    if (space >= 0) start += space + 1;
+    else if (/[\uDC00-\uDFFF]/.test(text[start])) start++;
+  }
+  if (end < text.length) {
+    const space = text.lastIndexOf(' ', end);
+    if (space > end - 60) end = space;
+    else if (/[\uD800-\uDBFF]/.test(text[end - 1])) end--;
+  }
+  const prefix = start > 0 ? '…' : '';
+  return {
+    text: prefix + text.slice(start, end) + (end < text.length ? '…' : ''),
+    match: match.title ? undefined : { ...match, index: index - start + prefix.length },
+  };
+}
+
+function canonical(word: string) {
+  return word.normalize('NFC').toLowerCase();
+}
+
 function* words({ entry, text }: Passage) {
   for (const title of [false, true]) {
     const source = title ? entry.title : text;
-    for (const token of source.matchAll(/https?:\/\/\S+|[\p{L}\p{M}\p{N}]+/giu)) {
-      if (token[0].includes('/')) continue;
+    for (const token of source.matchAll(/(?:https?:\/\/|www\.)\S+|[\w.+-]{1,64}@[\w.-]+|[\p{L}\p{M}\p{N}]+/giu)) {
+      if (token[0].includes('/') || token[0].includes('@') || /^www\./i.test(token[0])) continue;
+      // Avoid common uses of these words that have nothing to do with the theme.
+      const key = canonical(token[0]);
+      if (key === 'rest' && /^\s+of\b/i.test(source.slice(token.index + 4))) continue;
+      if (key === 'work' && /\b(?:doesn['’]t|didn['’]t|won['’]t|does not|did not|wouldn['’]t)\s+$/i.test(source.slice(Math.max(0, token.index - 24), token.index))) continue;
       yield { title, index: token.index, word: token[0] };
     }
   }
@@ -100,7 +146,8 @@ const commonWords = new Set((
   'everything feel feeling felt finally first from getting going good great have here into just know last like little made make ' +
   'many more most much myself need never next only other over really said same something some still such than that their them ' +
   'then there these they think this those through time today tomorrow tonight untitled very want went were what when where ' +
-  'which while will with would wrote yesterday your'
+  'which while will with would wrote yesterday your because doing having hasn things though without ' +
+  'couldn wasn weren should doesn aren wouldn haven hadn shouldn'
 ).split(' '));
 
 function recurringWords(passages: Passage[]) {
@@ -108,7 +155,7 @@ function recurringWords(passages: Passage[]) {
   for (const passage of passages) {
     const seen = new Set<string>();
     for (const { word } of words(passage)) {
-      const key = word.toLowerCase();
+      const key = canonical(word);
       if (key.length < 4 || key.length > 24 || commonWords.has(key) || /\p{N}/u.test(key) || seen.has(key)) continue;
       counts.set(key, (counts.get(key) ?? 0) + 1);
       seen.add(key);
@@ -130,7 +177,7 @@ function collectMatches(passages: Passage[], lookup: Map<string, Theme>) {
   for (const passage of passages) {
     // Body matches take precedence over titles. Count a theme just once per entry.
     for (const match of words(passage)) {
-      const theme = lookup.get(match.word.toLowerCase());
+      const theme = lookup.get(canonical(match.word));
       if (!theme || theme.passages.at(-1)?.entry === passage.entry) continue;
       theme.passages.push({ ...passage, match });
     }
@@ -140,9 +187,20 @@ function collectMatches(passages: Passage[], lookup: Map<string, Theme>) {
 export function journalInsights(entries: Entry[]) {
   const dates = new Set<string>();
   const weekdays = Array.from({ length: 7 }, (): Passage[] => []);
-  const passages = entries.map(entry => ({ entry, text: plainText(entry) }));
+  const seen = new Set<string>();
+  const passages: Passage[] = [];
+  const undated: Passage[] = [];
+  for (const entry of entries) {
+    if (entry.id && seen.has(entry.id)) continue;
+    seen.add(entry.id);
+    passages.push({ entry, text: plainText(entry) });
+  }
   for (const passage of passages) {
     const date = new Date(passage.entry.createdAt);
+    if (!Number.isFinite(passage.entry.createdAt) || !Number.isFinite(date.getTime())) {
+      undated.push(passage);
+      continue;
+    }
     dates.add(date.toDateString());
     weekdays[(date.getDay() + 6) % 7].push(passage);
   }
@@ -154,9 +212,9 @@ export function journalInsights(entries: Entry[]) {
   }
   collectMatches(passages, lookup);
   const ranked = themes.filter(theme => theme.passages.length).sort((a, b) => b.passages.length - a.passages.length);
-  const repeated = entries.length > 1 && !ranked.some(theme => theme.passages.length > 1) ? recurringWords(passages) : [];
+  const repeated = passages.length > 1 && !ranked.some(theme => theme.passages.length > 1) ? recurringWords(passages) : [];
   return {
     themes: repeated.length ? repeated : ranked.slice(0, 3), showWords: repeated.length > 0,
-    weekdays, days: dates.size, total: entries.length, recent: passages.slice(0, 3),
+    weekdays, days: dates.size, total: passages.length, recent: passages.slice(0, 3), undated,
   };
 }

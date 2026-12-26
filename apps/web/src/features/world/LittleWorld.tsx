@@ -142,7 +142,7 @@ export default function LittleWorld({ name = 'friend', liveConversation = false,
             />
             {!hasConversation && <span className="world-mascot-hint"><Heart size={15} aria-hidden="true" />{visiting ? 'Tap anyone to say hello' : 'Tap Mimo to say hello'}</span>}
           </button>
-          {visiting && <MeadowFriends visiting={visiting} mimoReaction={reaction} onHello={() => mascot.current?.celebrate()} />}
+          {visiting && <MeadowFriends visiting={visiting} listening={listening} mimoReaction={reaction} onHello={() => mascot.current?.celebrate()} />}
           {reaction > 0 && <div className="world-heart-burst" aria-hidden="true" key={`hearts-${reaction}`}><Heart size={20} /><Sparkles size={22} /><Heart size={15} /></div>}
         </div>
       </section>

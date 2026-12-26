@@ -1,10 +1,19 @@
 import { HTTPException } from 'hono/http-exception';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { thoughts } from '../../db/thoughts';
 import type { Bindings } from '../../env';
-export function listThoughts(env: Bindings, userId: string, limit = 50, offset = 0) {
-  return drizzle(env.DB).select().from(thoughts).where(eq(thoughts.createdBy, userId)).orderBy(desc(thoughts.createdAt), desc(thoughts.id)).limit(limit).offset(offset);
+type Cursor = { createdAt: number | null; id: string };
+export function listThoughts(env: Bindings, userId: string, limit = 50, offset = 0, before?: Cursor) {
+  // Continue in the same order even if a newer entry is added or removed
+  // between requests. SQLite puts legacy NULL dates last in descending order.
+  const older = !before ? undefined : before.createdAt === null
+    ? and(isNull(thoughts.createdAt), lt(thoughts.id, before.id))
+    : or(lt(thoughts.createdAt, before.createdAt), isNull(thoughts.createdAt),
+      and(eq(thoughts.createdAt, before.createdAt), lt(thoughts.id, before.id)));
+  return drizzle(env.DB).select().from(thoughts)
+    .where(and(eq(thoughts.createdBy, userId), older))
+    .orderBy(desc(thoughts.createdAt), desc(thoughts.id)).limit(limit).offset(offset);
 }
 export async function saveThought(env: Bindings, userId: string, content: string, id?: string, contentFormat: 'plain' | 'markdown' = 'plain', title?: string, emoji?: string, creationId?: string) {
   const thoughtId = id ?? creationId ?? crypto.randomUUID();

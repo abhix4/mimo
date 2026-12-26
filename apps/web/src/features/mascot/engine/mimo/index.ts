@@ -1,6 +1,7 @@
 import type { Accessory } from '@wishper/contracts';
 import { updateEmotes } from './emotes';
 import { createLayers, degrees, type Layers } from './layers';
+import art from './mimo.svg?raw';
 import { mimoGeometry } from './minimal';
 import { clamp } from './pose';
 import { armContour, resolvePaw } from './paws';
@@ -123,7 +124,7 @@ function updateHead(layers: Layers, p: Pose, rig: MimoRig, item: Accessory | nul
 
 /** Reuse the same SVG tree across expressions, interruptions, and accessory changes. */
 export function createMimo() {
-  const layers = createLayers();
+  const layers = createLayers(art, 'mimo');
   return {
     svg: layers.svg,
     update(p: Pose, accessory: Accessory | null = null) {

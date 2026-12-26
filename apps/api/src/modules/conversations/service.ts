@@ -6,6 +6,7 @@ import { retrieveJournalEntries } from '../reflection/retrieval';
 import { getProfile } from '../profile/service';
 import { generateMimoReply } from '../reflection/generation';
 import { conversationLimits } from './settings';
+import { withDeadline } from '../reflection/deadline';
 
 export interface StoredConversation { id: string; title: string; created_at: number; updated_at: number }
 export interface StoredMessage {
@@ -28,7 +29,7 @@ export async function readMessages(env: Bindings, userId: string, id: string, li
   return { messages: rows.results.slice(0, limit).reverse(), hasMore: rows.results.length > limit };
 }
 
-export async function sendMessage(env: Bindings, userId: string, id: string, requestId: string, query: string, checkInId?: CheckInId) {
+export async function sendMessage(env: Bindings, userId: string, id: string, requestId: string, query: string, checkInId?: CheckInId, timeZone?: string) {
   await ownConversation(env, userId, id);
   const previous = await env.DB.prepare('SELECT * FROM messages WHERE conversation_id = ? AND request_id = ? AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = messages.conversation_id AND c.user_id = ?) ORDER BY sequence').bind(id, requestId, userId).all<StoredMessage>();
   const user = previous.results.find(message => message.role === 'user');
@@ -68,8 +69,15 @@ export async function sendMessage(env: Bindings, userId: string, id: string, req
     const limits = conversationLimits(env);
     const rows = await env.DB.prepare("SELECT role, content FROM messages WHERE conversation_id = ? AND status = 'complete' AND request_id != ? AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = messages.conversation_id AND c.user_id = ? AND c.lease_token = ?) ORDER BY sequence DESC LIMIT ?")
       .bind(id, requestId, userId, token, limits.historyMessages).all<{ role: 'user' | 'assistant'; content: string }>();
-    const [entries, profile] = await Promise.all([retrieveJournalEntries(query, userId, env), getProfile(env, userId)]);
-    const answer = await generateMimoReply(query, entries, env, { history: rows.results.reverse(), profile, tokenBudget: limits.contextTokens, messageLimit: limits.historyMessages });
+    // Optional context should never hold the conversation lease indefinitely.
+    const [entries, profile] = await Promise.all([
+      withDeadline(retrieveJournalEntries(query, userId, env), 4000).catch(() => []),
+      withDeadline(getProfile(env, userId), 2000).catch(() => null),
+    ]);
+    const answer = await withDeadline(generateMimoReply(query, entries, env, {
+      history: rows.results.reverse(), profile, timeZone,
+      tokenBudget: limits.contextTokens, messageLimit: limits.historyMessages,
+    }), 30_000);
     const finished = Date.now();
     const results = await env.DB.batch([
       env.DB.prepare("INSERT INTO messages (id, conversation_id, request_id, role, content, status, created_at) SELECT ?, id, ?, 'assistant', ?, 'complete', ? FROM conversations WHERE id = ? AND user_id = ? AND lease_token = ? AND lease_until >= ? ON CONFLICT(conversation_id, request_id, role) DO NOTHING")

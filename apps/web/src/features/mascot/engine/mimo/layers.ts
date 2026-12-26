@@ -1,15 +1,14 @@
-import art from './mimo.svg?raw';
 import { bindContour } from './contours.ts';
 
 let instance = 0;
 export const degrees = (radians: number) => radians * 180 / Math.PI;
 
 /** Mount one illustration. Scope fragment references to keep multiple characters independent. */
-export function createLayers() {
-  const prefix = `mimo-${++instance}-`;
-  const source = new DOMParser().parseFromString(art.replaceAll('mimo-', prefix), 'image/svg+xml');
+export function createLayers(art: string, name: string) {
+  const prefix = `${name}-${++instance}-`;
+  const source = new DOMParser().parseFromString(art.replaceAll(name + '-', prefix), 'image/svg+xml');
   const svg = document.importNode(source.documentElement, true);
-  if (!(svg instanceof SVGSVGElement)) throw new Error('Invalid Mimo artwork');
+  if (!(svg instanceof SVGSVGElement)) throw new Error(`Invalid ${name} artwork`);
   const nodes = new Map<string, SVGElement>();
   const contours = new Map<string, ReturnType<typeof bindContour>>();
   for (const node of svg.querySelectorAll<SVGElement>('[id]')) {

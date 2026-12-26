@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">
+  <title>Clover the kitten</title>
+  <defs>
+    <radialGradient id="clover-fur" cx=".38" cy=".18" r=".87">
+      <stop stop-color="#ece4ff"/><stop offset=".55" stop-color="#ccb9f4"/><stop offset=".9" stop-color="#b293d8"/><stop offset="1" stop-color="#9169ad"/>
+    </radialGradient>
+    <linearGradient id="clover-coat" x2=".48" y2="1">
+      <stop stop-color="#8961a2"/><stop offset=".45" stop-color="#ad8fd4"/><stop offset="1" stop-color="#9771b6"/>
+    </linearGradient>
+    <linearGradient id="clover-cream" x2="0" y2="1">
+      <stop stop-color="#fffef5"/><stop offset=".62" stop-color="#fff5e8"/><stop offset="1" stop-color="#fddfcf"/>
+    </linearGradient>
+    <linearGradient id="clover-pink" x1=".2" y1="1" x2=".54" y2="0">
+      <stop stop-color="#f88590"/><stop offset="1" stop-color="#ffc0ac"/>
+    </linearGradient>
+    <linearGradient id="clover-mint" x2=".6" y2="1">
+      <stop stop-color="#98e8bb"/><stop offset=".6" stop-color="#61bd94"/><stop offset="1" stop-color="#368775"/>
+    </linearGradient>
+    <linearGradient id="clover-iris" x2="0" y2="1">
+      <stop stop-color="#311b26"/><stop offset=".64" stop-color="#53272b"/><stop offset="1" stop-color="#9c5032"/>
+    </linearGradient>
+    <radialGradient id="clover-blush">
+      <stop stop-color="#ff736f"/><stop offset=".56" stop-color="#ff867b" stop-opacity=".81"/><stop offset="1" stop-color="#ff9679" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="clover-shade">
+      <stop stop-color="#573324" stop-opacity=".5"/><stop offset="1" stop-color="#60371f" stop-opacity="0"/>
+    </radialGradient>
+    <g id="clover-eye">
+      <path id="clover-lid" fill="url(#clover-iris)" d="M-10 0 C-10 -15 10 -15 10 0 C10 15 -10 15 -10 0Z"
+        data-blink="M-10 0 C-7 1 5 1 10 0 C8 6 -8 6 -10 0Z"
+        data-smile="M-11 3 C-9 -11 9 -11 11 3 C3 -5 -3 -5 -11 3Z"/>
+      <g id="clover-glints">
+        <path d="M-7 5Q0 9 7 4Q2 14-7 5" fill="#d58444"/>
+        <circle cx="-3.5" cy="-5" r="3.5" fill="#fffef5"/><circle cx="4" cy="1.5" r="1.6" fill="#ffebc4"/>
+      </g>
+    </g>
+    <g id="clover-cheek">
+      <ellipse rx="20" ry="12.8" fill="url(#clover-blush)"/>
+      <path d="M-7 1l2-4m5 5 2-4m5 4 1-2" fill="none" stroke="#ffdec7" stroke-width="2.3"/>
+    </g>
+    <path id="clover-spark" d="M-2-9Q0-15 2-9Q3-3 8-2Q13 0 8 2Q3 3 2 9Q0 15-2 9Q-3 3-8 2Q-13 0-8-2Q-3-3-2-9Z" fill="#ffbb33" stroke="#fffcec" stroke-width="2"/>
+    <path id="clover-tail" pathLength="100" d="M118 163 C141 178 159 164 159 146 C159 138 157 135 160 127"
+      data-curl="M118 163 C153 183 174 152 168 126 C165 113 169 107 177 102"/>
+    <g id="clover-ear">
+      <path d="M39 66C32 48 30 13 38 9C46 5 69 24 79 42Z" fill="url(#clover-fur)" stroke="#88629e" stroke-width="1.75"/>
+      <path d="M44 55Q37 35 40 18Q54 22 67 41Z" fill="url(#clover-pink)"/>
+      <path d="M36 35Q34 18 39 13Q49 14 57 22Q47 16 41 16Q37 19 36 35Z" fill="#f9eeff"/>
+      <path d="M44 57L39 39Q45 41 49 46L49 37L60 46Z" fill="#fff0df"/>
+    </g>
+    <path id="clover-toe-lines" d="M-5 9Q-5 5-3 4M5 9Q5 5 3 4" fill="none" stroke="#b78080" stroke-width="1.5"/>
+    <clipPath id="clover-head-clip"><use href="#clover-face"/></clipPath>
+  </defs>
+
+  <ellipse id="clover-shadow" cx="97" cy="182" rx="67" ry="11" fill="url(#clover-shade)"/>
+  <g id="clover-motion">
+    <g id="clover-torso">
+      <g fill="none">
+        <use href="#clover-tail" stroke="#78528d" stroke-width="22"/>
+        <use href="#clover-tail" stroke="url(#clover-fur)" stroke-width="19"/>
+        <use href="#clover-tail" stroke="#916bb3" stroke-dasharray="0 36 10 14 10 100" stroke-linecap="butt" stroke-width="19.1"/>
+        <use href="#clover-tail" stroke="url(#clover-cream)" stroke-dasharray="0 83 20 100" stroke-linecap="butt" stroke-width="19"/>
+        <use href="#clover-tail" stroke="url(#clover-cream)" stroke-dasharray="0 99 2 100" stroke-width="19"/>
+      </g>
+      <path d="M67 107C64 123 45 139 48 160C50 175 62 179 78 179H108C124 179 136 175 138 160C141 139 122 123 119 107Z" fill="url(#clover-coat)" stroke="#79558f" stroke-width="1.65"/>
+      <path d="M52 140Q66 140 67 150Q57 145 49 148M134 140Q120 140 119 150Q129 145 137 148" fill="#81599d"/>
+      <path d="M69 118C64 158 76 176 93 176C110 176 122 158 117 118Z" fill="url(#clover-cream)"/>
+      <path d="M61 114Q93 134 125 114Q103 140 93 143Z" fill="#73507b" opacity=".25"/>
+      <path d="M103 119C99 135 98 160 100 174L120 174Q127 143 124 117" fill="url(#clover-fur)" stroke="#805d9e" stroke-width="1.55"/>
+      <g transform="translate(110 174.5) scale(.85)">
+        <path d="M-16 2C-16-7-9-12 0-12C9-12 16-6 16 2C16 10 10 10 0 10C-10 10-16 10-16 2Z" fill="url(#clover-cream)" stroke="#876394" stroke-width="1.6"/>
+        <use href="#clover-toe-lines"/>
+      </g>
+      <path id="clover-arm" d="M83 119 C87 135 88 160 86 174 Q76 178 66 174 C62 156 60 133 62 117"
+        data-wave="M83 119 C84 150 45 161 31 113 Q32 102 50 103 C55 116 60 122 62 117" fill="url(#clover-fur)" stroke="#805d9e" stroke-width="1.55"/>
+      <g id="clover-scarf">
+        <path d="M60 107Q92 110 126 107Q120 126 93 138Q69 129 60 107Z" fill="url(#clover-mint)" stroke="#347566" stroke-width="1.65"/>
+        <path d="M72 120Q92 127 115 120" fill="none" stroke="#a7e9c0" stroke-width="1.8"/>
+        <path d="M90 129C79 123 86 116 93 123C100 116 107 123 96 129C104 138 96 141 93 135C88 141 82 137 90 129Z" fill="#ffe080" stroke="#ac7141" stroke-width="1.3"/>
+        <circle cx="93" cy="129" r="2.7" fill="#fff8cc"/>
+      </g>
+    </g>
+
+    <g id="clover-head">
+      <g id="clover-ear-L"><use href="#clover-ear"/></g>
+      <g id="clover-ear-R" transform="translate(186 0) scale(-1 1)"><use href="#clover-ear"/></g>
+      <path id="clover-face" d="M37 75C39 47 61 27 93 27C125 27 147 47 149 75Q150 81 155 85Q158 90 149 89Q154 99 144 100C137 111 116 119 93 119C70 119 49 111 42 100Q32 99 37 89Q28 90 31 85Q36 81 37 75Z" fill="url(#clover-fur)" stroke="#835f9d" stroke-width="1.7"/>
+      <g clip-path="url(#clover-head-clip)">
+        <path d="M73 27Q82 56 85 27M87 25Q93 66 99 25M101 27Q104 56 113 27M30 59Q62 73 34 70M30 73Q68 82 34 84M156 59Q124 73 152 70M156 73Q118 82 152 84" fill="#996fba"/>
+        <path d="M33 92C48 79 59 94 76 82C84 76 86 60 93 60C100 60 102 76 110 82C127 94 138 79 153 92L139 124H47Z" fill="url(#clover-cream)"/>
+        <path d="M37 91Q56 113 93 113Q130 113 149 91Q136 124 93 124Q50 124 37 91" fill="#eab3ac" opacity=".31"/>
+      </g>
+      <path d="M46 58Q55 40 73 37Q60 43 52 57C49 62 44 64 46 58Z" fill="#f9f5ff"/>
+      <g id="clover-whiskers" fill="none" stroke="#73517b" stroke-width="1.65">
+        <path d="M49 88L26 85M50 94L29 100M137 88L160 85M136 94L157 100"/>
+      </g>
+      <g transform="translate(93 76) scale(.85)">
+        <g id="clover-features">
+          <g id="clover-cheeks" opacity=".9">
+            <use href="#clover-cheek" transform="translate(-39 15) rotate(-8)"/>
+            <use href="#clover-cheek" transform="translate(39 15) rotate(8)"/>
+          </g>
+          <g id="clover-eyes"><use href="#clover-eye" x="-25"/><use href="#clover-eye" x="25"/></g>
+          <path id="clover-brows" d="M-33-20Q-29-25-23-22M23-22Q29-25 33-20" stroke="#fff5e7" stroke-width="4.8" fill="none"/>
+          <g id="clover-muzzle">
+            <path id="clover-mouth" d="M-9 22 Q0 17 9 22 C6 22 -6 22 -9 22Z"
+              data-open="M-9 22 Q0 17 9 22 C7 39 -7 39 -9 22Z" fill="#642f3e"/>
+            <path id="clover-tongue" opacity="0" d="M-6 30Q0 25 6 30Q0 37-6 30" fill="#ff8c8e"/>
+            <path d="M-13 20Q-6 29 0 17Q6 29 13 20M0 17V14" fill="none" stroke="#572d39" stroke-width="2.8"/>
+            <path d="M-6 12C-7 8 7 8 6 12Q0 21-6 12Z" fill="#64303d"/>
+            <path d="M-3 11h2" stroke="#e9988f" stroke-width="1.6"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g id="clover-paw" transform="translate(76 174.5) scale(.85)">
+      <path id="clover-toes" d="M-16 2 C-16 -7 -9 -12 0 -12 C9 -12 16 -6 16 2 C16 10 10 10 0 10 C-10 10 -16 10 -16 2Z"
+        data-open="M-16 2 C-17 -9 -10 -16 0 -16 C10 -16 17 -9 16 2 C15 11 10 15 0 15 C-10 15 -15 11 -16 2Z" fill="url(#clover-cream)" stroke="#876394" stroke-width="1.6"/>
+      <use id="clover-lines" href="#clover-toe-lines"/>
+      <g id="clover-pads" opacity="0" fill="#fc9290">
+        <path d="M-9 7Q-9 3-5 1Q0-6 5 1Q9 3 9 7Q7 11 0 9Q-7 11-9 7Z"/>
+        <circle cx="-9" cy="-4" r="3"/><circle cy="-9" r="3.6"/><circle cx="9" cy="-4" r="3"/>
+      </g>
+    </g>
+  </g>
+  <g id="clover-glow" opacity="0">
+    <use href="#clover-spark" transform="translate(-32 1) scale(.82)"/>
+    <use href="#clover-spark" transform="translate(34 4) scale(.66)"/>
+  </g>
+  <g id="clover-heart" opacity="0">
+    <path d="M0 12C-3 10-14 3-14-5C-14-13-5-16 0-9C6-16 15-13 15-5C15 2 5 9 0 12Z" fill="#fb7480" stroke="#fff6dc" stroke-width="2"/>
+    <path d="M-10-5Q-9-10-5-9" stroke="#ffd8c8" stroke-width="3" fill="none"/>
+  </g>
+</svg>

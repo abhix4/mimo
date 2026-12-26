@@ -3,6 +3,7 @@ import { createContext, useContext, forwardRef, useEffect, useImperativeHandle, 
 import { useReducedMotionPreference } from '../../components/ui/mimo/useReducedMotion';
 import { MascotController, type Expression, type MachineState, type MimoInputs, type MimoTrigger } from './engine/controller';
 import { MascotRenderer } from './engine/renderer';
+import { createMimo } from './engine/mimo';
 import './mascot.css';
 export interface MimoHandle {
   reset: () => void;
@@ -40,7 +41,7 @@ export const MimoMascot = forwardRef<MimoHandle, Props>(function MimoMascot({
     const controller = new MascotController({ now: performance.now() });
     let renderer: MascotRenderer;
     try {
-      renderer = new MascotRenderer(host.current!, controller, state => {
+      renderer = new MascotRenderer(host.current!, controller, createMimo(), state => {
         if (active) { setRenderedExpression(state); callback.current?.(state); }
       }, state => { if (active) machineCallback.current?.(state); });
     } catch { setFailed(true); return; }

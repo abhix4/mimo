@@ -8,6 +8,7 @@ import { conversationRoutes } from '../src/modules/conversations/routes';
 import { app } from '../src/index';
 import { createConversation, sendMessage } from '../src/modules/conversations/service';
 import { buildMimoMessages, ContextBudgetError } from '../src/modules/reflection/context';
+import { saveThought } from '../src/modules/thoughts/service';
 
 beforeAll(async () => { await applyD1Migrations(env.DB, env.TEST_MIGRATIONS); });
 function setup(userId = 'owner') {
@@ -21,6 +22,53 @@ function setup(userId = 'owner') {
   return { bindings, request, run };
 }
 describe('persistent conversations', () => {
+  it('finds a detail beyond the recent window and first passage without semantic search', async () => {
+    const user = 'recall-owner';
+    const { bindings, request, run } = setup(user);
+    vi.mocked(bindings.VECTORIZE.query).mockRejectedValue(new Error('offline'));
+    const old = (await saveThought(bindings, user, 'A day indoors. '.repeat(300) + 'Saw a kingfisher by the lake.'))![0];
+    await env.DB.prepare('UPDATE thoughts SET updated_at=1, indexed_version=content_version WHERE id=?').bind(old.id).run();
+    await saveThought(bindings, 'someone-else', 'My private kingfisher photo.');
+    for (let i = 0; i < 6; i++) await saveThought(bindings, user, 'Unrelated note ' + i);
+    const id = crypto.randomUUID();
+    await request('', 'POST', { id });
+    const result = await request('/' + id + '/messages', 'POST', {
+      query: 'What did I write about the kingfisher?', requestId: crypto.randomUUID(), timeZone: 'America/New_York',
+    });
+    expect(result.status).toBe(200);
+    const packet = JSON.parse(run.mock.calls.at(-1)![1].messages[1].content);
+    expect(packet.timeZone).toBe('America/New_York');
+    expect(packet.journalEntries.map((entry: any) => entry.id)).toEqual([old.id]);
+    expect(packet.journalEntries[0].content).toContain('kingfisher by the lake');
+  });
+
+  it('preserves semantic order through the database lookup and skips journal search for greetings', async () => {
+    const user = 'rank-owner';
+    const { bindings, run } = setup(user);
+    const ids = [crypto.randomUUID(), crypto.randomUUID()].sort().reverse();
+    for (const id of ids) await saveThought(bindings, user, 'Walking home', undefined, 'plain', '', undefined, id);
+    const query = vi.mocked(bindings.VECTORIZE.query);
+    query.mockResolvedValue({ count: ids.length, matches: ids.map(id => ({ id, score: .87 })) });
+    const id = crypto.randomUUID();
+    await createConversation(bindings, user, id);
+    await sendMessage(bindings, user, id, crypto.randomUUID(), 'Hey Mimo!');
+    expect(query).not.toHaveBeenCalled();
+    expect(JSON.parse(run.mock.calls.at(-1)![1].messages[1].content).journalEntries).toEqual([]);
+    await sendMessage(bindings, user, id, crypto.randomUUID(), 'What did I write?');
+    const packet = JSON.parse(run.mock.calls.at(-1)![1].messages[1].content);
+    expect(packet.journalEntries.map((entry: any) => entry.id)).toEqual(ids);
+  });
+
+  it('continues with a completed chat turn when the optional profile cannot be read', async () => {
+    const user = 'broken-profile';
+    const { bindings, run } = setup(user);
+    await env.DB.prepare("INSERT INTO user_profiles (user_id, name, goals, setup_completed_at, updated_at) VALUES (?, 'Alex', 'bad json', 1, 1)").bind(user).run();
+    const id = crypto.randomUUID();
+    await createConversation(bindings, user, id);
+    await expect(sendMessage(bindings, user, id, crypto.randomUUID(), 'Hello')).resolves.toMatchObject({ response: 'A saved Mimo reply.' });
+    expect(JSON.parse(run.mock.calls.at(-1)![1].messages[1].content).preferences).toBeNull();
+  });
+
   it('keeps an answered check-in before the user in history, including after retries', async () => {
     const { request, run } = setup('check-in-owner');
     const id = crypto.randomUUID(), requestId = crypto.randomUUID();
@@ -171,6 +219,34 @@ describe('persistent conversations', () => {
 });
 
 describe('conversation recovery boundaries', () => {
+  it('releases a stalled generation for retry and ignores its late response', async () => {
+    const user = 'deadline-owner';
+    const { bindings, run } = setup(user);
+    const id = crypto.randomUUID(), requestId = crypto.randomUUID();
+    await createConversation(bindings, user, id);
+    let release!: (result: { response: string }) => void;
+    let started!: () => void;
+    const ready = new Promise<void>(resolve => { started = resolve; });
+    run.mockImplementationOnce(() => {
+      started();
+      return new Promise(resolve => { release = resolve; });
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const pending = sendMessage(bindings, user, id, requestId, 'Hello');
+      const failed = expect(pending).rejects.toMatchObject({ status: 503 });
+      await ready;
+      await vi.advanceTimersByTimeAsync(30_001);
+      await failed;
+    } finally {
+      vi.useRealTimers();
+    }
+    await sendMessage(bindings, user, id, requestId, 'Hello');
+    release({ response: 'Too late' });
+    const rows = await bindings.DB.prepare('SELECT content, status FROM messages WHERE conversation_id = ? ORDER BY sequence').bind(id).all();
+    expect(rows.results).toEqual([{ content: 'Hello', status: 'complete' }, { content: 'A saved Mimo reply.', status: 'complete' }]);
+  });
+
   it('does not resurrect a conversation deleted while generation is in progress', async () => {
     const { bindings, run } = setup('inflight-delete');
     const id = crypto.randomUUID(), requestId = crypto.randomUUID();

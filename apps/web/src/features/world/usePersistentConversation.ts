@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { mimoCheckIns, type CheckInId } from '@wishper/contracts';
 import api from '../../lib/api';
+import { isAxiosError } from 'axios';
 
 export interface SavedConversation { id: string; title: string; created_at: number; updated_at: number }
 export interface SavedMessage {
@@ -27,7 +28,7 @@ export function usePersistentConversation(conversationId?: string) {
   const current = useRef<string | null>(null);
 
   async function list(offset = 0, signal = view.current) {
-    const { data } = await api.get<{ conversations: SavedConversation[]; hasMore: boolean }>('/api/conversations', { params: { offset }, signal });
+    const { data } = await api.get<{ conversations: SavedConversation[]; hasMore: boolean }>('/api/conversations', { params: { offset }, signal, timeout: 15_000 });
     if (!signal?.aborted) {
       setConversations(previous => offset ? [...previous, ...data.conversations] : data.conversations);
       setHasMoreConversations(data.hasMore);
@@ -35,7 +36,7 @@ export function usePersistentConversation(conversationId?: string) {
     return data.conversations;
   }
   async function restore(id: string, signal = view.current) {
-    const { data } = await api.get<Detail>(`/api/conversations/${id}`, { signal });
+    const { data } = await api.get<Detail>(`/api/conversations/${id}`, { signal, timeout: 15_000 });
     if (!signal?.aborted) {
       current.current = id;
       setActiveChat(data.conversation);
@@ -48,7 +49,7 @@ export function usePersistentConversation(conversationId?: string) {
     setLoading(true);
     setError('');
     try {
-      const rows = conversationId && conversations.length ? conversations : await list(0, signal);
+      const rows = conversationId ? [] : await list(0, signal);
       if (signal?.aborted) return;
       if (conversationId || rows[0]) await restore(conversationId || rows[0].id, signal);
       else {
@@ -81,7 +82,7 @@ export function usePersistentConversation(conversationId?: string) {
 
   async function create(resetMessages = true) {
     const signal = view.current;
-    const { data } = await api.post<SavedConversation>('/api/conversations', { id: creationId.current });
+    const { data } = await api.post<SavedConversation>('/api/conversations', { id: creationId.current }, { signal, timeout: 15_000 });
     creationId.current = crypto.randomUUID();
     if (!signal?.aborted) {
       current.current = data.id;
@@ -99,7 +100,6 @@ export function usePersistentConversation(conversationId?: string) {
     setError('');
     try {
       const id = await create();
-      if (!signal?.aborted) await list(0, signal);
       if (!signal?.aborted) return id;
     } catch { if (!signal?.aborted) setError('Couldn’t start a conversation. Please try again.'); }
     finally { if (!signal?.aborted) { busy.current = false; setLoading(false); } }
@@ -139,14 +139,33 @@ export function usePersistentConversation(conversationId?: string) {
       try {
         if (!id) id = await create(false);
         if (signal?.aborted) return;
-        await api.post(`/api/conversations/${id}/messages`, { query, requestId, checkInId });
-        if (!signal?.aborted) { await restore(id, signal); await list(0, signal); }
-      } catch {
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const { data } = await api.post<{ response: string; requestId: string; conversationId: string }>(
+          `/api/conversations/${id}/messages`, { query, requestId, checkInId, timeZone }, { timeout: 45_000 },
+        );
+        if (signal?.aborted) return;
+        if (data.conversationId !== id || data.requestId !== requestId || !data.response?.trim()) throw new Error('Invalid reply');
+        // A successful POST already committed both messages. Keep older pages and
+        // avoid making the answer depend on two more network round trips.
+        const reply: SavedMessage = {
+          id: 'reply:' + requestId, sequence: Number.MAX_SAFE_INTEGER, request_id: requestId,
+          role: 'assistant', status: 'complete', content: data.response, created_at: Date.now(),
+        };
+        setMessages(previous => [
+          ...previous.map(message => message.request_id === requestId ? { ...message, status: 'complete' as const } : message),
+          reply,
+        ]);
+        setActiveChat(chat => chat && chat.title === 'New conversation' ? { ...chat, title: query.slice(0, 60) } : chat);
+      } catch (error) {
         if (!signal?.aborted) {
+          const status = isAxiosError(error) ? error.response?.status : undefined;
           setMessages(previous => previous.map(message => message.request_id === requestId ? { ...message, status: 'failed' } : message));
-          setError('Couldn’t get a reply. Retry your saved message below.');
+          setError(status === 429 ? 'Too many messages. Try again in a minute.'
+            : status === 409 ? 'This conversation changed. Reload it before trying again.'
+            : status === 413 ? 'This message is too long. Try sending a shorter one.'
+            : 'Couldn’t confirm a reply. You can retry this message.');
           // Refresh may recover a successful response whose network response was lost.
-          if (id) {
+          if (id && status !== 429 && status !== 413) {
             try {
               const recovered = await restore(id, signal);
               if (signal?.aborted) return;
@@ -188,7 +207,7 @@ export function usePersistentConversation(conversationId?: string) {
     const signal = view.current;
     busy.current = true;
     try {
-      const { data } = await api.get<Detail>(`/api/conversations/${current.current}`, { params: { before: messages[0].sequence }, signal });
+      const { data } = await api.get<Detail>(`/api/conversations/${current.current}`, { params: { before: messages[0].sequence }, signal, timeout: 15_000 });
       if (signal?.aborted) return;
       setMessages(previous => [...data.messages, ...previous]);
       setHasMore(data.hasMore);

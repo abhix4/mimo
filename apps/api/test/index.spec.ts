@@ -25,6 +25,18 @@ describe('API boundaries', () => {
   });
 });
 describe('thought ownership and durable indexing', () => {
+  it('advances by date and ID across concurrent journal changes, ties and undated entries', async () => {
+    const user = 'insights-owner';
+    const add = (id: string, date: number | null, owner = user) => env.DB.prepare('INSERT INTO thoughts (id, content, created_by, created_at) VALUES (?, ?, ?, ?)').bind(id, 'Note', owner, date);
+    await env.DB.batch([add('c', 101), add('b', 100), add('a', 100), add('y', null), add('x', null), add('z', null, 'another')]);
+    const first = await listThoughts(bindings, user, 2);
+    expect(first.map(t => t.id)).toEqual(['c', 'b']);
+    await env.DB.batch([add('d', 102), add('e', 103), env.DB.prepare("DELETE FROM thoughts WHERE id='b'")]);
+    const second = await listThoughts(bindings, user, 2, 0, first[1]);
+    expect(second.map(t => t.id)).toEqual(['a', 'y']);
+    const last = await listThoughts(bindings, user, 2, 0, second[1]);
+    expect(last.map(t => t.id)).toEqual(['x']);
+  });
   it('prevents another user from reading, updating, or deleting a thought', async () => {
     const saved = await saveThought(bindings, 'owner', 'Private memory');
     const id = saved![0].id;

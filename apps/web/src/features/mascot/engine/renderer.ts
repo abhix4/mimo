@@ -1,14 +1,17 @@
 import type { Accessory } from '@wishper/contracts';
 import { resolveFrame, type MachineState, type MascotController } from './controller';
-import { createMimo } from './mimo';
-import type { Expression } from './mimo/rig';
+import type { Expression, Pose } from './mimo/rig';
+
+interface Character {
+  svg: SVGSVGElement;
+  update(pose: Pose, accessory: Accessory | null): void;
+}
 
 /** Owns playback and visibility. The SVG viewBox handles resizing and display density. */
 export class MascotRenderer {
   readonly ready: Promise<void>;
   private resolveReady!: () => void;
   private hasDrawn = false;
-  private character = createMimo();
   private frameId = 0;
   private deadline: ReturnType<typeof setTimeout> | null = null;
   private disposed = false;
@@ -27,6 +30,7 @@ export class MascotRenderer {
   constructor(
     private host: HTMLSpanElement,
     private controller: MascotController,
+    private character: Character,
     private onExpression?: (expression: Expression) => void,
     private onMachineChange?: (state: MachineState) => void,
   ) {

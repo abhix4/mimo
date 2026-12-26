@@ -32,15 +32,16 @@
   box-shadow: 0 8px 24px #25473408;
 }
 .mascot-test-stage { position: sticky; top: 1rem; overflow: hidden; }
-.mascot-test-bunny {
+.mascot-test-meadow {
   display: grid;
   place-items: center;
   width: 100%;
   background: var(--mimo-sky) var(--meadow-scenery) center / cover;
-  cursor: pointer;
   padding-top: 1.5rem;
 }
-.mascot-test-bunny .mimo-mascot { width: min(100%, 48svh); }
+.mascot-test-group { position: relative; width: min(100%, 48svh); }
+.mascot-test-group:has(.meadow-friends) { max-width: 83%; }
+.mascot-test-bunny { display: block; width: 100%; cursor: pointer; }
 .mascot-test-bunny:focus-visible { outline-offset: -5px; }
 .mascot-expression-controls, .mascot-inspector { padding: 1.25rem; }
 .mascot-inspector dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
@@ -101,8 +102,8 @@
   .mascot-playground-layout { grid-template-columns: 1fr; gap: 1rem; }
   .mascot-playground-container { max-width: 36rem; }
   .mascot-test-stage { z-index: 1; top: 0; }
-  .mascot-test-bunny { padding: 0; }
-  .mascot-test-bunny .mimo-mascot { width: min(65%, 32svh); }
+  .mascot-test-meadow { padding: 0; }
+  .mascot-test-group { width: min(65%, 32svh); }
   .mascot-inspector, .mascot-expression-controls { padding: 1rem; }
   .mascot-inspector dl { margin: .5rem 0; font-size: .85rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .mascot-inspector dd { overflow-wrap: anywhere; }

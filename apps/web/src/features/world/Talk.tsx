@@ -184,7 +184,7 @@ export default function Talk() {
                   <article className="talk-message talk-message-user"><span className="sr-only">You</span><p>{message.content}</p></article>
                   {message.status !== 'complete' && <MimoReply>
                     {chat.pendingRequestId === message.request_id ? <ThinkingIndicator /> : <>
-                      <p>No reply was saved for this message.</p>
+                      <p>{chat.failed?.id === message.id && chat.error ? chat.error : 'No reply was saved for this message.'}</p>
                       {chat.failed?.id === message.id && <Button variant="secondary" size="small" disabled={busy} onClick={() => chat.send(message.content, message.request_id, message.checkInId)}>Retry</Button>}
                     </>}
                   </MimoReply>}

@@ -58,7 +58,7 @@
 .insights-art img:nth-child(3) { bottom: 3%; right: -17%; transform: rotate(12deg); }
 
 .insights-themes p { margin-bottom: .75rem; }
-.insights-themes .insights-row {
+.insights-page .insights-row {
   display: flex;
   align-items: center;
   gap: .75rem;
@@ -69,7 +69,7 @@
   color: var(--mimo-forest);
 }
 .insights-row strong { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.08rem; }
-.insights-row span { font-size: .95rem; color: var(--mimo-muted); font-weight: 650; }
+.insights-row span, .insights-row time { font-size: .95rem; color: var(--mimo-muted); font-weight: 650; }
 .insights-row:hover, .insights-weekday:enabled:hover { background: #eff4e4; }
 .insights-rhythm { display: flex; flex-direction: column; }
 .insights-chart {
@@ -119,11 +119,13 @@
   overflow: hidden;
 }
 .insights-reader header { padding: 1.4rem 4.25rem 1rem 1.5rem; border-bottom: 1px solid #e3e7d9; }
-.insights-reader header button { position: absolute; top: 1rem; right: 1rem; }
+.insights-reader header button[aria-label="Close entries"] { position: absolute; top: 1rem; right: 1rem; }
+.insights-reader header .mimo-button--secondary { margin-top: .65rem; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .insights-reader h2 { font-size: 1.6rem; font-weight: 550; overflow-wrap: anywhere; }
 .insights-reader header p, .insights-reader time { font-size: .95rem; color: var(--mimo-muted); }
 .insights-passages { overflow-y: auto; overscroll-behavior: contain; padding-inline: 1.5rem; }
 .insights-passages article { padding-block: 1.25rem; overflow-wrap: anywhere; }
+.insights-expand { display: block; min-height: 44px; color: var(--mimo-forest); font-weight: 750; text-decoration: underline; }
 .insights-passages article + article { border-top: 1px dashed var(--mimo-border); }
 .insights-passages h3 { margin-top: .25rem; font-size: 1.23rem; font-weight: 540; }
 .insights-passages p { margin-top: .6rem; white-space: pre-wrap; }

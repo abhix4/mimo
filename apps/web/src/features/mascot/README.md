@@ -97,7 +97,15 @@ Live reduced-motion preferences disable breathing, hopping, rotation, random idl
 
 The SVG viewBox scales with the host and leaves room above the ear tips during jumps. The app uses `public/mimo.webp` as an accessible fallback if the animated character fails to initialize.
 
+## Meadow friends
+
+Pip and Clover share the controller, renderer, scoped SVG layers and contour blending with Mimo. Each instance has its own clocks, pointer target and reactions. The artwork in `../friends/pip.svg` and `../friends/clover.svg` opens at rest. Edit the timing in `../friends/pose.ts` and the attachment points in `../friends/rig.ts`. Keep the head and torso as siblings so that only the torso compresses during a hop.
+
+Tapping Mimo greets both visitors. Tapping a visitor starts a hop and makes Mimo celebrate. Pip flutters and opens the bill. Clover lifts a paw while the tail curves behind the body. Both look toward an active draft and return to rest with Mimo. Reduced motion holds the greeting or smile until it expires.
+
 ## Development
+
+Select **Show Pip and Clover** on `/dev/mascot` to try both friends without a shop purchase. Tap each friend, try three quick taps for a giggle, or enable **User typing** to check their attention. **Reduce motion** applies to all three.
 
 Run `pnpm dev:web` and open `/dev/mascot`. Choose **Run conversation** to follow the transitions, or combine several inputs to test priority. Fire a wink and a hop during speech to watch the layers overlap. The Expressions panel previews individual clips. `/world/preview` exercises the real scene and mock conversation without authentication.
 

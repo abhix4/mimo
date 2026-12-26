@@ -13,7 +13,7 @@ Mimo is a pnpm monorepo with a React frontend, a Cloudflare Workers API, and sha
 | Area | Technologies |
 | --- | --- |
 | Frontend | React 18, Vite, TypeScript and JavaScript, React Router, Recoil |
-| UI | Tailwind CSS, Radix UI, Framer Motion, Canvas 2D mascot |
+| UI | Tailwind CSS, Radix UI, Framer Motion, animated SVG characters |
 | Journal editor | Tiptap, Markdown, React Markdown |
 | Authentication | Supabase Auth with Google OAuth |
 | API | Hono, TypeScript, Cloudflare Workers, jose |
@@ -39,9 +39,10 @@ Mimo is a pnpm monorepo with a React frontend, a Cloudflare Workers API, and sha
 │   │   │   ├── features/
 │   │   │   │   ├── auth/           # Sign-in, session handling, and profile
 │   │   │   │   ├── design-system/  # Component gallery
+│   │   │   │   ├── friends/        # Pip and Clover artwork and animation
 │   │   │   │   ├── insights/       # Insights screen
 │   │   │   │   ├── landing/        # Public landing page
-│   │   │   │   ├── mascot/         # Canvas mascot and animation engine
+│   │   │   │   ├── mascot/         # Mimo and the shared SVG animation engine
 │   │   │   │   ├── onboarding/     # Account onboarding
 │   │   │   │   ├── reflection/     # Reflection UI and API client
 │   │   │   │   ├── thoughts/       # Journal editor and entries
@@ -76,7 +77,11 @@ D1 stores profiles, journal entries, conversations, messages, and rewards. Journ
 
 Authenticated API requests are limited per user to 120 requests per minute. Chat POST requests share an additional allowance of 10 per minute across `/api/conversations/:id/messages`, `/api/chat`, and `/chat`. Legacy journal endpoints share the general API allowance. Limits are configured under `ratelimits` in `apps/api/wrangler.jsonc`; namespace IDs must be unique within the Cloudflare account unless sharing counters is intentional. Cloudflare's native rate limits are approximate and apply per location, not as strict worldwide quotas. Rejected requests return HTTP 429 with a JSON `error` and `Retry-After: 60` (also exposed to browser clients). Authentication runs first; health checks and CORS preflight requests do not consume these allowances. Limiter failures use the normal HTTP 500 error handler rather than bypassing protection.
 
-Chat retrieves relevant journal entries through Vectorize, rechecks ownership in D1, and combines them with conversation history and profile preferences to generate a reply. Conversations and messages persist in D1; chat messages are not indexed in Vectorize.
+Chat combines recent messages in the current conversation with profile preferences and selected passages from the writer’s journal. Vectorize supplies candidate IDs. D1 rechecks ownership and provides the current text. Explicit journal questions also use a bounded set of search terms to find older entries in D1. Search can miss entries, and a match alone does not establish what happened. The web client supplies the browser time zone for writing dates. Other clients default to UTC.
+
+Semantic search has a two-second deadline. Chat can continue without optional profile or journal context. A generation that exceeds 30 seconds leaves the user message available for retry. Retrying with the same request ID reuses an existing reply if one was already saved.
+
+Insights groups words in journal entries on the device and highlights the original matches. Each entry counts once per theme. Date ranges use local calendar days. Entries without dates appear under All time and stay out of weekday counts. For journals spanning multiple pages, Insights uses the last entry’s date and ID to fetch the next page. Deploy the API with cursor support before updating the web client.
 
 ```mermaid
 flowchart LR

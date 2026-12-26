@@ -28,6 +28,8 @@ export function resolveFrame({ pose, previous, blend, machine }: Snapshot): Pose
 }
 
 interface Clip { state: Expression; start: number }
+type PoseSampler = (state: Expression, elapsed: number, now: number, reduced: boolean) => Pose;
+const mimoPose: PoseSampler = (state, elapsed, now, reduced) => sampleMimoPose(state, state, elapsed, now, reduced);
 interface Reaction extends Clip { until: number; priority: number }
 interface Face { state: FaceTrigger; start: number; until: number; automatic: boolean }
 interface Mix { previous: Pose; start: number; edge: NonNullable<MachineState['transition']> }
@@ -49,14 +51,18 @@ export class MascotController {
   private attention = centered;
   private reduced = false;
   private random: () => number;
+  private samplePose: PoseSampler;
   private nextBlink = 0;
   private nextIdle = 0;
   private gesture: IdleGesture | null = null;
   private lastGesture: Gesture | null = null;
 
-  constructor({ now = 0, random = Math.random }: { now?: number; random?: () => number } = {}) {
+  constructor({ now = 0, random = Math.random, samplePose = mimoPose }: {
+    now?: number; random?: () => number; samplePose?: PoseSampler;
+  } = {}) {
     this.activity = { ...resolveActivity(defaultInputs), start: now };
     this.random = random;
+    this.samplePose = samplePose;
     this.scheduleIdle(now);
   }
 
@@ -287,7 +293,7 @@ export class MascotController {
     if (!this.reaction && this.activity.input === 'speed') {
       return sampleGait(this.inputs.speed, this.cyclesAt(now), now, this.reduced);
     }
-    const pose = sampleMimoPose(state, state, now - start, now, this.reduced);
+    const pose = this.samplePose(state, now - start, now, this.reduced);
     if (state === 'idle' && this.gesture) applyIdleGesture(pose, this.gesture, now);
     return this.addAttention(pose, now);
   }

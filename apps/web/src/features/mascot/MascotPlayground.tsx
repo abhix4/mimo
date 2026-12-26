@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, GitBranch, Layers, Play, RotateCcw, Square, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button, Navigation, useReducedMotionPreference } from '../../components/ui/mimo';
+import { MeadowFriends } from '../friends/MeadowFriends';
 import { MimoMascot, type MimoHandle } from './MimoMascot';
 import { expressionNames, oneShotDurations, type Expression, type MachineState, type MimoTrigger } from './engine/controller';
 import { defaultInputs, dialogueRules, resolveActivity } from './engine/mimo/machine';
@@ -41,6 +42,9 @@ export default function MascotPlayground() {
   const [selected, setSelected] = useState<Expression>('idle');
   const [loop, setLoop] = useState(true);
   const [reduce, setReduce] = useState(false);
+  const [showFriends, setShowFriends] = useState(false);
+  const [hellos, setHellos] = useState(0);
+  const [friendsReset, setFriendsReset] = useState(0);
   const systemReduce = useReducedMotionPreference();
   const reduced = systemReduce || reduce;
   const { input: activeInput } = resolveActivity(inputs);
@@ -70,6 +74,7 @@ export default function MascotPlayground() {
     setInputs(defaultInputs);
     setSelected('idle');
     setLastEdge(null);
+    setFriendsReset(count => count + 1);
     mascot.current?.reset();
   }
 
@@ -87,16 +92,26 @@ export default function MascotPlayground() {
       <header className="mascot-playground-intro">
         <h1>Mimo’s state machine</h1>
         <div className="mascot-toolbar">
+          <label><input type="checkbox" checked={showFriends} onChange={e => setShowFriends(e.target.checked)} />Show Pip and Clover</label>
           <label><input type="checkbox" checked={reduced} disabled={systemReduce} onChange={e => setReduce(e.target.checked)} />Reduce motion{systemReduce && ' (system)'}</label>
           <Button variant="secondary" size="small" onClick={reset}><RotateCcw size={15} />Reset</Button>
         </div>
       </header>
       <div className="mascot-playground-layout">
         <section className="mascot-test-stage" aria-label="Animation preview">
-          <button className="mascot-test-bunny" aria-label="Tap Mimo" onClick={() => mascot.current?.tap()}>
-            <MimoMascot ref={mascot} expression={inputs.expression} inputs={inputs} reducedMotion={reduced}
-              onMachineChange={next => { setMachine(next); if (next.transition) setLastEdge(next.transition); }} />
-          </button>
+          <div className="mascot-test-meadow">
+            <div className="mascot-test-group">
+              <button className="mascot-test-bunny" aria-label="Tap Mimo" onClick={() => {
+                mascot.current?.tap();
+                setHellos(count => count + 1);
+              }}>
+                <MimoMascot ref={mascot} expression={inputs.expression} inputs={inputs} reducedMotion={reduced}
+                  onMachineChange={next => { setMachine(next); if (next.transition) setLastEdge(next.transition); }} />
+              </button>
+              {showFriends && <MeadowFriends key={friendsReset} visiting={['pip', 'clover']} mimoReaction={hellos}
+                listening={activeInput === 'typing'} reducedMotion={reduced} onHello={() => mascot.current?.celebrate()} />}
+            </div>
+          </div>
           <div className="mascot-inspector">
             <h2><Layers size={17} />Live layers</h2>
             <dl>{(['activity', 'reaction', 'face', 'motion'] as const).map(layer =>

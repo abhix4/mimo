@@ -8,6 +8,7 @@ const sendSchema = z.object({
   query: z.string().trim().min(1).max(2000),
   requestId: identifier,
   checkInId: z.custom<CheckInId>(isCheckInId).optional(),
+  timeZone: z.string().max(80).optional(),
 });
 export const conversationRoutes = new Hono<AppEnv>();
 conversationRoutes.get('/', async c => {
@@ -27,8 +28,8 @@ conversationRoutes.get('/:id', async c => {
   return c.json({ conversation, ...await readMessages(c.env, c.get('userId'), id, 100, before) });
 });
 conversationRoutes.post('/:id/messages', async c => {
-  const { query, requestId, checkInId } = sendSchema.parse(await c.req.json());
-  const { response, conversationId } = await sendMessage(c.env, c.get('userId'), identifier.parse(c.req.param('id')), requestId, query, checkInId);
+  const { query, requestId, checkInId, timeZone } = sendSchema.parse(await c.req.json());
+  const { response, conversationId } = await sendMessage(c.env, c.get('userId'), identifier.parse(c.req.param('id')), requestId, query, checkInId, timeZone);
   return c.json({ response, conversationId, requestId });
 });
 conversationRoutes.delete('/:id', async c => {

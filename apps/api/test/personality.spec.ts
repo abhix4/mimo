@@ -95,6 +95,37 @@ describe('Mimo conversation context', () => {
     }
   });
 
+  it('keeps the passage with the most distinct query words, including at the end of a long entry', () => {
+    const content = 'A garden. '.repeat(400) + 'At the garden I found an orchid.';
+    const packet = JSON.parse(buildMimoMessages('What did I write about the garden orchid?', [
+      { id: 'late', content, createdAt: 1 },
+    ])[1].content);
+    expect(packet.journalEntries[0].content).toContain('found an orchid');
+    expect(packet.journalEntries[0].content.length).toBeLessThanOrEqual(1400);
+  });
+
+  it('retains relevant evidence and the latest turn when a recall question exceeds the context window', () => {
+    const history = Array.from({ length: 6 }, (_, index) => [
+      { role: 'user' as const, content: String(index).repeat(1800) },
+      { role: 'assistant' as const, content: 'Tell me more.' },
+    ]).flat();
+    const messages = buildMimoMessages('What did I write about the orchid?', [
+      { id: 'late', createdAt: 1, content: 'Sunny day. '.repeat(400) + 'My orchid bloomed!' },
+    ], { history, tokenBudget: 16384 });
+    expect(JSON.parse(messages[1].content).journalEntries[0].content).toContain('orchid bloomed');
+    expect(messages.slice(-3, -1)).toEqual(history.slice(-2));
+    expect(messages.reduce((bytes, m) => bytes + new TextEncoder().encode(m.content).length + 8, 0)).toBeLessThanOrEqual(16384);
+  });
+
+  it('uses the browser calendar, falls back to UTC and never invents a legacy writing date', () => {
+    const createdAt = Date.parse('2026-12-14T00:15:00+05:30');
+    const entries = [{ id: 'late', content: 'A walk', createdAt }, { id: 'old', content: 'Old', createdAt: NaN }];
+    const packet = (timeZone: string) => JSON.parse(buildMimoMessages('When?', entries, { timeZone })[1].content);
+    expect(packet('Asia/Kolkata').journalEntries[0].journalDate).toBe('2026-12-14');
+    expect(packet('invalid/timezone').timeZone).toBe('UTC');
+    expect(packet('UTC').journalEntries[1].journalDate).toBeNull();
+  });
+
   it.each([
     ['2026-12-14T00:15:00+05:30', '2026-12-13'],
     ['2026-12-14T23:45:00-05:00', '2026-12-15'],

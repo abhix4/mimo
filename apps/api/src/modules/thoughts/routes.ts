@@ -6,7 +6,13 @@ export const thoughtRoutes = new Hono<AppEnv>();
 thoughtRoutes.get('/', async c => {
   const limit = Number(c.req.query('limit') ?? 50), offset = Number(c.req.query('offset') ?? 0);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) return c.json({ error: 'Invalid pagination' }, 400);
-  return c.json(await listThoughts(c.env, c.get('userId'), limit, offset));
+  const id = c.req.query('beforeId'), date = c.req.query('beforeDate');
+  if (id === undefined && date === undefined) return c.json(await listThoughts(c.env, c.get('userId'), limit, offset));
+  const createdAt = date === 'undated' ? null : Number(date);
+  if (offset || !id || id.length > 256 || !date || (createdAt !== null && !Number.isSafeInteger(createdAt))) {
+    return c.json({ error: 'Invalid journal cursor' }, 400);
+  }
+  return c.json(await listThoughts(c.env, c.get('userId'), limit, 0, { id, createdAt }));
 });
 thoughtRoutes.post('/', async c => {
   const { content, contentFormat, title, emoji, creationId } = createThoughtSchema.parse(await c.req.json());

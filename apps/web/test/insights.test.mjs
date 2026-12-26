@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { entryCount, journalInsights, periodStart } from '../src/features/insights/journalInsights.ts';
+import { entryCount, journalInsights, passagePreview, periodStart, validJournalPage } from '../src/features/insights/journalInsights.ts';
 
 const monday = new Date(2026, 0, 5, 9).getTime();
 const entry = (content, title = '', createdAt = monday) => ({ content, title, createdAt, contentFormat: 'plain' });
@@ -66,4 +66,60 @@ test('an empty journal or a single unrelated note produces no invented themes', 
   const { themes, recent } = journalInsights([single]);
   assert.deepEqual(themes, []);
   assert.equal(recent[0].entry, single);
+});
+
+test('replayed entries cannot create recurring themes or inflate writing days', () => {
+  const row = { ...entry('A walk by the river'), id: 'a' };
+  const summary = journalInsights([row, { ...row, createdAt: monday - 86400000 }]);
+  assert.equal(summary.total, 1);
+  assert.equal(summary.days, 1);
+  assert.equal(summary.themes[0].passages.length, 1);
+});
+
+test('undated legacy entries keep their passages without an invented weekday', () => {
+  const summary = journalInsights([entry('Some music.', '', null), entry('More music.')]);
+  assert.equal(summary.total, 2);
+  assert.equal(summary.days, 1);
+  assert.equal(summary.undated.length, 1);
+  assert.equal(summary.weekdays.flat().length, 1);
+  assert.equal(summary.themes[0].passages.length, 2);
+});
+
+test('common expressions, email addresses and link targets do not imply themes', () => {
+  const note = entry('It didn’t work. The rest of my book was at www.example.org/garden. Email family@school.com.');
+  assert.deepEqual(journalInsights([note]).themes, []);
+  assert.deepEqual(journalInsights([entry('I need some rest after work.')]).themes.map(t => t.label), ['Work', 'Rest']);
+});
+
+test('equivalent spellings match without moving source highlights', () => {
+  const summary = journalInsights([entry('Because I visited a café.'), entry('Because I found the cafe\u0301.')]);
+  assert.equal(summary.showWords, true);
+  assert.deepEqual(summary.themes.map(t => t.label), ['café']);
+  const { text, match } = summary.themes[0].passages[1];
+  assert.equal(text.slice(match.index, match.index + match.word.length), 'cafe\u0301');
+});
+
+test('long entry previews highlight the original match and keep the complete text available', () => {
+  const original = '🌱 '.repeat(500) + 'I saw a garden. ' + 'A nice day. '.repeat(90);
+  const [passage] = journalInsights([entry(original)]).themes[0].passages;
+  const { text, match } = passagePreview(passage);
+  assert.equal(text.slice(match.index, match.index + match.word.length), 'garden');
+  assert.ok(text.startsWith('…') && text.endsWith('…') && text.length <= 422);
+  assert.equal(passage.text, original);
+  const [title] = journalInsights([entry('A nice day. '.repeat(100), 'Garden')]).themes[0].passages;
+  assert.equal(passagePreview(title).match, undefined);
+  assert.equal(passagePreview({ text: 'A short note.' }), null);
+});
+
+test('pages must advance past the last date and ID, even with ties and missing dates', () => {
+  const row = { ...entry('Walk'), id: 'b' };
+  const next = { ...row, id: 'a' };
+  const undated = { ...row, id: 'z', createdAt: null };
+  assert.equal(validJournalPage([next, undated], row), true);
+  assert.equal(validJournalPage([], undated), true);
+  assert.equal(validJournalPage([row], row), false);
+  assert.equal(validJournalPage([row], undated), false);
+  assert.equal(validJournalPage([next, row]), false);
+  assert.equal(validJournalPage([{ ...row, content: null }]), false);
+  assert.equal(validJournalPage([{ ...row, createdAt: 'not a timestamp' }]), false);
 });
