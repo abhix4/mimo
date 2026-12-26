@@ -1,4 +1,5 @@
 import { mimoGeometry } from './minimal.ts';
+import { hopDuration, msPerSecond } from '../motion.ts';
 
 export const expressionNames = [
   'idle', 'blink', 'breathe', 'walk', 'run', 'jump', 'wave', 'happy', 'thinking',
@@ -7,19 +8,25 @@ export const expressionNames = [
   'ears', 'curious', 'listening', 'talking', 'concerned', 'celebrating',
 ] as const;
 export type Expression = typeof expressionNames[number];
-export const oneShotDurations = { blink: 520, jump: 900, surprised: 600, wink: 650 } as const;
+export const oneShotDurations = {
+  blink: .52 * msPerSecond.ambient,
+  jump: hopDuration,
+  surprised: .6 * msPerSecond.gesture,
+  wink: .65 * msPerSecond.gesture,
+} as const;
 
 export interface Pose {
   state: Expression;
   rotation: number; footTuck: number; x: number; y: number; scaleX: number; scaleY: number; shadowScale: number; shadowOpacity: number;
   headTilt: number; headX: number; headY: number; faceX: number; faceY: number; leftEar: number; rightEar: number; leftEarBend: number; rightEarBend: number;
+  leftElbow: number; rightElbow: number;
   leftArm: number; rightArm: number; leftPawCurl: number; rightPawCurl: number;
-  leftPawFront: number; rightPawFront: number;
-  sparkleSpread: number;
+  leftPawFront: number; rightPawFront: number; leftTouchAngle: number; wave: number;
+  sparkleSpread: number; cheekPress: number; grin: number;
   eyeOpen: number; eyeSmile: number; gazeX: number; gazeY: number;
   browConcern: number; browRaise: number; noseTwitch: number; mouthOpen: number; mouthSmile: number;
   blush: number; sparkles: number; thought: number; question: number; sleep: number;
-  emoteBob: number; emotePulse: number; emoteMotion: number;
+  emotePhase: number; surprise: number; emoteBob: number; emotePulse: number; emoteMotion: number;
   profile: number; stride: number; leftFootLift: number; rightFootLift: number;
   wink: number; tears: number; hearts: number; anger: number; starEyes: number; roundMouth: number; snoreRise: number;
 }

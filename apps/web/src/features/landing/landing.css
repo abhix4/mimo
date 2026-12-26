@@ -1,12 +1,12 @@
-/* A restyle of the existing centred hero: cream paper, forest ink, meadow at its foot. */
 .landing-page {
+  --landing-surface: #fff;
   font-family: var(--mimo-font-body);
 }
 .landing-page .wrap { width: min(calc(100% - 160px), 1280px); margin-inline: auto; }
 .app-viewport .landing-page > main > .meadow-landing {
   position: relative;
   min-height: 100svh;
-  background: var(--mimo-cream);
+  background: var(--landing-surface);
   font-family: var(--mimo-font-body);
   isolation: isolate;
   overflow: hidden;
@@ -60,7 +60,7 @@
   min-height: 54px;
   width: 100%;
   background: var(--mimo-forest);
-  color: var(--mimo-cream);
+  color: var(--landing-surface);
   border: 1px solid var(--mimo-forest);
   border-radius: 16px;
   box-shadow: 0 2px 0 var(--mimo-pressed);
@@ -69,15 +69,15 @@
 }
 .landing-signin-note { margin-top: 12px; font-size: 13px; color: var(--mimo-muted); }
 .landing-page .landing-login .meadow-cta:hover { background: var(--mimo-pressed); }
-.landing-page .landing-footer { margin-top: 48px; padding: 10px 16px; background: var(--mimo-cream); border-radius: 12px; color: var(--mimo-ink); font-size: 13px; font-weight: 400; }
-.landing-page .landing-site-footer { min-height: 100svh; display: flex; padding-bottom: 72px; }
-.landing-page .landing-site-footer-inner { max-width: none; display: flex; flex-direction: column; justify-content: space-between; }
+.landing-page .landing-footer { margin-top: 48px; padding: 10px 16px; background: var(--landing-surface); border-radius: 12px; color: var(--mimo-ink); font-size: 13px; font-weight: 400; }
+.landing-page .landing-site-footer { min-height: 100svh; display: flex; padding-bottom: 0; }
+.landing-page .landing-site-footer-inner { width: 100%; max-width: none; display: flex; flex-direction: column; }
 .landing-page .landing-site-footer-wordmark { font-size: clamp(112px, 20vw, 288px); }
 @media (max-width: 1023px) {
   .landing-page .wrap { width: calc(100% - 96px); }
   .landing-page .landing-site-footer-wordmark { font-size: 31vw; }
 }
-.landing-skip { position: fixed; left: 24px; top: 16px; z-index: 100; padding: 12px 20px; background: var(--mimo-forest); color: var(--mimo-cream); border-radius: 12px; transform: translateY(-160%); }
+.landing-skip { position: fixed; left: 24px; top: 16px; z-index: 100; padding: 12px 20px; background: var(--mimo-forest); color: var(--landing-surface); border-radius: 12px; transform: translateY(-160%); }
 .landing-skip:focus { transform: none; }
 .landing-page :focus-visible { outline: 3px solid var(--mimo-forest); outline-offset: 5px; }
 /* Let the public page scroll as a document; the workspace keeps its viewport layout. */

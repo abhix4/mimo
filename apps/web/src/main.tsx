@@ -1,5 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "@fontsource-variable/fredoka/wght.css";
+import "@fontsource-variable/nunito/wght.css";
 import "./index.css";
 import "./styles/dialogs.css";
 import "./styles/viewport.css";

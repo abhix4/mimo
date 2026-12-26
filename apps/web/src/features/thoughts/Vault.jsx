@@ -1,27 +1,32 @@
-import WorldNavigation from '../../components/WorldNavigation';
+import AssetIcon from '../../components/AssetIcon';
+import { Search, X, Plus } from 'lucide-react';
 import EmptyStateSticker from '../../components/EmptyStateSticker';
-import { supabase } from '../auth/auth';
+import { getJournalSticker } from './JournalSticker';
 import JournalEmojiPicker from './JournalEmojiPicker';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { useRecoilState, useRecoilValue } from 'recoil';
-import { isThoughtUpdated, userState } from '../../app/state';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRecoilState } from 'recoil';
+import { isThoughtUpdated } from '../../app/state';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../../components/ui/alert-dialog';
 import { Button } from '../../components/ui/mimo';
-import { MimoMascot } from '../mascot/MimoMascot';
+import MimoLoadingIndicator from '../mascot/MimoLoadingIndicator';
 import ThoughtCard from './ThoughtCard';
 import { createThought, listThoughts, updateThought } from './api';
 import { toast } from 'react-hot-toast';
 import './journal-cards.css';
 
+const pageSize = 50;
 const JournalEditor = lazy(() => import('./JournalEditor'));
 
-export default function Vault() {
-  const user = useRecoilValue(userState);
+export default function Vault({ journalStart }) {
   const [thoughts, setThoughts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(false);
+  const [moreError, setMoreError] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [isUpdated, refresh] = useRecoilState(isThoughtUpdated);
   const [editor, setEditor] = useState(null);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInput = useRef(null);
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
   const [title, setTitle] = useState('');
@@ -30,7 +35,9 @@ export default function Vault() {
   const [saveError, setSaveError] = useState('');
   const [empty, setEmpty] = useState(true);
   const editorBox = useRef(null);
-  const trigger = useRef(null);
+  const initialMarkdown = useRef(null);
+  const journalList = useRef(null);
+  const moreRequest = useRef(null);
   const newButton = useRef(null);
   const savingRef = useRef(false);
 
@@ -38,17 +45,61 @@ export default function Vault() {
     let active = true;
     setLoading(true);
     setLoadError('');
-    listThoughts().then(({ data }) => {
-      if (active) setThoughts(data);
+    setMoreError(false);
+    listThoughts(0, pageSize + 1).then(({ data }) => {
+      if (!active) return;
+      setThoughts(data.slice(0, pageSize));
+      setHasMore(data.length > pageSize);
     }).catch(() => {
       if (active) setLoadError('Couldn’t load your journal. Please try again.');
     }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    return () => { active = false; moreRequest.current = null; };
   }, [isUpdated]);
+
+  async function loadMore() {
+    if (loading || moreRequest.current) return;
+    setMoreError(false);
+    setLoading(true);
+    const request = listThoughts(thoughts.length, pageSize + 1);
+    moreRequest.current = request;
+    try {
+      const { data } = await request;
+      if (moreRequest.current !== request) return;
+      setThoughts(previous => [...previous, ...data.slice(0, pageSize)]);
+      setHasMore(data.length > pageSize);
+    } catch {
+      if (moreRequest.current === request) setMoreError(true);
+    } finally {
+      if (moreRequest.current === request) {
+        setLoading(false);
+        moreRequest.current = null;
+      }
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (journalStart?.current == null) return;
+    openEditor(null, journalStart.current);
+    journalStart.current = null;
+  }, [journalStart]);
+
+  const dirty = editor && (title !== editor.title || emoji !== editor.emoji ||
+    (!editor.id && !!draft.trim()) ||
+    (initialMarkdown.current !== null && draft !== initialMarkdown.current));
+  useEffect(() => {
+    if (!dirty) return;
+    function warnBeforeLeaving(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [dirty]);
 
   useEffect(() => {
     if (!editor) return;
     const page = editorBox.current?.closest('.mimo-journal-page');
+    editorBox.current?.querySelector('#journal-editor-title')?.focus({ preventScroll: true });
     if (page && editorBox.current) {
       page.scrollTo({
         top: page.scrollTop + editorBox.current.getBoundingClientRect().top - page.getBoundingClientRect().top,
@@ -57,28 +108,32 @@ export default function Vault() {
     }
   }, [editor]);
 
-  function openEditor(thought, button) {
+  function openEditor(thought, initialText = '') {
     if (editor) return;
-    trigger.current = button;
-    setDraft(thought?.content || '');
+    initialMarkdown.current = null;
+    setDraft(thought?.content ?? initialText);
     setTitle(thought?.title || '');
     setEmoji(thought?.emoji || '📔');
     setSaveError('');
     setEmpty(true);
-    setEditor({ creationId: crypto.randomUUID(), id: thought?.id || null, content: thought?.content || '', format: thought?.contentFormat || 'plain', createdAt: thought?.createdAt || null });
+    setEditor({
+      title: thought?.title || '', emoji: thought?.emoji || '📔', creationId: crypto.randomUUID(),
+      id: thought?.id || null, content: thought?.content ?? initialText, format: thought?.contentFormat || 'plain',
+      createdAt: thought?.createdAt || null,
+    });
   }
   function closeEditor() {
     setEditor(null);
     setDraft('');
     setSaveError('');
     requestAnimationFrame(() => {
-      const button = trigger.current?.isConnected ? trigger.current : newButton.current;
-      button?.focus({ preventScroll: true });
+      const card = editor?.id && journalList.current?.querySelector(`[data-entry-id="${CSS.escape(editor.id)}"] .journal-card-open`);
+      (card || newButton.current)?.focus();
     });
   }
   function closeSearch() {
-    setSearchOpen(false);
     setSearch('');
+    searchInput.current?.focus();
   }
   async function save(event) {
     event.preventDefault();
@@ -100,50 +155,83 @@ export default function Vault() {
     }
   }
 
+  const query = search.trim().toLowerCase();
+  const matches = thoughts.filter(thought =>
+    `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(query)
+  );
+
   return <div className="journal-screen">
-    <WorldNavigation
-      name={user.name || 'friend'}
-      onNewEntry={button => openEditor(null, button)}
-      onSearchJournals={() => { if (searchOpen) closeSearch(); else setSearchOpen(true); }}
-      searchDisabled={!!editor}
-      newEntryDisabled={!!editor}
-      newEntryRef={newButton}
-      onSignOut={async () => {
-        const { error } = await supabase.auth.signOut();
-        if (error) throw error;
-      }}
-    />
-    <main className="mimo-journal-page min-h-screen pb-12">
+    <main className="mimo-journal-page">
     <div className="mimo-page-container">
-      <h1 className="sr-only">Journals</h1>
-      {!editor && searchOpen && <div className="journal-search-wrap"><input type="search" aria-label="Search journals" placeholder="Search your journals…" value={search} onChange={event => setSearch(event.target.value)} autoFocus /><button type="button" aria-label="Close journal search" onClick={closeSearch}>×</button></div>}
-      {editor && <section ref={editorBox} className="journal-compose-box" aria-label="Journal editor">
+      {!editor && <header className="page-heading journal-heading-row">
+        <h1><AssetIcon name="journal" size={40} />Journals</h1>
+        <div className="journal-search-wrap" role="search">
+          <Search size={18} aria-hidden="true" />
+          <input ref={searchInput} type="search" aria-label="Search journals" placeholder="Search journals" value={search}
+            onChange={event => setSearch(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Escape') closeSearch(); }} />
+          {search && <button type="button" aria-label="Clear search" onClick={closeSearch}><X size={18} /></button>}
+        </div>
+        <Button size="small" ref={newButton} onClick={() => openEditor(null)}><Plus size={19} />New entry</Button>
+      </header>}
+      {editor && <h1 className="sr-only">{editor.id ? 'Edit entry' : 'New entry'}</h1>}
+      {editor && <section ref={editorBox} className="journal-compose-box" data-cover={getJournalSticker(emoji).cover} aria-label="Journal editor">
         <form onSubmit={save}>
           <header>
             <div className="journal-editor-name">
               <JournalEmojiPicker value={emoji} onChange={setEmoji} disabled={saving} />
-              <input id="journal-editor-title" className="journal-document-title" aria-label="Journal name" placeholder="Untitled" value={title} onChange={event => setTitle(event.target.value)} maxLength={120} disabled={saving} />
+              <input
+                id="journal-editor-title" className="journal-document-title" aria-label="Journal name"
+                placeholder="Untitled" value={title} onChange={event => setTitle(event.target.value)}
+                maxLength={120} disabled={saving} enterKeyHint="next"
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  editorBox.current?.querySelector('[role="textbox"]')?.focus();
+                }}
+              />
             </div>
             <div className="journal-editor-meta">{editor.createdAt && <time dateTime={new Date(editor.createdAt).toISOString()}>{new Date(editor.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</time>}<span>{draft.length.toLocaleString()} / 10,000</span></div>
           </header>
-          <Suspense fallback={<div className="journal-document" role="status">Opening editor…</div>}><JournalEditor content={editor.content} format={editor.format} disabled={saving} onChange={(value, isEmpty) => { setDraft(value); setEmpty(isEmpty); }} /></Suspense>
+          <Suspense fallback={<div className="journal-document" role="status">Opening editor…</div>}><JournalEditor content={editor.content} format={editor.format} disabled={saving} onChange={(value, isEmpty) => { initialMarkdown.current ??= value; setDraft(value); setEmpty(isEmpty); }} /></Suspense>
           {draft.length > 10000 && <p className="journal-save-error" role="alert">Your entry is over 10,000 characters. Shorten it to save.</p>}
           {saveError && <p id="journal-save-error" className="journal-save-error" role="alert">{saveError}</p>}
           <footer>
-            <Button variant="ghost" type="button" onClick={closeEditor} disabled={saving}>Cancel</Button>
+            <Button variant="ghost" type="button" onClick={() => dirty ? setDiscarding(true) : closeEditor()} disabled={saving}>Cancel</Button>
             <Button type="submit" disabled={empty || draft.length > 10000 || saving}>{saving ? 'Saving…' : 'Save entry'}</Button>
           </footer>
         </form>
+        <AlertDialog open={discarding} onOpenChange={setDiscarding}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Discard your changes?</AlertDialogTitle>
+              <AlertDialogDescription>Your unsaved writing will be lost.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep writing</AlertDialogCancel>
+              <AlertDialogAction onClick={closeEditor}>Discard changes</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </section>}
-      {!editor && (loading && !thoughts.length ? <div className="journal-loading" role="status">
-        <div className="journal-loading-mascot" aria-hidden="true"><MimoMascot expression="thinking" /></div>
-        <p>Gathering your thoughts<span className="thought-loading-dots" aria-hidden="true"><i /><i /><i /></span></p>
-        <span className="sr-only">Loading journal entries</span>
-      </div> : loadError ? <div className="meadow-empty-state" role="alert"><p>{loadError}</p><Button variant="secondary" onClick={() => refresh(value => !value)}>Try again</Button></div>
-        : !thoughts.filter(thought => `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(search.trim().toLowerCase())).length && !editor ? <div className="meadow-empty-state"><EmptyStateSticker kind={search ? 'search' : 'journals'} /><h3>{search ? 'No journals found' : 'Nothing here'}</h3><p>{search ? 'Try another search.' : 'Choose New entry to begin.'}</p></div>
-        : <div className="journal-grid">
-          {thoughts.filter(thought => `${thought.title || ''} ${thought.content || ''}`.toLowerCase().includes(search.trim().toLowerCase())).map(thought => <ThoughtCard key={thought.id} createdAt={thought.createdAt} title={thought.title} emoji={thought.emoji} content={thought.content} contentFormat={thought.contentFormat} id={thought.id} onEdit={button => openEditor(thought, button)} actionsDisabled={!!editor} />)}
+      {!editor && (loading && !thoughts.length ? <MimoLoadingIndicator message="Gathering your thoughts" label="Loading journal entries" />
+        : loadError ? <div className="meadow-empty-state" role="alert"><p>{loadError}</p><Button variant="secondary" onClick={() => refresh(value => !value)}>Try again</Button></div>
+        : !matches.length ? <div className="meadow-empty-state" role="status">
+            <EmptyStateSticker kind={query ? 'search' : 'journals'} />
+            <h2>{!query ? 'Your first page is waiting' : hasMore ? 'No matches in these entries' : 'No matching entries'}</h2>
+            <p>{query ? 'Try another word from the title or entry.' : 'Start with one thing you noticed today.'}</p>
+            {query ? <Button variant="secondary" onClick={closeSearch}>Clear search</Button>
+              : <Button onClick={() => openEditor(null)}>Write your first entry</Button>}
+          </div>
+        : <div className="journal-grid" ref={journalList}>
+          {matches.map(thought => <ThoughtCard key={thought.id} createdAt={thought.createdAt} title={thought.title} emoji={thought.emoji} content={thought.content} contentFormat={thought.contentFormat} id={thought.id} onEdit={() => openEditor(thought)} actionsDisabled={!!editor} />)}
         </div>)}
+      {!editor && hasMore && !loadError && <div className="journal-more">
+        {moreError && <p role="alert">Couldn’t load older entries. Please try again.</p>}
+        <Button variant="secondary" disabled={loading} onClick={loadMore}>
+          {loading ? 'Loading…' : query ? 'Search older entries' : 'Load older entries'}
+        </Button>
+      </div>}
     </div>
   </main>
   </div>;

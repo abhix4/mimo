@@ -1,8 +1,23 @@
 .mimo-ui { font-family: var(--mimo-font-body); color: var(--mimo-ink); text-align: left; line-height: 1.6; }
 .mimo-ui h1, .mimo-ui h2, .mimo-ui h3 { font-family: var(--mimo-font-display); font-weight: 700; line-height: 1.15; }
 .mimo-ui button, .mimo-ui input, .mimo-ui textarea { font: inherit; }
+.mimo-taped-paper {
+  position: relative;
+  background: var(--mimo-paper);
+  box-shadow: 0 5px #f3e7cd, 0 6px #e6d3ab, 0 12px 36px #354c2921;
+}
+.mimo-taped-paper::before {
+  content: '';
+  position: absolute;
+  width: 7.25rem;
+  height: 2rem;
+  top: -1rem;
+  left: calc(50% - 3.625rem);
+  background: repeating-linear-gradient(65deg, #fbd577de 0 9px, #ffe494e8 9px 18px);
+  transform: rotate(-5deg);
+}
 .mimo-ui :focus-visible { outline: 3px solid var(--mimo-forest); outline-offset: 5px; }
-.mimo-button { display: inline-flex; justify-content: center; align-items: center; gap: var(--mimo-space-2); min-height: 52px; padding: 0.75rem 1.5rem; border: 2px solid transparent; border-radius: var(--mimo-radius-md); font-weight: 700 !important; line-height: 1.25; cursor: pointer; transition: transform var(--mimo-duration-fast), box-shadow var(--mimo-duration-fast), background var(--mimo-duration-fast); }
+.mimo-button { display: inline-flex; justify-content: center; align-items: center; gap: var(--mimo-space-2); min-height: 52px; padding: 0.75rem 1.5rem; border: 2px solid transparent; border-radius: var(--mimo-radius-md); font-weight: 700; line-height: 1.25; cursor: pointer; transition: transform var(--mimo-duration-fast), box-shadow var(--mimo-duration-fast), background var(--mimo-duration-fast); }
 .mimo-button--primary { color: var(--mimo-cream); background: var(--mimo-forest); border-color: var(--mimo-forest); box-shadow: var(--mimo-shadow-button); }
 .mimo-button--primary:hover:not(:disabled) { background: #36583f; }
 .mimo-button--secondary { color: var(--mimo-forest); background: var(--mimo-cream); border-color: var(--mimo-border); box-shadow: 0 4px 0 var(--mimo-border); }

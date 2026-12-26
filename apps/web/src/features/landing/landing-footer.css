@@ -1,10 +1,10 @@
 /* The landing scrolls as one page; the meadow occupies the first viewport. */
-.app-viewport .landing-page { scroll-behavior: auto; background: var(--mimo-cream); }
+.app-viewport .landing-page { scroll-behavior: auto; background: var(--landing-surface); }
 .app-viewport .landing-page > .meadow-landing { min-height: 100vh; min-height: 100dvh; max-height: none; justify-content: center; }
 .landing-site-footer {
   padding: clamp(3rem, 6vw, 5rem) 0 2rem;
   border-top: 1px solid var(--mimo-border);
-  background: var(--mimo-cream);
+  background: var(--landing-surface);
   color: var(--mimo-forest);
   text-align: center;
 }
@@ -13,7 +13,54 @@
 .landing-site-footer h2 { margin: 0 0 1.25rem; font: 400 clamp(2rem, 4vw, 3.25rem)/1.15 var(--mimo-font-display); letter-spacing: -.035em; color: var(--mimo-forest); }
 .landing-site-footer-about { max-width: 46rem; scroll-margin-top: 2rem; }
 .landing-site-footer-about p { margin: 0 0 1.25rem; color: var(--mimo-muted); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.75; }
-.landing-site-footer-signature { display: flex; flex-direction: column; align-items: center; margin-top: clamp(1.5rem, 5vw, 4rem); overflow: hidden; }
+.landing-site-footer-signature {
+  position: relative;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(260px, 32vw, 480px);
+  margin-top: clamp(1.5rem, 5vw, 4rem);
+  padding-bottom: calc(clamp(104px, 11.4vw, 168px) + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.sticker-pile {
+  position: absolute;
+  inset: 0 0 env(safe-area-inset-bottom);
+  overflow: clip;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 12%);
+}
+.sticker-pile button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.sticker-pile .journal-sticker {
+  position: absolute;
+  width: 116%;
+  height: 120%;
+  left: -8%;
+  top: -10%;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px #47231126);
+}
+.sticker-pile button:active { cursor: grabbing; z-index: 1; }
+.sticker-pile button:focus-visible { z-index: 1; outline-offset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .sticker-pile .journal-sticker { transition: transform .15s ease-out; }
+  .sticker-pile button:active .journal-sticker { transform: scale(1.1); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sticker-pile button:hover .journal-sticker { transform: scale(1.08); }
+}
 .landing-site-footer-wordmark { align-self: stretch; color: var(--mimo-forest); font: 700 clamp(7rem, 25vw, 22rem)/1.1 'Outfit', var(--mimo-font-display); letter-spacing: -.075em; text-align: center; padding: 0 .075em 0 0; user-select: none; }
 .landing-site-footer-meta { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem 1.5rem; padding-top: .25rem; color: var(--mimo-muted); font-size: .875rem; }
 .landing-site-footer-meta p { margin: 0; }

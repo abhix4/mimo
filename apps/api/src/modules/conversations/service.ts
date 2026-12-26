@@ -1,4 +1,5 @@
 import { ContextBudgetError } from '../reflection/context';
+import { mimoCheckIns, type CheckInId } from '@wishper/contracts';
 import { HTTPException } from 'hono/http-exception';
 import type { Bindings } from '../../env';
 import { retrieveJournalEntries } from '../reflection/retrieval';
@@ -27,7 +28,7 @@ export async function readMessages(env: Bindings, userId: string, id: string, li
   return { messages: rows.results.slice(0, limit).reverse(), hasMore: rows.results.length > limit };
 }
 
-export async function sendMessage(env: Bindings, userId: string, id: string, requestId: string, query: string) {
+export async function sendMessage(env: Bindings, userId: string, id: string, requestId: string, query: string, checkInId?: CheckInId) {
   await ownConversation(env, userId, id);
   const previous = await env.DB.prepare('SELECT * FROM messages WHERE conversation_id = ? AND request_id = ? AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = messages.conversation_id AND c.user_id = ?) ORDER BY sequence').bind(id, requestId, userId).all<StoredMessage>();
   const user = previous.results.find(message => message.role === 'user');
@@ -50,7 +51,14 @@ export async function sendMessage(env: Bindings, userId: string, id: string, req
       const newer = await env.DB.prepare("SELECT id FROM messages WHERE conversation_id = ? AND role = 'user' AND sequence > ? AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = messages.conversation_id AND c.user_id = ? AND c.lease_token = ?) LIMIT 1").bind(id, latestUser.sequence, userId, token).first();
       if (newer) throw new HTTPException(409, { message: 'A newer message exists. Send your thought as a new message.' });
     }
+    // Commit an answered check-in and the user's reply together. A distinct request
+    // key keeps the opening in model history without treating it as the generated reply.
+    const opening = checkInId && !latestUser
+      ? env.DB.prepare("INSERT INTO messages (id, conversation_id, request_id, role, content, status, created_at) SELECT ?, id, ?, 'assistant', ?, 'complete', ? FROM conversations WHERE id = ? AND user_id = ? AND lease_token = ?")
+          .bind(crypto.randomUUID(), 'check-in:' + requestId, mimoCheckIns[checkInId], now, id, userId, token)
+      : null;
     await env.DB.batch([
+      ...(opening ? [opening] : []),
       env.DB.prepare("UPDATE messages SET status = 'failed' WHERE conversation_id = ? AND role = 'user' AND status = 'pending' AND request_id != ? AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = messages.conversation_id AND c.user_id = ? AND c.lease_token = ?)").bind(id, requestId, userId, token),
       env.DB.prepare("INSERT INTO messages (id, conversation_id, request_id, role, content, status, created_at) SELECT ?, id, ?, 'user', ?, 'pending', ? FROM conversations WHERE id = ? AND user_id = ? AND lease_token = ? ON CONFLICT(conversation_id, request_id, role) DO UPDATE SET status = 'pending'")
         .bind(crypto.randomUUID(), requestId, query, now, id, userId, token),

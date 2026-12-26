@@ -1,0 +1,23 @@
+.mimo-guide {
+  --guide-icon: 2.85rem;
+  display: grid;
+  gap: 1.75rem;
+  text-align: left;
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--mimo-muted);
+}
+.mimo-guide > div { position: relative; padding-left: calc(var(--guide-icon) + .9em); }
+.mimo-guide dt {
+  font: 540 1.55em/1.2 var(--mimo-font-display);
+  letter-spacing: -.015em;
+  color: var(--mimo-ink);
+}
+.mimo-guide img { position: absolute; top: 0; left: 0; max-width: var(--guide-icon); max-height: var(--guide-icon); }
+.mimo-guide dd { margin: .3em 0 0; text-wrap: pretty; }
+@media (max-width: 650px) {
+  .mimo-guide { --guide-icon: 2.35rem; gap: 1.35rem; font-size: 1.05rem; }
+  .mimo-guide dt { font-size: 1.4em; }
+}

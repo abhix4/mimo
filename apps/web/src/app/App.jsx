@@ -16,7 +16,7 @@ export function AccountRoutes() {
   const { pathname } = useLocation();
   const { session } = useAccount();
   if (pathname === '/' && !session) {
-    return <div className="App font-Poppins"><div className="app-route-viewport"><Landing /></div></div>;
+    return <div className="App"><div className="app-route-viewport"><Landing /></div></div>;
   }
   return <Suspense fallback={<MimoLoadingScreen />}><ExistingApp /></Suspense>;
 }

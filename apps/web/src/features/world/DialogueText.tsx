@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ChevronsRight } from 'lucide-react';
 import { Button } from '../../components/ui/mimo';
-interface Props { text: string; animate: boolean; onTypingChange: (typing: boolean) => void }
-export default function DialogueText({ text, animate, onTypingChange }: Props) {
+interface Props { text: string; animate: boolean; onComplete: () => void }
+export default function DialogueText({ text, animate, onComplete }: Props) {
   const [cursor, setCursor] = useState(animate ? 0 : text.length);
   const [revealed, setRevealed] = useState(false);
   const typing = animate && !revealed && cursor < text.length;
@@ -17,7 +17,7 @@ export default function DialogueText({ text, animate, onTypingChange }: Props) {
     }, 24);
     return () => window.clearInterval(timer);
   }, [text, animate, revealed]);
-  useEffect(() => { onTypingChange(typing); return () => onTypingChange(false); }, [typing, onTypingChange]);
+  useEffect(() => { if (animate && !typing) onComplete(); }, [animate, typing, onComplete]);
   return <div className="world-typewriter">
     <p className="world-typewriter-visual" aria-hidden="true">{typing ? text.slice(0, cursor) : text}{typing && <span className="world-typewriter-caret" />}</p>
     <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{typing ? 'Mimo is speaking. You can reveal this passage immediately.' : text}</span>

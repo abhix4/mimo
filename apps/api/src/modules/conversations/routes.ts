@@ -1,10 +1,14 @@
 import { Hono } from 'hono';
-import { z } from '@wishper/contracts';
+import { isCheckInId, z, type CheckInId } from '@wishper/contracts';
 import type { AppEnv } from '../../env';
 import { createConversation, ownConversation, readMessages, sendMessage, type StoredConversation } from './service';
 
 const identifier = z.string().uuid();
-const sendSchema = z.object({ query: z.string().trim().min(1).max(2000), requestId: identifier });
+const sendSchema = z.object({
+  query: z.string().trim().min(1).max(2000),
+  requestId: identifier,
+  checkInId: z.custom<CheckInId>(isCheckInId).optional(),
+});
 export const conversationRoutes = new Hono<AppEnv>();
 conversationRoutes.get('/', async c => {
   const offset = z.coerce.number().int().min(0).parse(c.req.query('offset') ?? 0);
@@ -23,8 +27,8 @@ conversationRoutes.get('/:id', async c => {
   return c.json({ conversation, ...await readMessages(c.env, c.get('userId'), id, 100, before) });
 });
 conversationRoutes.post('/:id/messages', async c => {
-  const { query, requestId } = sendSchema.parse(await c.req.json());
-  const { response, conversationId } = await sendMessage(c.env, c.get('userId'), identifier.parse(c.req.param('id')), requestId, query);
+  const { query, requestId, checkInId } = sendSchema.parse(await c.req.json());
+  const { response, conversationId } = await sendMessage(c.env, c.get('userId'), identifier.parse(c.req.param('id')), requestId, query, checkInId);
   return c.json({ response, conversationId, requestId });
 });
 conversationRoutes.delete('/:id', async c => {

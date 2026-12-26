@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Playwrite+AU+SA:wght@100..400&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -83,40 +82,8 @@
   --meadow-moss: #647d45;
   --meadow-cream: #fffbee;
   --meadow-sun: #f2d477;
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--mimo-font-body);
   color: var(--meadow-ink);
-}
-.meadow-landing {
-  min-height: 100svh;
-  background-color: #dcebbb;
-}
-.meadow-landing .landing-title {
-  font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif;
-  font-size: clamp(3.5rem, 9vw, 6rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  color: #ffffff;
-  -webkit-text-stroke: 8px #3d6550;
-  paint-order: stroke fill;
-  text-shadow:
-    0 3px 0 #3d6550,
-    2px 0 0 #3d6550,
-    -2px 0 0 #3d6550,
-    0 -2px 0 #3d6550;
-}
-.meadow-landing .landing-subtitle {
-  color: #39543e;
-  font-weight: 500;
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
-  text-shadow: 0 1px 10px #fffbee;
-}
-.meadow-landing .landing-login-card {
-  background: rgb(255 251 238 / 88%);
-  border: 1px solid rgb(255 251 238 / 95%);
-  border-radius: 1.75rem;
-  box-shadow: 0 16px 48px #354e2e18, inset 0 1px 0 #ffffff;
-  backdrop-filter: blur(12px);
 }
 .meadow-invitation {
   color: var(--meadow-ink);
@@ -131,7 +98,7 @@
   border-radius: 999px;
   background: var(--meadow-leaf);
   color: var(--meadow-cream);
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--mimo-font-body);
   font-size: 1rem;
   font-weight: 800;
   box-shadow: 0 4px 0 #2d4933, 0 8px 18px #41634024;
@@ -162,7 +129,7 @@
   box-shadow: 0 24px 80px #243b3340;
 }
 .meadow-dialog .meadow-dialog-title {
-  font-family: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  font-family: var(--mimo-font-display);
   color: var(--meadow-ink);
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -189,26 +156,8 @@
   color: var(--meadow-ink);
 }
 .meadow-footnote { color: #53664a; font-size: 0.8rem; line-height: 1.6; }
-.meadow-landing .landing-footer {
-  display: inline-block;
-  padding: 0.5rem 1rem;
-  border-radius: 999px;
-  background: rgb(255 251 238 / 78%);
-  color: #39543e;
-  font-weight: 700;
-  font-size: 0.8rem;
-}
-.meadow-landing .landing-footer-wrap { opacity: 1; }
-@media (max-width: 480px) {
-  .meadow-landing .landing-content { padding-top: 4.5rem; padding-bottom: 7rem; }
-  .meadow-landing .landing-login-card { margin-top: 2rem; }
-}
 @media (prefers-reduced-motion: reduce) {
   .meadow-cta { transition: none; }
 }
 
-@media (max-width: 480px) {
-  .meadow-landing .landing-title { -webkit-text-stroke-width: 6px; }
-}
-
-.setup-status { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem; padding: 2rem; background: #fffbee; color: #2d4933; font-family: 'DM Sans', sans-serif; }
+.setup-status { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem; padding: 2rem; background: #fffbee; color: #2d4933; font-family: var(--mimo-font-body); }

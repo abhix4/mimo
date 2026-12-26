@@ -1,12 +1,14 @@
 import { Hono } from 'hono';
-import { accessories, z, type Accessory } from '@wishper/contracts';
+import { accessories, meadowFriends, z, type ShopItemId } from '@wishper/contracts';
 import type { AppEnv } from '../env';
 
+// Friends and accessories share the same purchase ledger and carrot balance.
+const catalog = [...accessories, ...meadowFriends];
 const balance = `(SELECT COALESCE(SUM(carrots), 0) FROM journal_rewards WHERE user_id = ?1)
   - (SELECT COALESCE(SUM(price), 0) FROM accessory_purchases WHERE user_id = ?1)`;
 
 async function rewards(db: D1Database, userId: string) {
-  const [wallet, inventory] = await db.batch<{ carrots: number; accessory: Accessory }>([
+  const [wallet, inventory] = await db.batch<{ carrots: number; accessory: ShopItemId }>([
     db.prepare(`SELECT ${balance} AS carrots`).bind(userId),
     db.prepare('SELECT accessory FROM accessory_purchases WHERE user_id = ?').bind(userId),
   ]);
@@ -17,8 +19,8 @@ export const rewardRoutes = new Hono<AppEnv>();
 rewardRoutes.get('/', async c => c.json(await rewards(c.env.DB, c.get('userId'))));
 rewardRoutes.post('/purchase', async c => {
   const { id } = z.object({ id: z.string() }).parse(await c.req.json());
-  const item = accessories.find(entry => entry.id === id);
-  if (!item) return c.json({ error: 'Unknown accessory' }, 400);
+  const item = catalog.find(entry => entry.id === id);
+  if (!item) return c.json({ error: 'Unknown shop item' }, 400);
   const userId = c.get('userId');
   // Check funds in the write itself so simultaneous purchases cannot overspend.
   await c.env.DB.prepare(`INSERT INTO accessory_purchases (user_id, accessory, price, purchased_at)

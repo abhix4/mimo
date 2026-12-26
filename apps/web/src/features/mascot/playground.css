@@ -1,19 +1,114 @@
-.mascot-playground { min-height: 100svh; background: var(--mimo-cream); }
-.mascot-playground-container { padding-block: 0 2rem; }
-.mascot-playground .mimo-navigation { border-bottom: 1px solid var(--mimo-border); }
-.mascot-playground .mimo-navigation a { display: flex; align-items: center; gap: 0.5rem; }
-.mascot-playground-intro { margin: 2rem 0; }.mascot-playground-intro > p { color: var(--mimo-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; }
-.mascot-playground-intro h1 { font-size: 3rem; margin: 0.5rem 0; }.mascot-playground-intro > span { color: var(--mimo-muted); font-size: 0.9rem; }
-.mascot-playground-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-.mascot-test-stage { text-align: center; padding: 1.5rem; background: var(--mimo-sky); border: 2px solid #9dbfd2; border-radius: var(--mimo-radius-lg); }
-.mascot-test-bunny { width: 100%; display: block; background: transparent; border: 0; padding: 0; border-radius: 45%; cursor: pointer; }
-.mascot-active-state { font-family: var(--mimo-font-display); font-size: 1.2rem; margin-bottom: 1rem; }
-.mascot-test-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; justify-content: center; }
-.mascot-expression-controls h2 { font-size: 1.7rem; margin-bottom: 1.25rem; }
-.mascot-expression-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
-.mascot-expression-grid button { padding: 0.75rem; min-height: 46px; background: var(--mimo-paper); border: 2px solid var(--mimo-border); border-bottom-width: 4px; border-radius: var(--mimo-radius-sm); font-size: 0.85rem; font-weight: 600; transition: transform 120ms, background 120ms; }
-.mascot-expression-grid button:hover { background: #edf1df; }.mascot-expression-grid button:active { transform: translateY(2px); }.mascot-expression-grid button[aria-pressed=true] { background: var(--mimo-sage); border-color: var(--mimo-forest); }
-.mascot-expression-description { color: var(--mimo-muted); min-height: 3rem; font-size: 0.85rem; margin-top: 1rem; }
-.mascot-options { display: grid; gap: 0.5rem; margin: 1rem 0; font-size: 0.8rem; }.mascot-options label { display: flex; align-items: center; gap: 0.5rem; }.mascot-options input { accent-color: var(--mimo-forest); width: 17px; height: 17px; }
-.mascot-playground-buttons { display: flex; gap: 0.5rem; }.mascot-playground-note { color: var(--mimo-muted); font-size: 0.75rem; margin-top: 2rem; max-width: 800px; }
-@media(max-width:700px) { .mascot-playground-layout { grid-template-columns: 1fr; gap: 1.5rem; }.mascot-playground-intro h1 { font-size: 2.25rem; }.mascot-test-stage { padding: 1rem; }.mascot-test-bunny { max-width: 270px; margin: auto; } }
+.mascot-playground {
+  --panel-edge: #d0e0d9;
+  min-height: 100svh;
+  background: var(--mimo-cream);
+}
+.mascot-playground-container { max-width: 67rem; padding-bottom: 2rem; }
+.mascot-playground .mimo-navigation { border-bottom: 1px solid var(--panel-edge); }
+.mascot-playground :is(.mimo-navigation a, h2, label, .mascot-toolbar, .mascot-edge) {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.mascot-playground :is(.mascot-playground-intro, .mascot-control-heading, .mascot-toolbar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.mascot-playground-intro { margin: 1.5rem 0; }
+.mascot-playground-intro h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.mascot-playground h2 { font-size: 1.2rem; }
+.mascot-playground label { font-size: .9rem; cursor: pointer; }
+.mascot-playground input { accent-color: var(--mimo-forest); cursor: pointer; }
+.mascot-playground input[type=checkbox] { width: 1rem; height: 1rem; }
+.mascot-playground-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.mascot-test-stage, .mascot-expression-controls {
+  min-width: 0;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--mimo-radius-lg);
+  background: var(--mimo-paper);
+  box-shadow: 0 8px 24px #25473408;
+}
+.mascot-test-stage { position: sticky; top: 1rem; overflow: hidden; }
+.mascot-test-bunny {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  background: var(--mimo-sky) var(--meadow-scenery) center / cover;
+  cursor: pointer;
+  padding-top: 1.5rem;
+}
+.mascot-test-bunny .mimo-mascot { width: min(100%, 48svh); }
+.mascot-test-bunny:focus-visible { outline-offset: -5px; }
+.mascot-expression-controls, .mascot-inspector { padding: 1.25rem; }
+.mascot-inspector dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: 1rem 0; }
+.mascot-inspector dt, .mascot-edge span, .mascot-expression-controls p { font-size: .83rem; color: var(--mimo-muted); }
+.mascot-inspector dd { font-weight: 600; }
+.mascot-edge { border-top: 1px solid var(--panel-edge); padding-top: .85rem; font-size: .85rem; flex-wrap: wrap; }
+.mascot-edge small { margin-left: auto; font: .78rem monospace; }
+.mascot-tabs { display: flex; padding: 4px; border-radius: 14px; background: #eef4f1; margin-bottom: 1rem; }
+.mascot-expression-controls :is(.mascot-tabs, .mascot-expression-grid, .mascot-triggers) button {
+  min-height: 40px;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.mascot-expression-controls .mascot-tabs button { flex: 1; border-color: transparent; font-weight: 600; }
+.mascot-expression-controls .mascot-tabs button[aria-pressed=true] { background: white; box-shadow: 0 1px 4px #26443422; }
+.mascot-expression-controls :is(.mascot-expression-grid, .mascot-triggers) button:hover:enabled { background: #e9f6e2; }
+.mascot-expression-controls :is(.mascot-expression-grid, .mascot-triggers) button[aria-pressed=true] { background: var(--mimo-sage); border-color: var(--mimo-forest); }
+.mascot-expression-grid, .mascot-triggers { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.mascot-expression-grid button { line-height: 1.25; }
+.mascot-triggers { margin-top: 1rem; }
+.mascot-triggers button:disabled { opacity: .48; cursor: default; }
+.mascot-expression-description { margin: 1rem 0; }
+.mascot-rules { display: grid; gap: .5rem; margin: 1rem 0 1.4rem; font-size: .9rem; }
+.mascot-rules > div { display: grid; grid-template-columns: minmax(0,1fr) 1rem 7rem; align-items: center; gap: .8rem; }
+.mascot-rules > div > svg { color: #92a998; }
+.mascot-rules > div[data-active=true] > svg { color: var(--mimo-forest); }
+.mascot-rules strong {
+  text-align: center;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  padding: .48rem .25rem;
+  font-weight: 500;
+}
+.mascot-rules [data-active=true] strong { background: var(--mimo-forest); color: white; border-color: var(--mimo-forest); }
+.mascot-rules input[type=range] { min-width: 0; width: 100%; }
+.mascot-rules output { font-variant-numeric: tabular-nums; text-align: right; min-width: 3ch; }
+.mascot-rules input[role=switch] {
+  appearance: none;
+  width: 2.25rem;
+  height: 1.35rem;
+  border-radius: 2rem;
+  background: #bbccc5;
+  padding: 3px;
+}
+.mascot-rules input[role=switch]::before {
+  content: '';
+  display: block;
+  width: calc(1.35rem - 6px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+}
+.mascot-rules input[role=switch]:checked { background: var(--mimo-forest); }
+.mascot-rules input[role=switch]:checked::before { margin-left: auto; }
+@media (max-width: 840px) {
+  .mascot-playground-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .mascot-playground-container { max-width: 36rem; }
+  .mascot-test-stage { z-index: 1; top: 0; }
+  .mascot-test-bunny { padding: 0; }
+  .mascot-test-bunny .mimo-mascot { width: min(65%, 32svh); }
+  .mascot-inspector, .mascot-expression-controls { padding: 1rem; }
+  .mascot-inspector dl { margin: .5rem 0; font-size: .85rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mascot-inspector dd { overflow-wrap: anywhere; }
+  .mascot-expression-controls { scroll-margin-top: calc(27svh + 10rem); }
+  .mascot-expression-controls :is(button, input) { scroll-margin-top: calc(27svh + 10rem); }
+  .mascot-rules > div { gap: .5rem; grid-template-columns: minmax(0,1fr) 1rem 6rem; }
+  .mascot-playground-intro { margin: 1rem 0; }
+}
+@media (max-height: 610px) { .mascot-test-stage { position: static; } }

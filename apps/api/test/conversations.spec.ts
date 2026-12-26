@@ -1,6 +1,7 @@
 import { env, applyD1Migrations } from 'cloudflare:test';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Hono } from 'hono';
+import { mimoCheckIns } from '@wishper/contracts';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv, Bindings } from '../src/env';
 import { conversationRoutes } from '../src/modules/conversations/routes';
@@ -20,6 +21,31 @@ function setup(userId = 'owner') {
   return { bindings, request, run };
 }
 describe('persistent conversations', () => {
+  it('keeps an answered check-in before the user in history, including after retries', async () => {
+    const { request, run } = setup('check-in-owner');
+    const id = crypto.randomUUID(), requestId = crypto.randomUUID();
+    await request('', 'POST', { id });
+    const body = { query: 'The garden.', requestId, checkInId: 'nature' };
+    const path = '/' + id + '/messages';
+    run.mockImplementation(async model => {
+      if (model.includes('bge')) return { data: [[1]] };
+      throw new Error('offline');
+    });
+    expect((await request(path, 'POST', body)).status).toBe(503);
+    run.mockResolvedValue({ response: 'What caught your eye?' });
+    expect((await request(path, 'POST', { ...body, checkInId: 'learning' })).status).toBe(200);
+    expect(run.mock.calls.at(-1)![1].messages.slice(-2)).toEqual([
+      { role: 'assistant', content: mimoCheckIns.nature },
+      { role: 'user', content: 'The garden.' },
+    ]);
+    await request(path, 'POST', body);
+    const detail = await (await request('/' + id)).json() as any;
+    expect(detail.messages.map((m: any) => [m.role, m.content])).toEqual([
+      ['assistant', mimoCheckIns.nature], ['user', body.query], ['assistant', 'What caught your eye?'],
+    ]);
+    expect(detail.conversation.title).toBe(body.query);
+  });
+
   it('creates idempotently, saves roles, resumes, and reuses replies on retry', async () => {
     const { request, run } = setup();
     const id = crypto.randomUUID(), requestId = crypto.randomUUID();

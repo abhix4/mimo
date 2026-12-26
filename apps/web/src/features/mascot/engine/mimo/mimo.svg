@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-201.6 -305.76 403.2 336" width="100%" height="100%" stroke-linecap="round" stroke-linejoin="round">
+  <title>Mimo</title>
+  <!-- The default drawing is the resting pose. Alternate contours share the same knots. -->
+  <defs>
+    <linearGradient id="mimo-chin-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8e3426" stop-opacity=".45"/><stop offset=".7" stop-color="#a74525" stop-opacity=".24"/><stop offset="1" stop-color="#b15335" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mimo-apricot" x1="30%" y1="0%" x2="65%" y2="95%">
+      <stop stop-color="#ffdcba"/><stop offset=".48" stop-color="#ffbd96"/><stop offset="1" stop-color="#ed8866"/>
+    </linearGradient>
+    <linearGradient id="mimo-rose" x1="12%" y1="10%" x2="70%" y2="90%">
+      <stop stop-color="#ed6465"/><stop offset=".65" stop-color="#ff9283"/><stop offset="1" stop-color="#ffad89"/>
+    </linearGradient>
+    <linearGradient id="mimo-coat" x1="32%" y1="0%" x2="58%" y2="100%">
+      <stop stop-color="#be6943"/><stop offset=".45" stop-color="#e79663"/><stop offset="1" stop-color="#d97a4b"/>
+    </linearGradient>
+    <linearGradient id="mimo-paw" gradientUnits="userSpaceOnUse" x1="-3" y1="-23" x2="4" y2="16">
+      <stop stop-color="#c86e45"/><stop offset=".48" stop-color="#e7925f"/><stop offset=".88" stop-color="#ffb17e"/><stop offset="1" stop-color="#f59968"/>
+    </linearGradient>
+    <linearGradient id="mimo-paw-edge" gradientUnits="userSpaceOnUse" x1="0" y1="-18" x2="0" y2="15">
+      <stop stop-color="#a84b2d" stop-opacity="0"/><stop offset="1" stop-color="#a84b2d" stop-opacity=".38"/>
+    </linearGradient>
+    <linearGradient id="mimo-vanilla" x2="0" y2="1">
+      <stop stop-color="#fffdf1"/><stop offset="1" stop-color="#ffe2c3"/>
+    </linearGradient>
+    <linearGradient id="mimo-eye-ink" x2="0" y2="1">
+      <stop stop-color="#351d23"/><stop offset=".67" stop-color="#512927"/><stop offset="1" stop-color="#8d452b"/>
+    </linearGradient>
+    <radialGradient id="mimo-glow">
+      <stop stop-color="#ff786c" stop-opacity=".85"/><stop offset="1" stop-color="#ff8063" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mimo-shade">
+      <stop stop-color="#492414"/><stop offset=".68" stop-color="#492414" stop-opacity=".42"/><stop offset="1" stop-color="#60391c" stop-opacity="0"/>
+    </radialGradient>
+    <path id="mimo-spark" d="M-1-10Q0-13 1-10C2-4 4-2 8-1Q11 0 8 1C4 2 2 4 1 10Q0 13-1 10C-2 4-4 2-8 1Q-11 0-8-1C-4-2-2-4-1-10Z" fill="#ffb725"/>
+    <g id="mimo-heart">
+      <path d="M0 9C-3 7-12 2-11-5C-10-11-3-12 0-7C4-12 11-10 11-4C11 2 4 7 0 9Z" fill="#f56878"/>
+      <path d="M-8-4Q-7-8-4-7" stroke="#ffd6c6" stroke-width="2" fill="none"/>
+    </g>
+    <path id="mimo-snore" d="M-6-7H6Q10-7 8-4L-2 5H6Q10 7 6 9H-6Q-10 9-8 6L2-3H-6Q-10-5-6-7Z"/>
+    <g id="mimo-toes">
+      <path d="M-14-5C-14-12-9-15-2-15C4-16 10-14 13-10C18-9 20-2 14-1C7 1-5 1-11 0Q-15-1-14-5Z" fill="#c16d49"/>
+      <path d="M-13-5C-13-10-9-14-2-14C4-15 10-12 12-9C17-8 18-3 14-2Q7 0-10-1C-12-1-13-3-13-5Z" fill="url(#mimo-apricot)"/>
+      <path d="M-10-8Q-7-14 2-12Q-5-11-10-8" fill="#fff1da"/>
+      <path d="M1-1Q2-5-1-7Q3-6 3-1M9-1Q10-5 7-7Q11-6 11-1" fill="#d88159"/>
+    </g>
+    <g id="mimo-paw-lines">
+      <path d="M-3 15.6Q-3.5 13-1.9 12.1Q-2.3 14-1.5 15.8M3 15.5Q3 13 4.3 12Q4 13 4.4 15" fill="#b85231" opacity=".58"/>
+      <path d="M7 2Q11 6 7 10Q8 6 7 2" fill="#ffdfaf" opacity=".78"/>
+    </g>
+    <!-- The animation rig closes the underside of this paw at the shoulder. -->
+    <path id="mimo-fingers" d="M8.5 0 C8.5 3 10 4 10 7 C10 12 7 15 3 15.6 Q0 16.9 -3 15.6 C-7 15 -9 13 -9.6 10 C-11 8 -10 5 -9 3 Q-8.5 1.5 -8.5 0"
+      data-open="M8.5 0 C8.5 3 11 4 11 8 C11 13 8 16 3 15.4 Q0 18.7 -3.2 15.5 C-7 16.4 -10 13 -10 10 C-14 9 -13 5 -10 3 Q-8.5 1.5 -8.5 0"
+      data-cup="M8.5 0 C8.5 3 10.5 5 10.5 8 C10.5 13 7 15 3 15.5 Q0 16.6 -3 15.5 C-7 15 -10 13 -10 10 C-12 8 -10 5 -9 3 Q-8.5 1.5 -8.5 0"
+      data-curl="M8.5 0 C8.5 3 9.5 4 9.5 7 C9.5 12 7 15 3 15.5 Q0 16.7 -3 15.5 C-7 15 -9.5 13 -10 10 C-12 8 -11 5 -9 3 Q-8.5 1.5 -8.5 0"/>
+    <clipPath id="mimo-tip-clip"><path d="M-14 0C-12-5-8-13 0-13S12-5 14 0V23H-14Z"/></clipPath>
+    <g id="mimo-arm-L">
+      <path id="mimo-skin-L" d="M8.5 0 C8.5 3 9.86 4 9.86 7 C9.86 12 7 15 3 15.572 Q0 16.844 -3 15.572 C-7 15 -9.14 13 -9.712 10 C-11.28 8 -10.28 5 -9 3 Q-8.5 1.5 -8.5 0 C-8.5 -6.64 -13.7 -10.33 -18.38 -15.04 C-25.42 -22.14 -11.94 -35.52 -4.89 -28.42 C2.25 -21.22 8.5 -10.14 8.5 0Z" fill="url(#mimo-paw)" stroke="url(#mimo-paw-edge)" stroke-width="1.1"/>
+      <use href="#mimo-paw-lines"/>
+    </g>
+    <g id="mimo-arm-R">
+      <path id="mimo-skin-R" d="M8.5 0 C8.5 3 9.845 4 9.845 7 C9.845 12 7 15 3 15.569 Q0 16.838 -3 15.569 C-7 15 -9.155 13 -9.724 10 C-11.31 8 -10.31 5 -9 3 Q-8.5 1.5 -8.5 0 C-8.5 -6.73 -13.9 -10.24 -18.6 -15.05 C-25.58 -22.21 -11.98 -35.48 -5 -28.32 C2.02 -21.13 8.5 -10.05 8.5 0Z" fill="url(#mimo-paw)" stroke="url(#mimo-paw-edge)" stroke-width="1.1"/>
+      <use href="#mimo-paw-lines"/>
+    </g>
+    <clipPath id="mimo-body-clip"><use href="#mimo-body"/></clipPath>
+    <clipPath id="mimo-head-clip"><use href="#mimo-face"/></clipPath>
+    <clipPath id="mimo-eye-clip-L"><use href="#mimo-lid-L"/></clipPath>
+    <clipPath id="mimo-eye-clip-R"><use href="#mimo-lid-R"/></clipPath>
+    <clipPath id="mimo-lip-clip"><use href="#mimo-lips"/></clipPath>
+    <g id="mimo-light">
+      <path d="M-8 4Q-1 10 8 4Q6 10 0 10Q-5 10-8 4" fill="#bb6b36"/>
+      <path d="M-7-4C-7-9 0-10 0-5C0-1-6 1-7-4Z" fill="ivory"/>
+      <path d="M3 2C3 0 6 0 6 2C6 4 3 4 3 2" fill="#ffdfba"/>
+    </g>
+    <g id="mimo-blush">
+      <path d="M-23 1C-23-21 23-21 23 0C23 18-23 19-23 1Z" fill="url(#mimo-glow)"/>
+      <path d="M-15 2C-15-6-5-10 4-9C13-8 17-3 15 2C11 11-14 10-15 2" fill="#ff8071" opacity=".60"/>
+      <path d="M-7 2L-5-2M0 2L2-2M7 1L8-1" fill="none" stroke="#ffdac2" stroke-width="2.4"/>
+    </g>
+    <path id="mimo-brow" d="M-6 1C-6-3 1-6 5-2C9 2 4 3 1 2C-3 2-6 5-6 1Z" fill="#fff6de"/>
+    <g id="mimo-tear">
+      <path d="M0 0C-1 9 8 13 7 19C6 26-5 25-5 17C-5 12 0 9 0 0" fill="#67c5ee"/>
+      <path d="M0 20Q-3 19-2 16" fill="none" stroke="#e2fbff" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <path id="mimo-shadow" d="M-66 1C-66-13 66-13 66 1C66 15-66 15-66 1" fill="url(#mimo-shade)" opacity=".36"/>
+  <g id="mimo-motion">
+    <g transform="scale(1.23)">
+      <path id="mimo-tail" opacity="0" transform="translate(6 0)" d="M-26-33C-32-45-41-42-42-39C-50-42-57-29-49-24C-51-16-36-12-29-23Z" fill="url(#mimo-vanilla)" stroke="#df9765" stroke-width="1.4"/>
+      <use id="mimo-back-L" href="#mimo-arm-L" opacity="0"/>
+      <g id="mimo-leg-L" transform="translate(-18 0)">
+        <path id="mimo-shin-L" d="M-16 -32 C-19 -23 -13 -17 -13 -7 Q-1 -2 13 -7 C13 -18 16 -20 16 -32Z" fill="#d07549"/>
+        <use id="mimo-foot-L" href="#mimo-toes" transform="scale(-1 1)"/>
+      </g>
+      <g id="mimo-leg-R" transform="translate(18 0)">
+        <path id="mimo-shin-R" d="M-16 -32 C-19 -23 -13 -17 -13 -7 Q-1 -2 13 -7 C13 -18 16 -20 16 -32Z" fill="#d07549"/>
+        <use id="mimo-foot-R" href="#mimo-toes"/>
+      </g>
+      <g id="mimo-torso">
+        <path id="mimo-body" d="M0 -96 C26 -96 39 -62 39 -39 C39 -22 33 -16 21 -15 Q12 -14 6 -14 Q0 -13 -6 -14 Q-12 -14 -21 -15 C-33 -16 -39 -22 -39 -39 C-39 -62 -26 -96 0 -96Z"
+          data-side="M0 -96 C30 -96 42 -61 41 -43 C40 -29 29 -22 21 -22 Q12 -21 6 -21 Q0 -21 -6 -21 Q-14 -21 -21 -23 C-35 -25 -43 -31 -43 -44 C-43 -63 -26 -96 0 -96Z" fill="url(#mimo-coat)"/>
+        <g clip-path="url(#mimo-body-clip)">
+          <path d="M31-80Q43-45 29-29C13-13-20-14-34-30L-41-54L-47-5H44V-85Z" fill="#ad5235" opacity=".28"/>
+          <path id="mimo-belly" fill="url(#mimo-vanilla)" d="M-16-82C-9-74-11-68-17-62Q-20-59-16-60C-28-49-28-32-17-24C-8-18 9-18 18-25C27-32 27-47 16-59Q20-58 17-62C11-68 10-74 16-82Z"/>
+          <path id="mimo-collar" d="M-48-87H48V-55H-48Z" fill="url(#mimo-chin-shade)"/>
+        </g>
+      </g>
+      <use id="mimo-front-L" href="#mimo-arm-L" transform="scale(-1 1) translate(37.818 -54.367) rotate(-0.481)"/>
+      <use id="mimo-front-R" href="#mimo-arm-R" transform="scale(1 1) translate(36.959 -53.88) rotate(2.189)"/>
+    </g>
+    <g id="mimo-head" transform="translate(0 -144) scale(.95)">
+      <g id="mimo-ear-L" transform="translate(-18 -31) scale(-1 1) rotate(19)">
+        <path id="mimo-rim-L" fill="url(#mimo-apricot)" stroke="#e48965" stroke-width="1.2"
+          d="M-10 -3 C-16 -18 -23 -45 -20 -66 C-18 -84 -9 -93 3 -92 C18 -91 24 -77 22 -59 C20 -34 10 -15 8 -3 Q0 1 -10 -3Z"
+          data-fold="M-10 -3 C-26 -33 -17 -73 9 -87 C29 -98 50 -98 60 -87 C69 -77 63 -59 48 -57 C28 -55 14 -39 8 -3 Q0 1 -10 -3Z"/>
+        <path id="mimo-inner-L" fill="url(#mimo-rose)"
+          d="M-5 -15 C-9 -31 -16 -61 -8 -73 C-4 -80 3 -81 8 -77 C18 -69 12 -42 5 -26 Q2 -21 -5 -15Z"
+          data-fold="M-5 -15 C-13 -49 7 -87 44 -84 C59 -83 61 -69 46 -68 C19 -66 8 -46 3 -26 Q2 -21 -5 -15Z"/>
+        <path id="mimo-glint-L" fill="#fff2d4" opacity=".87"
+          d="M-16 -63 C-15 -77 -8 -90 5 -88 C-7 -85 -10 -78 -16 -63Z"
+          data-fold="M-2 -67 C8 -88 38 -97 49 -89 C33 -92 11 -86 -2 -67Z"/>
+      </g>
+      <g id="mimo-ear-R" transform="translate(18 -31) scale(1 1) rotate(19)">
+        <path id="mimo-rim-R" fill="url(#mimo-apricot)" stroke="#e48965" stroke-width="1.2"
+          d="M-10 -3 C-16 -18 -23 -45 -20 -66 C-18 -84 -9 -93 3 -92 C18 -91 24 -77 22 -59 C20 -34 10 -15 8 -3 Q0 1 -10 -3Z"
+          data-fold="M-10 -3 C-26 -33 -17 -73 9 -87 C29 -98 50 -98 60 -87 C69 -77 63 -59 48 -57 C28 -55 14 -39 8 -3 Q0 1 -10 -3Z"/>
+        <path id="mimo-inner-R" fill="url(#mimo-rose)"
+          d="M-5 -15 C-9 -31 -16 -61 -8 -73 C-4 -80 3 -81 8 -77 C18 -69 12 -42 5 -26 Q2 -21 -5 -15Z"
+          data-fold="M-5 -15 C-13 -49 7 -87 44 -84 C59 -83 61 -69 46 -68 C19 -66 8 -46 3 -26 Q2 -21 -5 -15Z"/>
+        <path id="mimo-glint-R" fill="#fff2d4" opacity=".87"
+          d="M-16 -63 C-15 -77 -8 -90 5 -88 C-7 -85 -10 -78 -16 -63Z"
+          data-fold="M-2 -67 C8 -88 38 -97 49 -89 C33 -92 11 -86 -2 -67Z"/>
+      </g>
+      <!-- The cheek tufts, swept forelock and chin share a single outer contour. -->
+      <path id="mimo-face" fill="url(#mimo-apricot)" stroke="#df835d" stroke-width="1.6"
+        d="M-17 -58 C-22 -63 -21 -66 -16 -66 Q-9 -66 -4 -62 C-7 -69 -2 -70 5 -64 Q11 -67 16 -60 C44 -55 58 -36 66 -12 C69 -3 72 1 76 6 Q79 11 73 10 Q80 20 73 19 C72 43 39 55 0 55 C-41 55 -70 43 -73 21 Q-81 23 -74 12 Q-81 14 -76 7 C-72 2 -70 -4 -67 -13 C-59 -36 -42 -54 -17 -58Z"
+        data-side="M-6 -58 C-11 -63 -11 -66 -6 -66 Q2 -66 7 -62 C4 -69 9 -70 16 -64 Q22 -67 27 -60 C53 -53 61 -32 66 -12 C69 -4 71 1 73 5 Q76 9 76 11 Q80 15 79 21 C80 47 48 55 0 55 C-43 55 -71 42 -73 21 Q-81 23 -74 12 Q-81 14 -76 7 C-72 2 -70 -4 -67 -13 C-59 -41 -34 -56 -6 -58Z"/>
+      <g clip-path="url(#mimo-head-clip)">
+        <path fill="#d96347" opacity=".25" d="M-81 5Q-64 49-4 44C61 40 79 2 41-53L76-37L85 64H-83Z"/>
+        <path fill="#fff0cf" opacity=".8" d="M-63-14Q-54-48-21-55Q-48-44-63-14M-15-62Q-12-64-7-60Q-11-61-15-62"/>
+        <g id="mimo-markings">
+          <path d="M-84 27 Q-71 7 -49 6 Q-42 5 -47 10 C-32 14 -23 5 -13 7 Q0 2 13 7 C23 5 32 14 47 10 Q42 5 49 6 Q71 7 84 27 V64 H-84Z" id="mimo-bib"
+            data-side="M-29 62 Q-17 49 -21 34 Q-26 17 -5 8 C3 5 -7 12 3 11 Q8 10 14 8 C24 5 32 9 45 10 Q43 5 49 6 Q71 7 84 27 V64 H-29Z" fill="url(#mimo-vanilla)"/>
+          <path d="M-84 13C-70 36-36 49 0 49C36 49 70 36 84 13V64H-84Z" fill="#f5b28b" opacity=".36"/>
+          <path id="mimo-muzzle" d="M-29 24C-29 17-21 9-13 9C-9 4-5 4 0 5C8 3 12 6 14 9C22 10 29 16 29 24C29 36 14 42 0 42C-15 42-29 36-29 24Z" fill="#fffdf1"/>
+        </g>
+        <g id="mimo-cheek-L" transform="translate(-45 17) rotate(-8)"><use href="#mimo-blush"/></g>
+        <g id="mimo-cheek-R" transform="translate(45 17) rotate(8)"><use href="#mimo-blush"/></g>
+      </g>
+      <g id="mimo-features" clip-path="url(#mimo-head-clip)">
+        <g id="mimo-eye-L" transform="translate(-27 0)">
+          <g id="mimo-brows-L" transform="translate(0 -20)">
+            <use id="mimo-brow-L" href="#mimo-brow"/>
+            <path id="mimo-worry-L" d="M-9 0Q-3 0 6-5" transform="scale(1 1)" stroke="#a45b43" fill="none" stroke-width="3" opacity="0"/>
+          </g>
+          <g id="mimo-look-L">
+            <g id="mimo-iris-L">
+              <path id="mimo-lid-L" fill="url(#mimo-eye-ink)"
+                d="M-10 2 C-11 -6 -6 -12 0 -12 C7 -12 11 -5 10 2 C10 9 5 12 0 12 C-6 12 -10 8 -10 2Z"
+                data-blink="M-10 1 C-10 -2 -6 3 0 3 C6 3 10 -2 10 1 C10 5 5 7 0 7 C-5 7 -10 5 -10 1Z"
+                data-smile="M-11 4 C-11 -1 -6 -7 0 -7 C6 -7 11 -1 11 4 C11 10 7 -2 0 -2 C-7 -2 -11 10 -11 4Z"/>
+              <g clip-path="url(#mimo-eye-clip-L)"><use id="mimo-glimmer-L" href="#mimo-light"/></g>
+            </g>
+            <use id="mimo-love-L" href="#mimo-heart" opacity="0"/>
+            <use id="mimo-star-L" href="#mimo-spark" paint-order="stroke" stroke="#482523" stroke-width="6" opacity="0"/>
+            <use id="mimo-cry-L" href="#mimo-tear" transform="translate(0 6) scale(-1 1)" opacity="0"/>
+          </g>
+        </g>
+        <g id="mimo-eye-R" transform="translate(27 0)">
+          <g id="mimo-brows-R" transform="translate(0 -20)">
+            <use id="mimo-brow-R" href="#mimo-brow"/>
+            <path id="mimo-worry-R" d="M-9 0Q-3 0 6-5" transform="scale(-1 1)" stroke="#a45b43" fill="none" stroke-width="3" opacity="0"/>
+          </g>
+          <g id="mimo-look-R">
+            <g id="mimo-iris-R">
+              <path id="mimo-lid-R" fill="url(#mimo-eye-ink)"
+                d="M-10 2 C-11 -6 -6 -12 0 -12 C7 -12 11 -5 10 2 C10 9 5 12 0 12 C-6 12 -10 8 -10 2Z"
+                data-blink="M-10 1 C-10 -2 -6 3 0 3 C6 3 10 -2 10 1 C10 5 5 7 0 7 C-5 7 -10 5 -10 1Z"
+                data-smile="M-11 4 C-11 -1 -6 -7 0 -7 C6 -7 11 -1 11 4 C11 10 7 -2 0 -2 C-7 -2 -11 10 -11 4Z"/>
+              <g clip-path="url(#mimo-eye-clip-R)"><use id="mimo-glimmer-R" href="#mimo-light"/></g>
+            </g>
+            <use id="mimo-love-R" href="#mimo-heart" opacity="0"/>
+            <use id="mimo-star-R" href="#mimo-spark" paint-order="stroke" stroke="#482523" stroke-width="6" opacity="0"/>
+            <use id="mimo-cry-R" href="#mimo-tear" transform="translate(0 6) scale(1 1)" opacity="0"/>
+          </g>
+        </g>
+        <g id="mimo-snout" fill="#422225">
+          <g id="mimo-nose">
+            <path d="M-6 12C-7 7 8 7 6 12Q5 15 0 17Q-5 15-6 12Z"/>
+            <path d="M-4 11Q-3 9 1 10Q-2 12-4 11" fill="#d28772"/>
+          </g>
+          <path id="mimo-philtrum" d="M0 15V21" stroke="#422225" stroke-width="2.8"/>
+          <path id="mimo-lips" stroke="#422225" stroke-width="3"
+            d="M-12 21 C-10 26 -5 27 0 21 C5 27 10 26 12 21 C10 26 5 27 0 21 C-5 27 -10 26 -12 21Z"
+            data-open="M-13 20 C-11 25 -5 26 0 20 C5 26 11 25 13 20 C12 32 8 39 0 39 C-8 39 -12 32 -13 20Z"
+            data-grin="M-17 17 C-13 22 -6 25 0 20 C6 25 13 22 17 17 C16 32 9 40 0 40 C-9 40 -16 32 -17 17Z"
+            data-frown="M-10 27 C-9 22 -4 21 0 21 C4 21 9 22 10 27 C9 22 4 21 0 21 C-4 21 -9 22 -10 27Z"
+            data-round="M-7 26 C-7 21 -4 19 0 19 C4 19 7 21 7 26 C7 31 4 34 0 34 C-4 34 -7 31 -7 26Z"/>
+          <g clip-path="url(#mimo-lip-clip)">
+            <path id="mimo-tongue" d="M-12 38C-9 31 5 27 12 36L10 44H-11Z" fill="#ff7b7d"/>
+            <path id="mimo-teeth" opacity="0" d="M-5 20H5L4.6 25Q4 28 1 27L0 25L-1 27Q-4 28-4.6 25Z" fill="#fffdf1"/>
+          </g>
+        </g>
+      </g>
+      <g id="mimo-accessories">
+        <g id="mimo-crown" opacity="0" transform="translate(0 -54)">
+          <path fill="#dc8650" opacity=".46" d="M-20-4Q-5-8 22-3L19 5Q0 2-17 6Z"/>
+          <path d="M-18 2L-24-23Q-23-26-20-23L-10-14L-2-29Q0-33 2-29L10-14L20-23Q23-26 24-23L18 2Q0-2-18 2Z" fill="#ffcc4e" stroke="#bf682d" stroke-width="2"/>
+          <path d="M-17-4Q-1-8 17-4L17 0Q0-3-17 0Z" fill="#ff9e32"/>
+          <path d="M-5-14L0-21L5-14L0-8Z" fill="#ff716a" stroke="#fff0a3" stroke-width="1.8"/>
+          <path d="M-18-15L-13-10M10-7L15-11" stroke="#fff9b0" stroke-width="3"/>
+        </g>
+        <g id="mimo-pin" transform="translate(-37 -49) rotate(-18)">
+          <g id="mimo-bow" opacity="0" stroke="#c04f59" stroke-width="1.6">
+            <path d="M0-4C-21-23-25-12-21 7C-19 16-11 11 0 5C11 13 19 17 21 4C24-15 19-20 0-4Z" fill="#ff8191"/>
+            <path d="M-14-4L-3-2L-13 4L-1 2L13 4L3-2L15-4L0-6Z" fill="#df515d" stroke="none"/>
+            <path d="M-5 4Q-8-6-2-7Q7-9 6 2Q6 9-2 7Z" fill="#ffadb1"/>
+            <path d="M-18-6Q-19-12-13-10M12-10L15-11" fill="none" stroke="#ffe1d5" stroke-width="2.8"/>
+          </g>
+          <g id="mimo-flower" opacity="0">
+            <path d="M3-1Q13-16 28-14Q25 4 3-1" fill="#67a85b"/>
+            <path d="M-8-10C-9-25 9-25 8-10C21-17 27-1 13 3C26 13 10 24 4 13C1 27-16 22-11 10C-26 14-26-6-13-4Q-19-15-8-10Z" fill="#fffff1" stroke="#f1b566" stroke-width="1.5"/>
+            <path d="M-8 1C-9-10 7-11 8-1C10 9-6 11-8 1Z" fill="#ffb62d"/>
+            <path d="M-4-2Q-2-5 1-4" fill="none" stroke="#fff8b0" stroke-width="2.5"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="scale(1.23)">
+      <g id="mimo-cup-L" clip-path="url(#mimo-tip-clip)" opacity="0"><use href="#mimo-arm-L"/></g>
+      <g id="mimo-cup-R" clip-path="url(#mimo-tip-clip)" opacity="0"><use href="#mimo-arm-R"/></g>
+    </g>
+    <!-- Reaction accents live outside the head so tilts don't rotate the lettering. -->
+    <g stroke="#fffaf1" stroke-width="3.5" paint-order="stroke">
+      <g id="mimo-thought" opacity="0">
+        <path fill="#fffaf1" stroke="#d7bceb" stroke-width="2.4" d="M-20 5C-32 0-27-16-15-15C-10-27 6-27 11-18C26-22 32-4 22 2C23 11 9 16 4 11C-4 17-17 14-20 5Z"/>
+        <path fill="#fffaf1" stroke="none" d="M10 19C9 14 18 13 18 18C18 24 10 23 10 19M19 25C19 21 25 21 25 25C25 29 19 29 19 25"/>
+        <path id="mimo-dot-0" d="M-15-4C-15-8-9-8-9-4C-9 0-15 0-15-4" fill="#a470b9" stroke="none"/>
+        <path id="mimo-dot-1" d="M-3-4C-3-8 3-8 3-4C3 0-3 0-3-4" fill="#a470b9" stroke="none"/>
+        <path id="mimo-dot-2" d="M9-4C9-8 15-8 15-4C15 0 9 0 9-4" fill="#a470b9" stroke="none"/>
+      </g>
+      <path id="mimo-question" opacity="0" fill="#a56ac2" d="M-13-10C-14-25 14-28 15-12C16-1 4-1 4 6C4 11-3 11-3 5C-3-5 8-5 7-12C6-18-4-17-5-10C-6-5-13-6-13-10M-4 17C-4 11 5 11 5 17C5 23-4 23-4 17"/>
+      <g id="mimo-wave" opacity="0" fill="#ffad13">
+        <path d="M-2-8Q2-20 6-16T1-6Q-3-4-2-8M6-4Q17-11 18-5Q19-1 6 0Q2-1 6-4M5 4Q15 5 13 10Q10 13 4 7Q2 4 5 4"/>
+      </g>
+      <path id="mimo-surprise" opacity="0" transform="translate(79 -186) rotate(11)" fill="#ffa81f" d="M-3 2L-5-16C-5-23 5-23 5-16L3 2Q0 6-3 2M-4 12C-4 6 5 6 5 12C5 18-4 18-4 12"/>
+      <path id="mimo-anger" opacity="0" transform="translate(82 -170) rotate(16)" fill="#ed6c67" d="M-3-14Q-1-4-13-3L-13-7Q-7-7-7-14ZM3-14Q1-4 13-3L13-7Q7-7 7-14ZM-3 14Q-1 4-13 3L-13 7Q-7 7-7 14ZM3 14Q1 4 13 3L13 7Q7 7 7 14Z"/>
+      <g id="mimo-sleep" opacity="0" fill="#a779c7">
+        <use id="mimo-z-0" href="#mimo-snore"/>
+        <use id="mimo-z-1" href="#mimo-snore"/>
+        <use id="mimo-z-2" href="#mimo-snore"/>
+      </g>
+      <g id="mimo-hearts" opacity="0">
+        <use id="mimo-heart-0" href="#mimo-heart"/>
+        <use id="mimo-heart-1" href="#mimo-heart"/>
+        <use id="mimo-heart-2" href="#mimo-heart"/>
+      </g>
+      <g id="mimo-sparkles" opacity="0">
+        <use id="mimo-spark-0" href="#mimo-spark"/>
+        <use id="mimo-spark-1" href="#mimo-spark"/>
+        <use id="mimo-spark-2" href="#mimo-spark"/>
+      </g>
+    </g>
+  </g>
+</svg>

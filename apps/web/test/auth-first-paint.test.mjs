@@ -41,6 +41,11 @@ test('initial app render shows the public homepage without bypassing account loa
     assert.doesNotMatch(publicPage, /Getting your space ready/);
     assert.doesNotMatch(publicPage, /mimo-loading-screen/);
 
+    const preview = render('/world/preview');
+    assert.match(preview, /Preview with sample replies/);
+    assert.doesNotMatch(preview, /Open your account/);
+    assert.doesNotMatch(preview, /Write in journal/);
+
     const accountPage = render('/journals');
     assert.match(accountPage, /Getting your space ready/);
     assert.doesNotMatch(accountPage, /Start your journal/);
@@ -55,9 +60,9 @@ test('initial app render shows the public homepage without bypassing account loa
       assert.doesNotMatch(returningFromGoogle, /Start your journal/);
     }
 
-    const renderResolved = (Component, session, cachedLogin) => renderToString(
+    const renderResolved = (Component, session, cachedLogin, path = '/') => renderToString(
       React.createElement(RecoilRoot, { initializeState: ({ set }) => set(loginState, cachedLogin) },
-        React.createElement(StaticRouter, { location: '/' },
+        React.createElement(StaticRouter, { location: path },
           React.createElement(Account.Provider, { value: { session, profile: null, completeOnboarding: async () => {} } },
             React.createElement(Component)))),
     );
@@ -66,7 +71,23 @@ test('initial app render shows the public homepage without bypassing account loa
     assert.match(signedInHome, /mimo-world/);
     assert.doesNotMatch(signedInHome, /Start your journal/);
 
-    await server.ssrLoadModule('/src/app/AuthenticatedApp.jsx');
+    const { default: SignedInApp } = await server.ssrLoadModule('/src/app/AuthenticatedApp.jsx');
+    for (const path of ['/', '/journals', '/insights', '/talk', '/talk/sample', '/conversations', '/profile', '/shop']) {
+      const page = renderResolved(SignedInApp, confirmedSession, true, path);
+      if (path === '/') {
+        assert.match(page, /Write in journal/);
+        assert.match(page, /Talk to Mimo/);
+      }
+      if (path === '/insights') {
+        assert.match(page, /aria-label="Journal date range"/);
+        assert.match(page, /role="status".*journal-loading-mascot.*Looking through your journal/);
+        assert.doesNotMatch(page, /Your insights start with one entry|No entries in this period|Writing rhythm/);
+      }
+      assert.equal(page.match(/aria-label="Main navigation"/g)?.length, 1, path);
+      assert.match(page, /href="\/journals"/);
+      assert.match(page, /href="\/talk"/);
+      assert.match(page, /aria-label="Open your account"/);
+    }
     assert.doesNotMatch(renderResolved(AccountRoutes, confirmedSession, false), /Start your journal/);
     assert.match(renderResolved(AccountRoutes, null, true), /Start your journal/);
     // Allow the already-loaded authenticated route's lazy import to settle.

@@ -1,14 +1,23 @@
 import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useAccount } from '../auth/SessionGate';
+import { chooseCheckIn, markOffered, offeredToday } from './checkIns';
 import { useRecoilValue } from 'recoil';
 import { userState } from '../../app/state';
-import { supabase } from '../auth/auth';
 import LittleWorld from './LittleWorld';
 
-export default function WorldHome() {
+export default function WorldHome({ onWriteJournal }: { onWriteJournal: (text: string) => void }) {
   const navigate = useNavigate();
+  const { profile, session } = useAccount();
+  const key = 'mimo.home.checkIn.' + session?.user.id;
+  const [checkIn] = useState(() => typeof window === 'undefined' || offeredToday(key) || window.matchMedia('(max-height: 540px)').matches
+    ? undefined : chooseCheckIn(profile));
+  useEffect(() => { if (checkIn) markOffered(key); }, [key, checkIn]);
   const user = useRecoilValue(userState) as { name?: string };
-  return <LittleWorld onSendThought={text => navigate("/talk", { state: { thought: text } })} name={user.name || 'friend'} onSignOut={async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-  }} />;
+  return <LittleWorld
+    name={user.name || 'friend'}
+    homeCheckIn={checkIn}
+    onWriteJournal={onWriteJournal}
+    onSendThought={(thought, checkInId) => navigate('/talk', { state: { thought, checkInId } })}
+  />;
 }

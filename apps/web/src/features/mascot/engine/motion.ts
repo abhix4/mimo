@@ -1,5 +1,17 @@
 /** Clock-based motion curves: deterministic, frame-rate independent, no physics library. */
-export const hopTiming = { anticipation: 110, flight: 500, settle: 480 } as const;
+// Wall-clock milliseconds per second of authored animation. Keep input
+// deadlines and rendering on the real clock, independent of these rates.
+export const msPerSecond = {
+  gesture: 1200,
+  gait: 1100,
+  speech: 1100,
+  ambient: 1100,
+} as const;
+export const hopTiming = {
+  anticipation: .11 * msPerSecond.gesture,
+  flight: .5 * msPerSecond.gesture,
+  settle: .48 * msPerSecond.gesture,
+} as const;
 export const hopDuration = hopTiming.anticipation + hopTiming.flight + hopTiming.settle;
 export interface BodyMotion {
   lift: number; tuck: number; squash: number; headLag: number; earLag: number; armSwing: number;
@@ -8,6 +20,19 @@ export interface BodyMotion {
 export const restMotion: BodyMotion = { lift: 0, tuck: 0, squash: 0, headLag: 0, earLag: 0, armSwing: 0, shadowScale: 1, shadowOpacity: 0.1, active: false };
 const smooth = (value: number) => value * value * (3 - 2 * value);
 const ramp = (value: number) => smooth(Math.max(0, Math.min(1, value)));
+// Key times are in seconds. Each change of direction eases through a held pose.
+export function track(...keys: [number, number][]) {
+  return (t: number) => {
+    for (let i = 1; i < keys.length; i++) {
+      const [end, to] = keys[i];
+      if (t > end) continue;
+      const [start, from] = keys[i - 1];
+      return from + (to - from) * ramp((t - start) / (end - start));
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+
 export function dampedSpring(seconds: number, frequency = 14, damping = 8) {
   return seconds <= 0 ? 0 : Math.exp(-damping * seconds) * Math.sin(frequency * seconds);
 }
@@ -32,7 +57,7 @@ export function sampleHop(age: number, height = 26): BodyMotion {
       armSwing: -0.04 * (1 - releaseEase) + Math.sin(Math.PI * t) * 0.14 * releaseEase,
       shadowScale: 1 - altitude * 0.28, shadowOpacity: 0.1 - altitude * 0.045 };
   }
-  const seconds = (flightAge - hopTiming.flight) / 1000;
+  const seconds = (flightAge - hopTiming.flight) / msPerSecond.gesture;
   const spring = dampedSpring(seconds, 14, 8);
   const tail = seconds < 0.38 ? 1 : smooth(Math.max(0, (0.48 - seconds) / 0.1));
   const lateSpring = dampedSpring(Math.max(0, seconds - 0.035), 16, 6) * tail;

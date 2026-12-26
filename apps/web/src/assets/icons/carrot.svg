@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><title>Carrot</title><path d="M76 48 C68 33 76 13 88 9 C95 19 94 35 84 48Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M80 47 C84 28 100 18 113 20 C113 35 99 47 84 53Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 52 C99 39 112 39 120 44 C117 58 103 64 93 61Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M72 39 C86 40 99 52 98 64 C97 83 44 113 21 116 C11 117 10 108 14 99 C22 78 51 38 72 39Z" fill="#fff" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><path d="M76 48 C68 33 76 13 88 9 C95 19 94 35 84 48Z" fill="#74B447" /><path d="M80 47 C84 28 100 18 113 20 C113 35 99 47 84 53Z" fill="#91C64F" /><path d="M86 52 C99 39 112 39 120 44 C117 58 103 64 93 61Z" fill="#5C9F3E" /><path d="M72 39 C86 40 99 52 98 64 C97 83 44 113 21 116 C11 117 10 108 14 99 C22 78 51 38 72 39Z" fill="#FFAA38" /><path d="M96 55 C111 80 45 113 21 116 C15 117 12 113 13 108 C40 104 81 80 96 55Z" fill="#F58432" /><path d="M51 55 Q64 60 69 66 M30 80 Q40 84 45 90 M67 81 Q76 86 79 91" fill="none" stroke="#E87C28" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M23 16C18 8 21 1 24 2c2 0 3 2 3 6 6-10 13-4 5 4 10-2 7 7-6 6Z" fill="#8cbd5d" stroke="#4b793e" stroke-width="2"/>
+    <path d="M4 32Q10 17 15 13C20 8 32 18 28 24Q23 30 7 36Q1 38 4 32Z" fill="#ff9c42" stroke="#b65421" stroke-width="2.2"/>
+    <path d="M7 35q15-9 19-18 4 5-2 9T7 35" fill="#f47b33"/>
+    <path d="M13 17l4 3m4 6 2 2M8 26l3 2" fill="none" stroke="#d76626" stroke-width="2"/>
+    <path d="M17 15q2-2 5 1" fill="none" stroke="#ffdd8b" stroke-width="2.4"/>
+  </g>
+</svg>

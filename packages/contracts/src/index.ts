@@ -1,11 +1,18 @@
 import { z } from 'zod';
+export { mimoCheckIns, isCheckInId, type CheckInId } from './checkIns';
 export const accessories = [
   { id: 'daisy', name: 'Meadow daisy', price: 5 },
   { id: 'bow', name: 'Berry bow', price: 10 },
   { id: 'crown', name: 'Sunshine crown', price: 15 },
 ] as const;
 export type Accessory = typeof accessories[number]['id'];
-export interface Rewards { carrots: number; owned: Accessory[] }
+export const meadowFriends = [
+  { id: 'pip', name: 'Pip', species: 'duckling', price: 15 },
+  { id: 'clover', name: 'Clover', species: 'kitten', price: 25 },
+] as const;
+export type FriendId = typeof meadowFriends[number]['id'];
+export type ShopItemId = Accessory | FriendId;
+export interface Rewards { carrots: number; owned: ShopItemId[] }
 export const contentSchema = z.string().trim().min(1).max(10000);
 export const journalEmojiOptions = [
   '📔', '📓', '🌱', '🌻', '🌙', '☀️', '💭', '💚', '✨', '🥕', '🐰', '🌊',

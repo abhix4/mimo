@@ -1,9 +1,9 @@
 .profile-page {
   padding-block: clamp(.75rem, 2vw, 1.5rem) max(.75rem, env(safe-area-inset-bottom));
   container: profile / size;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
-.profile-page::-webkit-scrollbar { display: none; }
+
 
 .profile-sticker {
   display: inline-block;
@@ -99,7 +99,7 @@
   align-items: center;
   justify-content: center;
   gap: .35rem;
-  min-height: 36px;
+  min-height: 44px;
   padding: .25rem .85rem;
   border-radius: .75rem;
   color: var(--mimo-forest);
@@ -308,4 +308,14 @@
   .profile-information dt, .profile-unset { font-size: .875rem; line-height: 1.6; }
   .profile-information dd { font-size: 1rem; line-height: 1.6; }
   .profile-goals-list li { font-size: 1rem; line-height: 1.5; }
+}
+
+.app-viewport .profile-person,
+.app-viewport .profile-panel,
+.profile-view-switch { box-shadow: var(--meadow-shadow); border-color: transparent; }
+.app-viewport .profile-person { text-align: left; }
+.app-viewport .profile-person h1, .app-viewport .profile-panel h2 { font-weight: 600; }
+.profile-view-switch button[aria-pressed="true"] { color: #3a4529; background: #ffe195; }
+@media (max-width: 355px) {
+  .profile-view-switch .profile-sticker { display: none; }
 }

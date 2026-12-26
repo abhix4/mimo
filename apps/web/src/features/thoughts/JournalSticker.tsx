@@ -29,7 +29,7 @@ const stickers: [Thought['emoji'], string, string][] = [
   ['❤️', 'Bunny holding a heart', '165 450 140 185'],
   ['🍰', 'Bunny with a cookie', '305 450 135 185'],
   ['☕', 'Bunny with a warm drink', '440 450 140 185'],
-  ['📔', 'Reading bunny', '580 450 145 185'],
+  ['📔', 'Reading bunny', '576 450 140 175'],
   ['📓', 'Bunny at a laptop', '725 450 145 185'],
   ['✍️', 'Writing bunny', '870 450 140 185'],
   ['🎵', 'Bunny listening to music', '1000 450 165 185'],
@@ -57,7 +57,11 @@ const stickers: [Thought['emoji'], string, string][] = [
   ['🥳', 'Celebrating bunny', '1295 820 153 195'],
 ];
 
-export const journalStickers = stickers.map(([value, label, crop]) => ({ value, label, crop }));
+// The same sticker keeps its cover color when searching or adding entries.
+const covers = ['honey', 'sage', 'lilac', 'peach', 'sky'];
+export const journalStickers = stickers.map(([value, label, crop], index) => ({
+  value, label, crop, cover: covers[index % covers.length],
+}));
 
 export function getJournalSticker(value: Thought['emoji']) {
   return journalStickers.find(sticker => sticker.value === value) ?? journalStickers[24];

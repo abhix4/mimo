@@ -1,178 +1,211 @@
-import { useLayoutEffect, useReducer, useRef, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, Check } from 'lucide-react';
+import { genderOptions } from '@wishper/contracts';
 import AssetIcon from '../../components/AssetIcon';
 import { Button, Choice, Dialog, Navigation, TextField } from '../../components/ui/mimo';
-import { MimoMascot } from '../mascot/MimoMascot';
-import type { Expression } from '../mascot/engine/controller';
-import CompanionBackdrop from './CompanionBackdrop';
-import SpeechBubbleBackdrop from './SpeechBubbleBackdrop';
+import { MimoMascot, type MimoHandle } from '../mascot/MimoMascot';
 import { canContinue, createInitialState, fields, finalStep, isValidAge, onboardingReducer, type Answers } from './state';
 import './onboarding.css';
 
 const reasons = [
-  { value: 'calm', title: 'Find a little calm', description: 'Make time to slow down.', icon: <AssetIcon name="leaf" size={40} />, tone: 'sage' },
-  { value: 'feelings', title: 'Understand my feelings', description: 'Put words to what I’m feeling.', icon: <AssetIcon name="heart" size={40} />, tone: 'pink' },
-  { value: 'memories', title: 'Keep small memories', description: 'Save the things I want to remember.', icon: <AssetIcon name="sun" size={40} />, tone: 'yellow' },
-];
+  { value: 'calm', title: 'Find a little calm', icon: 'leaf', prompt: 'When did you feel most at ease today?' },
+  { value: 'feelings', title: 'Understand my feelings', icon: 'heart', prompt: 'What feeling stayed with you today?' },
+  { value: 'memories', title: 'Keep small memories', icon: 'sun', prompt: 'What small detail from today would you like to remember?' },
+] as const;
 const expressions = [
-  { value: 'writing', title: 'Writing it down', description: 'I like to reflect in words.', icon: <AssetIcon name="profileBook" size={40} />, tone: 'sky' },
-  { value: 'conversation', title: 'Talking it out', description: 'I enjoy a friendly chat.', icon: <AssetIcon name="conversation" size={40} />, tone: 'lavender' },
-  { value: 'visuals', title: 'Using visuals', description: 'I like photos, drawings, and other creative ways.', icon: <AssetIcon name="drawing" size={40} />, tone: 'lavender' },
-  { value: 'both', title: 'A bit of everything', description: 'I’m flexible and like variety.', icon: <AssetIcon name="sprout" size={40} />, tone: 'sage' },
-];
+  { value: 'writing', title: 'Writing it down', icon: 'profileBook' },
+  { value: 'conversation', title: 'Talking it through', icon: 'conversation' },
+  { value: 'visuals', title: 'Pictures or sketches', icon: 'drawing' },
+  { value: 'both', title: 'A bit of everything', icon: 'sprout' },
+] as const;
 const tones = [
-  { value: 'playful', title: 'Playful', description: 'A light touch and a little silliness.', icon: <AssetIcon name="glitter" size={40} />, tone: 'pink' },
-  { value: 'gentle', title: 'Gentle', description: 'Soft words and room to breathe.', icon: <AssetIcon name="flower" size={40} />, tone: 'sage' },
-  { value: 'thoughtful', title: 'Thoughtful', description: 'Curious questions and time to reflect.', icon: <AssetIcon name="moon" size={40} />, tone: 'lavender' },
-];
-const genders = [
-  { value: 'Man', title: 'Male' },
-  { value: 'Woman', title: 'Female' },
-  { value: 'Prefer not to say', title: 'Prefer not to say' },
-].map(option => ({ ...option, icon: null, tone: 'sage' }));
-const steps: { title: string; description?: string; greeting: string; expression: Expression }[] = [
-  { title: 'What should I call you?', greeting: 'Hi, I’m Mimo!', expression: 'wave' },
-  { title: 'How old are you?', description: 'Share your age if you’d like.', greeting: 'We can take this at your pace.', expression: 'curious' },
-  { title: 'How do you describe your gender?', description: 'Choose an option or skip this step.', greeting: 'Make yourself at home.', expression: 'listening' },
-  { title: 'What brings you here?', description: 'Pick what you’d most like from this space.', greeting: 'I’m all ears.', expression: 'thinking' },
-  { title: 'How do you like to express your thoughts?', description: 'Pick what feels most like you.', greeting: 'I’d love to learn more about you!', expression: 'excited' },
-  { title: 'How should I talk with you?', description: 'Choose the tone that feels most comfortable.', greeting: 'Let’s find our rhythm.', expression: 'love' },
-  { title: '', greeting: 'I’m glad you’re here.', expression: 'celebrating' },
-];
-const questionMotion = {
-  enter: { opacity: 0 },
-  shown: { opacity: 1 },
-  leave: { opacity: 0 },
-};
+  { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'glitter', sample: 'What’s today’s theme song?', face: 'happy' },
+  { value: 'gentle', title: 'Gentle', description: 'Soft words and room to pause', icon: 'flower', sample: 'Take your time. How are you feeling?', face: 'love' },
+  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', face: 'thinking' },
+] as const;
 
 interface OnboardingProps {
   initialAnswers?: Partial<Answers>;
-  onComplete?: (answers: Answers) => Promise<void>;
+  onComplete?: (answers: Answers, journalPrompt?: string) => Promise<void>;
   onSignOut?: () => Promise<void>;
+}
+
+function ProfileFields({ answers, answer }: {
+  answers: Answers;
+  answer: (field: keyof Answers, value: string) => void;
+}) {
+  const invalidAge = !isValidAge(answers.age);
+  const needsDescription = answers.gender === 'Self-describe' && !answers.genderDescription.trim();
+  const [expanded, setExpanded] = useState(!!answers.age || !!answers.gender);
+  return <div className="intro-profile">
+    <TextField label="Your name or nickname" name="preferred-name" autoComplete="given-name" placeholder="Your name"
+      maxLength={40} value={answers.name} onChange={event => answer('name', event.target.value)} />
+    <details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
+      <summary>Age and gender (optional)<ChevronDown size={17} aria-hidden="true" /></summary>
+      <div className="intro-details">
+        <TextField label="Age" name="age" type="number" inputMode="numeric" min={1} max={120} step={1}
+          value={answers.age} onChange={event => answer('age', event.target.value)} aria-invalid={invalidAge} />
+        <div className="mimo-field">
+          <label htmlFor="intro-gender">Gender</label>
+          <select id="intro-gender" value={answers.gender} onChange={event => answer('gender', event.target.value)}>
+            <option value="">Choose</option>
+            {genderOptions.map(value => <option key={value}>{value}</option>)}
+          </select>
+        </div>
+      </div>
+      {answers.gender === 'Self-describe' && <TextField label="How do you describe your gender?" maxLength={80}
+        value={answers.genderDescription} onChange={event => answer('genderDescription', event.target.value)} />}
+    </details>
+    {invalidAge && <p className="mimo-field-error" role="alert">Enter a whole number between 1 and 120, or leave age blank.</p>}
+    {needsDescription && <p className="mimo-field-hint">Describe your gender or choose another option.</p>}
+  </div>;
 }
 
 export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut }: OnboardingProps) {
   const [state, dispatch] = useReducer(onboardingReducer, initialAnswers, createInitialState);
-  const [saving, setSaving] = useState(false);
+  const [destination, setDestination] = useState<'journal' | 'meadow' | null>(null);
+  const saving = destination !== null;
   const [error, setError] = useState('');
   const [welcomeOpen, setWelcomeOpen] = useState(false);
-  const reducedMotion = useReducedMotion();
+  const mascot = useRef<MimoHandle>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const scroll = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+  const scroll = useRef<HTMLElement>(null);
   const { step, answers } = state;
-  useLayoutEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = 0;
-    if (stage.current) stage.current.scrollTop = 0;
-  }, [step]);
-  const current = steps[step];
   const field = fields[step];
   const finished = step === finalStep;
-  const options = field === 'gender' ? genders : field === 'reason' ? reasons : field === 'expression' ? expressions : field === 'tone' ? tones : null;
-  const displayName = answers.name || 'friend';
-  const title = finished ? `Welcome in, ${displayName}.` : current.title;
-  const preferences = [
-    reasons.find(option => option.value === answers.reason)?.title,
-    expressions.find(option => option.value === answers.expression)?.title,
-    tones.find(option => option.value === answers.tone)?.title,
-  ].filter(Boolean);
+  const name = answers.name.trim();
+  const reason = reasons.find(option => option.value === answers.reason);
+  const tone = tones.find(option => option.value === answers.tone);
+  const journalPrompt = reason?.prompt ?? 'What’s one moment from today that stands out to you?';
+  const questions = {
+    name: {
+      title: 'What should I call you?', hint: 'You can skip any question.',
+      speech: 'Hi, I’m Mimo!', face: 'wave', options: null,
+    },
+    reason: {
+      title: 'What brings you here?', hint: 'Pick what matters most today.',
+      speech: name ? `Nice to meet you, ${name}!` : 'Nice to meet you!', face: 'curious', options: reasons,
+    },
+    expression: {
+      title: 'How do you like to reflect?', hint: 'What feels most natural to you?',
+      speech: 'I’m all ears.', face: 'listening', options: expressions,
+    },
+    tone: {
+      title: 'How should I talk with you?', hint: 'Pick a tone to see a sample reply.',
+      speech: tone?.sample ?? 'Let’s try a few ways to chat.', face: tone?.face ?? 'curious', options: tones,
+    },
+    welcome: {
+      title: name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
+      hint: 'Your journal is ready. Here’s a question for your first entry.',
+      speech: 'I’m glad you’re here.', face: 'celebrating', options: null,
+    },
+  } as const;
+  const current = questions[finished ? 'welcome' : field];
+
+  useEffect(() => {
+    // Let the gesture finish, then settle back into Mimo’s idle routine.
+    mascot.current?.play(current.face);
+  }, [current.face]);
+
+  useLayoutEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0;
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  function answer(field: keyof Answers, value: string) {
+    dispatch({ type: 'answer', field, value });
+  }
 
   function move(type: 'back' | 'skip') {
     setError('');
     dispatch({ type });
   }
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (saving || !canContinue(state)) return;
+  async function finish(prompt?: string) {
+    if (!finished || saving) return;
     setError('');
-    if (!finished) { dispatch({ type: 'next' }); return; }
     if (!onComplete) { setWelcomeOpen(true); return; }
-    setSaving(true);
-    try { await onComplete(answers); }
+    setDestination(prompt ? 'journal' : 'meadow');
+    try { await onComplete(answers, prompt); }
     catch {
       setError('We couldn’t save your answers. Try again.');
-      setSaving(false);
+      setDestination(null);
     }
   }
 
-  return <main className={`mimo-ui mimo-onboarding${finished ? ' mimo-onboarding--welcome' : ''}`}>
-    <div className="mimo-onboarding-container mimo-page-container">
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!canContinue(state)) return;
+    if (finished) return finish(journalPrompt);
+    setError('');
+    dispatch({ type: 'next' });
+  }
+
+  return <main className="mimo-ui mimo-onboarding" ref={scroll}>
+    <header className="world-header">
       <Navigation>
-        {onSignOut && <Button variant="ghost" size="small" disabled={saving} onClick={async () => {
+        {onSignOut && <button type="button" className="world-back" disabled={saving} onClick={async () => {
           setError('');
           try { await onSignOut(); }
           catch { setError('We couldn’t sign you out. Try again.'); }
-        }}><AssetIcon name="signOut" size={24} />Sign out</Button>}
+        }}><AssetIcon name="signOut" size={23} />Sign out</button>}
       </Navigation>
-      <form className="mimo-onboarding-form" onSubmit={handleSubmit}>
-        <header className="mimo-journey-header">
-          <Button variant="secondary" size="icon" aria-label="Previous question" disabled={step === 0 || saving} onClick={() => move('back')}><AssetIcon name="back" size={24} /></Button>
-          <div className="mimo-journey-progress">
-            <div className="mimo-progress-caption">{finished ? 'Ready when you are' : 'Getting to know you'}</div>
-            <div className="mimo-progress-steps" role="progressbar" aria-label="Introduction progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step + 1}>
-              {steps.map((item, index) => <span key={item.title || 'welcome'} data-state={finished || index < step ? 'complete' : index === step ? 'current' : 'upcoming'} aria-hidden="true" />)}
-            </div>
-          </div>
-          <span className="mimo-progress-number" aria-hidden="true">{step + 1} / {steps.length}</span>
-        </header>
-        <div ref={scroll} className="mimo-onboarding-scroll">
-          <div className="mimo-onboarding-stage">
-            <aside className="mimo-companion" aria-label="Your companion Mimo">
-              <div className="mimo-companion-art" aria-hidden="true">
-                <CompanionBackdrop />
-                <MimoMascot expression={current.expression} />
-                <span className="mimo-companion-glitter"><AssetIcon name="glitter" size={44} /></span>
-                <span className="mimo-companion-heart"><AssetIcon name="heart" size={30} /></span>
-              </div>
-            </aside>
-            <div ref={stage} className="mimo-dialogue-region">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.section key={step} className="mimo-question"
-                  variants={questionMotion} initial={reducedMotion ? false : 'enter'} animate="shown" exit={reducedMotion ? undefined : 'leave'}
-                  transition={{ duration: reducedMotion ? 0 : .12, ease: 'easeOut' }}
-                  onAnimationStart={phase => {
-                    if (phase === 'shown') {
-                      if (scroll.current) scroll.current.scrollTop = 0;
-                      if (stage.current) stage.current.scrollTop = 0;
-                    }
-                  }}
-                  onAnimationComplete={phase => {
-                    if (phase !== 'shown') return;
-                    heading.current?.focus({ preventScroll: true });
-                  }} aria-labelledby="mimo-question-title">
-                  <div className="mimo-companion-speech">
-                    <SpeechBubbleBackdrop />
-                    <p className="mimo-companion-greeting">{current.greeting}</p>
-                    <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{title}</h1>
-                    {current.description && <p className="mimo-question-description">{current.description}</p>}
-                    {finished && <p className="mimo-question-description">Your meadow is ready. Open your journal or start a conversation whenever you like.</p>}
-                  </div>
-                  {field === 'name' && <div className="mimo-name-answer"><TextField label="Your name or nickname" name="preferred-name" autoComplete="given-name" placeholder="What should Mimo call you?" maxLength={40} value={answers.name} onChange={event => dispatch({ type: 'answer', field: 'name', value: event.target.value })} /></div>}
-                  {field === 'age' && <div className="mimo-name-answer"><TextField label="Age (optional)" name="age" type="number" inputMode="numeric" min={1} max={120} step={1} placeholder="Your age" value={answers.age} onChange={event => dispatch({ type: 'answer', field: 'age', value: event.target.value })} error={!isValidAge(answers.age) ? 'Enter a whole number between 1 and 120, or leave it blank.' : undefined} /></div>}
-                  {options && <fieldset className={`mimo-answer-options${field === 'gender' ? ' mimo-answer-options--compact' : ''}`}>
-                    <legend className="sr-only">{title}</legend>
-                    {options.map(option => <Choice key={option.value} {...option} name={field} checked={answers[field] === option.value} onChange={() => dispatch({ type: 'answer', field, value: option.value })} />)}
-                  </fieldset>}
-                  {finished && preferences.length > 0 && <ul className="mimo-welcome-preferences" aria-label="Your preferences">{preferences.map(preference => <li key={preference}>{preference}</li>)}</ul>}
-                </motion.section>
-              </AnimatePresence>
-              {error && <p role="alert" className="mimo-onboarding-error">{error}</p>}
-            </div>
-          </div>
+    </header>
+    <div className="intro-stage">
+      <aside className="intro-companion" aria-label="Your companion Mimo">
+        <div role="status" aria-atomic="true">
+          <p key={current.speech} className="intro-speech">{current.speech}</p>
         </div>
-        <footer className="mimo-onboarding-footer" aria-busy={saving}>
-          {!finished && <p className="mimo-footer-hint"><AssetIcon name="sprout" size={21} /> You can skip any question.</p>}
-          <div className="mimo-footer-actions">
-            {finished ? <Button variant="ghost" disabled={saving} onClick={() => move('back')}>Review answers</Button>
-              : <Button variant="ghost" disabled={saving} onClick={() => move('skip')}>Skip for now</Button>}
-            <Button type="submit" disabled={saving || !canContinue(state)}>{saving ? 'Saving…' : finished ? 'Enter the meadow' : 'Continue'}<ArrowRight size={18} aria-hidden="true" /></Button>
+        <button type="button" aria-label="Say hello to Mimo" onClick={() => mascot.current?.tap()}>
+          <MimoMascot ref={mascot} />
+        </button>
+      </aside>
+      <form className="intro-page mimo-taped-paper" onSubmit={handleSubmit} aria-labelledby="mimo-question-title" aria-busy={saving}>
+        {finished
+          ? <div className="intro-complete">
+            <Button variant="ghost" size="small" disabled={saving} onClick={() => move('back')}>
+              <ArrowLeft size={18} aria-hidden="true" />Review answers
+            </Button>
+            <span><Check size={18} strokeWidth={3} aria-hidden="true" />All set</span>
           </div>
+          : <div className="intro-progress">
+            {step > 0 && <Button variant="ghost" size="icon" aria-label="Previous question" onClick={() => move('back')}>
+              <ArrowLeft size={21} aria-hidden="true" />
+            </Button>}
+            <div className="intro-steps" role="progressbar" aria-label="Introduction progress" aria-valuemin={0}
+              aria-valuemax={finalStep} aria-valuenow={step + 1}>
+              {fields.map((name, index) => <span key={name} data-active={index <= step} />)}
+            </div>
+            <span>{step + 1} of {finalStep}</span>
+          </div>}
+        <section key={step} className="intro-question" data-direction={state.direction}>
+          <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{current.title}</h1>
+          <p className="intro-hint">{current.hint}</p>
+          {field === 'name' && <ProfileFields answers={answers} answer={answer} />}
+          {current.options && <fieldset className="mimo-answer-options">
+            <legend className="sr-only">{current.title}</legend>
+            {current.options.map(option => <Choice key={option.value} {...option} icon={<AssetIcon name={option.icon} size={38} />}
+              name={field} checked={answers[field] === option.value} onChange={() => answer(field, option.value)} />)}
+          </fieldset>}
+          {finished && <div className="intro-prompt">
+            <AssetIcon name="writing" size={44} />
+            <p>{journalPrompt}</p>
+          </div>}
+        </section>
+        {error && <p role="alert" className="mimo-field-error">{error}</p>}
+        <footer className="intro-actions" data-finished={finished}>
+          {finished
+            ? <Button variant="ghost" disabled={saving} onClick={() => finish()}>
+              {destination === 'meadow' ? 'Saving…' : 'Enter the meadow'}
+            </Button>
+            : <Button variant="ghost" onClick={() => move('skip')}>Skip for now</Button>}
+          <Button type="submit" disabled={saving || !canContinue(state)}>
+            {destination === 'journal' ? 'Saving…' : finished ? 'Write about this' : 'Continue'}<ArrowRight size={18} aria-hidden="true" />
+          </Button>
         </footer>
       </form>
     </div>
-    <Dialog open={welcomeOpen} onOpenChange={setWelcomeOpen} title={`Welcome to the meadow, ${displayName}.`} description="Your introduction is complete.">
+    <Dialog open={welcomeOpen} onOpenChange={setWelcomeOpen} title={questions.welcome.title} description="Your introduction is complete.">
       <Button onClick={() => setWelcomeOpen(false)}>Done</Button>
     </Dialog>
   </main>;
