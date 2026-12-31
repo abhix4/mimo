@@ -28,6 +28,8 @@
 .journal-format-bar button[aria-pressed=true] { background: var(--mimo-forest); color: #fff; }
 .journal-format-bar button[aria-pressed=true]:hover:not(:disabled) { background: var(--mimo-pressed); color: #fff; }
 .journal-format-bar button:disabled { opacity: .35; cursor: not-allowed; }
+.journal-format-bar:has(.dictation-status) > :not(.dictation-control) { display: none; }
+.journal-document .tiptap .dictation-preview { color: var(--mimo-forest); background: #e7f3dd; }
 .journal-format-bar select { min-height: 44px; background: transparent; color: var(--mimo-ink); padding: .4rem .65rem; font: 500 1rem var(--mimo-font-body); border-radius: .6rem; cursor: pointer; }
 .journal-tool-divider { width: 1px; height: 20px; background: #d9dfd1; margin: 0 .35rem; }
 .journal-document { padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 6vw, 5rem); color: #364232; }

@@ -1,113 +1,131 @@
-import * as Dialog from '@radix-ui/react-dialog';
-import { Mic, Square, X } from 'lucide-react';
+import { LoaderCircle, Mic, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { Button } from '../../components/ui/mimo';
-import { MimoMascot } from '../mascot/MimoMascot';
 import { startCapture, type Phase } from './capture';
+import { speechInsertion } from './transcript';
 import './dictation.css';
+
+interface Target {
+  before: string;
+  after: string;
+  remaining?: number;
+  preview: (insert: string) => void;
+  finish: (insert: string) => void;
+}
+
+// Keep the original draft untouched until the final recognition pass. Every
+// interim result replaces the previous preview at the same cursor position.
+export function textareaTarget(field: HTMLTextAreaElement, preview: (value: string | null) => void,
+  commit: (value: string) => void): Target {
+  const { value, selectionEnd: at, maxLength } = field;
+  const before = value.slice(0, at);
+  const after = value.slice(at);
+  preview(value);
+  return {
+    before, after, remaining: maxLength - value.length,
+    preview(insert) {
+      preview(before + insert + after);
+      if (!after) requestAnimationFrame(() => { field.scrollTop = field.scrollHeight; });
+    },
+    finish(insert) {
+      preview(null);
+      if (insert) commit(before + insert + after);
+      requestAnimationFrame(() => {
+        if (!field.isConnected || document.hidden) return;
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(at + insert.length, at + insert.length);
+      });
+    },
+  };
+}
 
 interface Props {
   disabled?: boolean;
-  remaining?: number;
-  onInsert: (text: string) => void;
-  focusDraft: () => void;
+  onStart: () => Target;
 }
 
-const headings: Record<Phase, string> = {
-  ready: 'Dictate in English',
-  loading: 'Preparing English dictation…',
-  permission: 'Waiting for your microphone…',
-  listening: 'Listening…',
-  finishing: 'Finishing your transcript…',
-  review: 'Review your words',
+const status = {
+  loading: 'Preparing voice typing…',
+  permission: 'Waiting for microphone…',
+  listening: 'Listening',
+  finishing: 'Finishing…',
 };
 
-export default function DictationButton({ disabled, remaining, onInsert, focusDraft }: Props) {
-  const [open, setOpen] = useState(false);
+// Keep errors clear of the microphone so a retry is always reachable.
+const notice = { id: 'dictation', position: 'top-center' } as const;
+
+export default function DictationButton({ disabled, onStart }: Props) {
   const [phase, setPhase] = useState<Phase>('ready');
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
   const capture = useRef<ReturnType<typeof startCapture>>();
-  const transcript = useRef<HTMLTextAreaElement>(null);
-  const inserted = useRef(false);
-  const overLimit = remaining != null && text.trim().length > remaining;
-  const full = remaining != null && remaining <= 0;
+  const target = useRef<Target>();
+  const active = phase !== 'ready';
   const listening = phase === 'listening';
+
+  function finish(insert = '') {
+    capture.current?.dispose();
+    capture.current = undefined;
+    target.current?.finish(insert);
+    target.current = undefined;
+    setPhase('ready');
+  }
 
   useEffect(() => () => capture.current?.dispose(), []);
   useEffect(() => {
-    const field = transcript.current;
-    if (field && listening) field.scrollTop = field.scrollHeight;
-  }, [listening, text]);
-
-  function changeOpen(next: boolean) {
-    if (next) {
-      inserted.current = false;
-      setPhase('ready');
-      setText('');
-      setError('');
-    } else {
-      capture.current?.dispose();
-      capture.current = undefined;
+    if (!active) return;
+    if (disabled) { finish(); return; }
+    function cancel(event: KeyboardEvent) {
+      if (event.key === 'Escape') finish();
     }
-    setOpen(next);
-  }
+    document.addEventListener('keydown', cancel);
+    return () => document.removeEventListener('keydown', cancel);
+  }, [active, disabled]);
 
   function start() {
+    toast.dismiss(notice.id);
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode ||
         !window.WebAssembly || !window.DecompressionStream || !window.Worker) {
-      setError('Voice typing needs a recent browser with microphone support over HTTPS.');
+      toast.error('Voice typing needs a recent browser with microphone support over HTTPS.', notice);
       return;
     }
-    setError('');
-    let partial = '';
+    const field = onStart();
+    target.current = field;
+    let last = '';
+    function update(speech: string, final = false) {
+      const { insert, full } = speechInsertion(field.before, field.after, speech, field.remaining);
+      last = insert;
+      if (full) {
+        finish(insert);
+        toast('Character limit reached. Dictation stopped.', notice);
+      } else if (final) finish(insert);
+      else field.preview(insert);
+    }
     try {
       capture.current = startCapture({
         phase: setPhase,
-        text: value => { partial = value; setText(value); },
-        error: message => { setError(message); setPhase(partial ? 'review' : 'ready'); },
+        text: update,
+        done: speech => update(speech, true),
+        error: message => { finish(last); toast.error(message, notice); },
       });
     } catch {
-      setError('Couldn’t start voice typing in this browser.');
+      finish();
+      toast.error('Couldn’t start voice typing in this browser.', notice);
     }
   }
 
-  return <Dialog.Root open={open} onOpenChange={changeOpen}>
-    <Dialog.Trigger asChild>
-      <Button variant="ghost" size="icon" className="dictation-trigger" disabled={disabled || full}
-        aria-label="Dictate in English" title="Dictate in English"><Mic size={21} /></Button>
-    </Dialog.Trigger>
-    <Dialog.Portal>
-      <Dialog.Overlay className="mimo-modal-overlay" />
-      <Dialog.Content className="mimo-ui mimo-modal dictation-dialog"
-        onCloseAutoFocus={event => {
-          if (inserted.current) { event.preventDefault(); focusDraft(); }
-        }}>
-        <Dialog.Close className="mimo-modal-close" aria-label="Cancel dictation"><X size={20} /></Dialog.Close>
-        <div aria-hidden="true" className="dictation-mascot">
-          <MimoMascot expression={listening ? 'listening' : phase === 'review' ? 'happy' : 'curious'} />
-        </div>
-        <Dialog.Title aria-live="polite">{headings[phase]}</Dialog.Title>
-        <Dialog.Description>
-          {phase === 'ready' ? 'Audio stays on this device. First use downloads about 35 MB.'
-            : phase === 'loading' ? 'The first download may take a moment.'
-            : phase === 'review' ? 'Edit the transcript before adding it to your draft.'
-            : 'Your voice is processed on this device.'}
-        </Dialog.Description>
-        {(listening || phase === 'finishing' || phase === 'review' || text) &&
-          <textarea ref={transcript} aria-label="Transcript" readOnly={phase !== 'review'} rows={4}
-            value={text} onChange={event => setText(event.target.value)} placeholder="Your words will appear here…" />}
-        {error && <p role="alert">{error}</p>}
-        {phase === 'review' && overLimit && <p role="alert">Shorten the transcript to {remaining} {remaining === 1 ? 'character' : 'characters'}.</p>}
-        {phase === 'review' ? <Button disabled={disabled || !text.trim() || overLimit} onClick={() => {
-          onInsert(text.trim());
-          inserted.current = true;
-          changeOpen(false);
-        }}>Add to draft</Button>
-          : listening ? <Button onClick={() => capture.current?.stop()}><Square size={16} fill="currentColor" />Stop</Button>
-          : phase === 'ready' ? <Button onClick={() => { setText(''); start(); }}><Mic size={20} />Start dictation</Button>
-          : <Dialog.Close asChild><Button variant="secondary">Cancel</Button></Dialog.Close>}
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+  const label = listening ? 'Stop dictation' : active ? 'Cancel dictation' : 'Dictate in English';
+  return <span className="dictation-control">
+    <Button variant="ghost" size="icon" className="dictation-trigger" disabled={disabled}
+      data-phase={phase} aria-label={label}
+      title={active ? label : 'Dictate in English on this device · 35 MB on first use'}
+      onClick={() => listening ? capture.current?.stop() : active ? finish() : start()}>
+      {listening ? <Square size={17} fill="currentColor" /> : active ? <X size={20} /> : <Mic size={21} />}
+    </Button>
+    {phase !== 'ready' && <span className="dictation-status">
+      {listening ? <span className="dictation-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+        : <LoaderCircle className="dictation-spinner" size={16} aria-hidden="true" />}
+      <span role="status">{status[phase]}</span>
+      {listening && <button type="button" aria-label="Cancel dictation" title="Cancel dictation" onClick={() => finish()}><X size={16} /></button>}
+    </span>}
+  </span>;
 }

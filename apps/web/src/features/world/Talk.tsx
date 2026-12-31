@@ -5,8 +5,7 @@ import { isCheckInId, mimoCheckIns } from '@wishper/contracts';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { AutoResizeTextarea, Button } from '../../components/ui/mimo';
 import { MimoMascot } from '../mascot/MimoMascot';
-import DictationButton from '../dictation/DictationButton';
-import { speechPrefix } from '../dictation/transcript';
+import DictationButton, { textareaTarget } from '../dictation/DictationButton';
 import { usePersistentConversation } from './usePersistentConversation';
 import { useTalkCheckIn } from './useTalkCheckIn';
 import './talk.css';
@@ -47,7 +46,9 @@ export default function Talk() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const draftId = chat.currentId ?? 'new';
   const draft = drafts[draftId] ?? '';
-  const prefix = speechPrefix(draft);
+  const [previewText, setPreviewText] = useState<string | null>(null);
+  const dictating = previewText !== null;
+  useLayoutEffect(() => setPreviewText(null), [draftId]);
   function setDraft(value: string) {
     setDrafts(previous => ({ ...previous, [draftId]: value }));
   }
@@ -63,13 +64,13 @@ export default function Talk() {
   const { question, choosing, dismiss } = useTalkCheckIn({
     room: draftId, messages: chat.messages, fromHistory: !!conversationId,
     ready: !busy && !chat.error && !initialThought && !chat.failed,
-    fromHome: initialThought ? undefined : homeQuestion, drafting: !!draft,
+    fromHome: initialThought ? undefined : homeQuestion, drafting: dictating || !!draft,
   });
-  const cannotSend = !draft.trim() || busy || Boolean(chat.error && !chat.currentId);
+  const cannotSend = dictating || !draft.trim() || busy || Boolean(chat.error && !chat.currentId);
   const [awayFromLatest, setAwayFromLatest] = useState(false);
   const title = showWelcome || !chat.currentTitle ? 'Talk with Mimo' : chat.currentTitle;
   const companion = <div className="talk-companion" aria-hidden="true">
-    <MimoMascot inputs={{ typing: !!draft.trim(), pending: busy }} />
+    <MimoMascot inputs={{ typing: dictating || !!draft.trim(), pending: busy }} />
   </div>;
 
   function scrollToLatest() {
@@ -136,7 +137,7 @@ export default function Talk() {
           <Link to="/conversations" aria-label="Conversations" title="Conversations">
             <History size={20} aria-hidden="true" /><span>History</span>
           </Link>
-          {!showWelcome && <button type="button" aria-label="Start a new conversation" title="New chat" onClick={startChat} disabled={busy}>
+          {!showWelcome && <button type="button" aria-label="Start a new conversation" title="New chat" onClick={startChat} disabled={busy || dictating}>
             <SquarePen size={19} aria-hidden="true" /><span>New chat</span>
           </button>}
         </header>
@@ -152,7 +153,7 @@ export default function Talk() {
               {companion}
               {choosing ? <ThinkingIndicator /> : <h2 className="talk-welcome">{question ? mimoCheckIns[question] : 'What’s on your mind?'}</h2>}
               <Dropdown.Root>
-                <Dropdown.Trigger className="talk-prompt-trigger">
+                <Dropdown.Trigger className="talk-prompt-trigger" disabled={dictating}>
                   Help me start <ChevronDown size={16} aria-hidden="true" />
                 </Dropdown.Trigger>
                 <Dropdown.Portal>
@@ -208,16 +209,15 @@ export default function Talk() {
           {awayFromLatest && <Button className="talk-latest" size="small" variant="secondary" onClick={scrollToLatest}><ArrowDown size={18} />Latest messages</Button>}
         </div>
         <form className="message-composer" onSubmit={submit}>
-          <AutoResizeTextarea ref={input} label="Message Mimo" name="message" placeholder="Message Mimo…" maxLength={2000} maxHeight={140} readOnly={chat.loading}
-            value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
+          <AutoResizeTextarea ref={input} label="Message Mimo" name="message" placeholder="Message Mimo…" maxLength={2000} maxHeight={140} readOnly={chat.loading || dictating}
+            value={previewText ?? draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
                 event.preventDefault();
                 submit();
               }
             }} />
-          <DictationButton key={draftId} disabled={busy} remaining={2000 - prefix.length}
-            onInsert={text => setDraft(prefix + text)}
-            focusDraft={() => input.current?.focus({ preventScroll: true })} />
+          <DictationButton key={draftId} disabled={busy || draft.length >= 2000}
+            onStart={() => textareaTarget(input.current!, setPreviewText, setDraft)} />
           <Button type="submit" size="icon" aria-label="Send message" disabled={cannotSend}><ArrowUp size={22} /></Button>
         </form>
       </div>

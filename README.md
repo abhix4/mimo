@@ -100,13 +100,13 @@ flowchart LR
 
 ## Voice typing
 
-Select the microphone on Home, in a journal entry, or in Talk. Choose **Start dictation**, allow microphone access and speak in English. Select **Stop** to review and edit the transcript. **Add to draft** inserts the text. Saving a journal or sending a message is a separate action.
+Place the cursor in a journal entry, on Home or in Talk. Select the microphone, allow access and speak in English. Words appear as you speak in the same field. Select **Stop** to edit them there, or use **Cancel dictation** or Escape to keep the original draft. Saving a journal or sending a message is a separate action.
 
 The first session downloads about 35 MB from [TinyASR on GitHub](https://github.com/dkaraush/tinyasr). The speech worker fetches the runtime and models from a pinned commit, checks their SHA-256 digests and caches the files when browser storage allows. Mimo processes audio on the device and discards it after transcription. The usual journal and chat storage rules apply to the text you choose to save or send.
 
 Voice typing requires HTTPS or localhost and a browser with WebAssembly, AudioWorklet and DecompressionStream. No additional API keys or server setup are needed. See the [runtime and model licenses](apps/web/public/dictation-licenses.txt).
 
-Preview the [microphone on Home](docs/screenshots/dictation-home.jpg) and [transcript review in Journals](docs/screenshots/dictation-review.jpg).
+Preview inline dictation on [Home](docs/screenshots/dictation-home.jpg) and in [Journals](docs/screenshots/dictation-journal.jpg).
 
 ## Chrome extension
 

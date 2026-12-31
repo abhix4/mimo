@@ -23,6 +23,13 @@ export class Transcript {
   }
 }
 
-export function speechPrefix(draft: string) {
-  return draft && !/\s$/.test(draft) ? draft + ' ' : draft;
+export function speechInsertion(before: string, after: string, speech: string, remaining = Infinity) {
+  const words = speech.trim();
+  if (!words) return { insert: '', full: false };
+  const prefix = before && !/\s$/.test(before) ? ' ' : '';
+  const suffix = after && !/^[\s.,!?;:]/.test(after) ? ' ' : '';
+  const space = remaining - prefix.length - suffix.length;
+  // The field limit is in UTF-16 units. Never split a surrogate pair.
+  const text = words.slice(0, Math.max(0, space)).replace(/[\uD800-\uDBFF]$/, '').trimEnd();
+  return { insert: text ? prefix + text + suffix : '', full: words.length > space };
 }

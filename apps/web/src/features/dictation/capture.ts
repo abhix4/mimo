@@ -1,9 +1,10 @@
 import workletUrl from './pcm.worklet.js?url&no-inline';
 
-export type Phase = 'ready' | 'loading' | 'permission' | 'listening' | 'finishing' | 'review';
+export type Phase = 'ready' | 'loading' | 'permission' | 'listening' | 'finishing';
 interface Callbacks {
   phase: (step: Phase) => void;
   text: (text: string) => void;
+  done: (text: string) => void;
   error: (message: string) => void;
 }
 
@@ -59,7 +60,7 @@ export function startCapture(ui: Callbacks) {
     ui.phase('permission');
     try {
       const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-      // Permission may resolve after the dialog was dismissed.
+      // Permission may resolve after cancellation.
       if (disposed) {
         mic.getTracks().forEach(track => track.stop());
         return;
@@ -92,8 +93,7 @@ export function startCapture(ui: Callbacks) {
     else if (data.type === 'done') {
       if (!data.text) return fail('No speech detected. Try speaking a little closer to the mic.');
       dispose();
-      ui.text(data.text);
-      ui.phase('review');
+      ui.done(data.text);
     } else if (node) fail('Couldn’t finish dictation. Please try again.');
     else unavailable();
   };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { speechPrefix, Transcript } from '../src/features/dictation/transcript.ts';
+import { speechInsertion, Transcript } from '../src/features/dictation/transcript.ts';
 
 test('streaming hypotheses replace only the uncertain words until the final pass', () => {
   const transcript = new Transcript();
@@ -17,11 +17,19 @@ test('streaming hypotheses replace only the uncertain words until the final pass
   assert.equal(new Transcript().update([]), '');
 });
 
-test('dictation preserves existing text and adds only a missing separator', () => {
-  assert.equal(speechPrefix(''), '');
-  assert.equal(speechPrefix('Today'), 'Today ');
-  assert.equal(speechPrefix('Today  '), 'Today  ');
-  assert.equal(speechPrefix('Today\n'), 'Today\n');
+test('speech goes at the caret and preserves punctuation and whitespace around it', () => {
+  assert.equal(speechInsertion('', '', ' Today ').insert, 'Today');
+  assert.equal(speechInsertion('Today', 'home', 'I walked').insert, ' I walked ');
+  assert.equal(speechInsertion('Today  ', ' home', 'I walked').insert, 'I walked');
+  assert.equal(speechInsertion('Today\n', '.', 'I walked').insert, 'I walked');
+  assert.equal(speechInsertion('Today', 'home', '').insert, '');
+});
+
+test('the field limit includes separators and never truncates the original draft', () => {
+  assert.deepEqual(speechInsertion('I', 'home', 'went', 6), { insert: ' went ', full: false });
+  assert.deepEqual(speechInsertion('I', 'home', 'went straight', 6), { insert: ' went ', full: true });
+  assert.deepEqual(speechInsertion('', '', 'a🐇', 2), { insert: 'a', full: true });
+  assert.deepEqual(speechInsertion('Full', '', 'more', 1), { insert: '', full: true });
 });
 
 for (const sampleRate of [16000, 44100, 48000]) {

@@ -32,6 +32,7 @@ export default function Vault({ journalStart }) {
   const [title, setTitle] = useState('');
   const [emoji, setEmoji] = useState('📔');
   const [saving, setSaving] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [empty, setEmpty] = useState(true);
   const editorBox = useRef(null);
@@ -137,7 +138,7 @@ export default function Vault({ journalStart }) {
   }
   async function save(event) {
     event.preventDefault();
-    if (empty || draft.length > 10000 || savingRef.current) return;
+    if (dictating || empty || draft.length > 10000 || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setSaveError('');
@@ -193,12 +194,12 @@ export default function Vault({ journalStart }) {
             </div>
             <div className="journal-editor-meta">{editor.createdAt && <time dateTime={new Date(editor.createdAt).toISOString()}>{new Date(editor.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</time>}<span>{draft.length.toLocaleString()} / 10,000</span></div>
           </header>
-          <Suspense fallback={<div className="journal-document" role="status">Opening editor…</div>}><JournalEditor content={editor.content} format={editor.format} disabled={saving} onChange={(value, isEmpty) => { initialMarkdown.current ??= value; setDraft(value); setEmpty(isEmpty); }} /></Suspense>
+          <Suspense fallback={<div className="journal-document" role="status">Opening editor…</div>}><JournalEditor content={editor.content} format={editor.format} disabled={saving} onDictatingChange={setDictating} onChange={(value, isEmpty) => { initialMarkdown.current ??= value; setDraft(value); setEmpty(isEmpty); }} /></Suspense>
           {draft.length > 10000 && <p className="journal-save-error" role="alert">Your entry is over 10,000 characters. Shorten it to save.</p>}
           {saveError && <p id="journal-save-error" className="journal-save-error" role="alert">{saveError}</p>}
           <footer>
-            <Button variant="ghost" type="button" onClick={() => dirty ? setDiscarding(true) : closeEditor()} disabled={saving}>Cancel</Button>
-            <Button type="submit" disabled={empty || draft.length > 10000 || saving}>{saving ? 'Saving…' : 'Save entry'}</Button>
+            <Button variant="ghost" type="button" onClick={() => dirty ? setDiscarding(true) : closeEditor()} disabled={saving || dictating}>Cancel</Button>
+            <Button type="submit" disabled={dictating || empty || draft.length > 10000 || saving}>{saving ? 'Saving…' : 'Save entry'}</Button>
           </footer>
         </form>
         <AlertDialog open={discarding} onOpenChange={setDiscarding}>
