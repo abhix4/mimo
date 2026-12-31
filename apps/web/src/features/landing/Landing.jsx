@@ -84,6 +84,8 @@ export default function Landing() {
         <MeadowVisit />
         <MimoGuide />
         <section className="join-journal" aria-labelledby="join-title">
+          <span aria-hidden="true" className="friends-cloud cloud-left" />
+          <span aria-hidden="true" className="friends-cloud cloud-right" />
           <h2 id="join-title">What stayed with you today?</h2>
           <div className="welcome-actions"><Login showInvitation={false} /></div>
         </section>

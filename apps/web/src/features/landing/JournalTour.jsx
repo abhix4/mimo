@@ -63,8 +63,8 @@ function JournalExample({ sticker, onChoose }) {
   return <section id="how-it-works" className="tour-write tour-spread" aria-labelledby="tour-write-title">
     <div className="tour-copy">
       <h2 id="tour-write-title">A sticker for every mood</h2>
-      <p>A few words are enough to start. Pick a sticker for this sample entry.</p>
-      <div className="tour-sample" aria-live="polite" aria-atomic="true">
+      <p>A few words can capture a whole walk home. Pick a bunny to stamp this sample entry.</p>
+      <div id="tour-entry" className="tour-sample" data-mood={sticker} aria-live="polite" aria-atomic="true">
         <SampleSticker mood={sticker} />
         <div>
           <strong>{entries[0].title}</strong>
@@ -75,14 +75,14 @@ function JournalExample({ sticker, onChoose }) {
     <fieldset className="tour-stickers">
       <legend className="sr-only">Choose a sticker for the sample entry</legend>
       {moods.map(mood => <label key={mood} data-mood={mood}>
-        <input className="sr-only" type="radio" name="tour-sticker" aria-label={mood + ' bunny'}
-          value={mood} checked={mood === sticker} onChange={() => onChoose(mood)} />
+        <input type="radio" name="tour-sticker" aria-label={mood + ' bunny'}
+          aria-controls="tour-entry" value={mood} checked={mood === sticker} onChange={() => onChoose(mood)} />
         <BunnyFace mood={mood} />
         <Doodles mood={mood} />
         {sticker === mood && <Check className="tour-selected" aria-hidden="true" />}
       </label>)}
     </fieldset>
-    <a className="tour-arrow" href="#talk"><ArrowRight aria-hidden="true" />See the sample chat</a>
+    <a className="tour-arrow" href="#talk"><ArrowRight aria-hidden="true" />See Mimo’s reply</a>
   </section>;
 }
 
@@ -91,7 +91,7 @@ function ChatExample({ sticker }) {
   return <section id="talk" className="tour-chat tour-spread" aria-labelledby="tour-chat-title">
     <div className="tour-copy">
       <h2 id="tour-chat-title">Talk it through with Mimo</h2>
-      <p>Mimo can bring up details from your journal when you chat. Try a different tone for this reply about the walk home.</p>
+      <p>Mimo can draw on your journal in chat. Pick a tone to compare replies.</p>
     </div>
     <div className="tour-phones">
       <article className="tour-screen tour-journal" aria-label="Sample journal entry">
@@ -108,7 +108,7 @@ function ChatExample({ sticker }) {
       <article className="tour-screen tour-dialogue" aria-label="Sample conversation">
         <div className="tour-app-title"><BunnyFace mood="happy" />Mimo</div>
         <p className="tour-you"><span className="sr-only">You wrote, </span>I loved my walk home.</p>
-        <div className="tour-replies" aria-live="polite" aria-atomic="true">
+        <div id="tour-reply" className="tour-replies" aria-live="polite" aria-atomic="true">
           {replies.map(option => <p key={option.tone} className="tour-mimo" aria-hidden={option !== reply}>
             <span className="sr-only">Mimo replies, </span>{option.text}
           </p>)}
@@ -131,7 +131,7 @@ function ChatExample({ sticker }) {
       <fieldset className="tour-tones">
         <legend className="sr-only">Sample reply tone</legend>
         {replies.map(option => <label key={option.tone}>
-          <input className="sr-only" type="radio" name="tour-tone" checked={reply === option}
+          <input type="radio" name="tour-tone" aria-controls="tour-reply" checked={reply === option}
             onChange={() => setReply(option)} value={option.tone} />
           {option.tone}
         </label>)}
@@ -192,23 +192,26 @@ function InsightsExample() {
   return <section id="insights" className="tour-insights tour-spread" aria-labelledby="tour-insights-title">
     <div className="tour-copy">
       <h2 id="tour-insights-title">Spot familiar themes</h2>
-      <p>Insights connects entries through words you use. Pick a theme to find those words in the sample journal.</p>
-      <div className="tour-passages" aria-live="polite" aria-atomic="true">
-        <p key={entry.id + theme.label}><strong>{entry.day}</strong> {text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}</p>
-      </div>
+      <p>Pick a theme to find the words that connect two sample entries.</p>
     </div>
     <fieldset className="tour-themes">
       <legend className="sr-only">Themes in the sample journal</legend>
       <ThemeConnections theme={theme} index={index} />
       {themes.map(option => (
         <label key={option.label} data-theme={option.label}>
-          <input className="sr-only" type="radio" name="tour-theme" checked={option === theme}
+          <input type="radio" name="tour-theme" aria-controls="tour-passage" checked={option === theme}
             onChange={() => { setIndex(0); setTheme(option); }} value={option.label} />
           <ThemeIllustration label={option.label} />{option.label}
         </label>
       ))}
     </fieldset>
-    <button type="button" className="tour-arrow" onClick={() => setIndex(nextIndex)}>
+    <div id="tour-passage" className="tour-passages" aria-live="polite" aria-atomic="true">
+      <p key={entry.id + theme.label}>
+        <strong>{entry.day} <span>· Entry {index + 1} of {theme.passages.length}</span></strong>
+        {text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}
+      </p>
+    </div>
+    <button type="button" className="tour-arrow" aria-controls="tour-passage" onClick={() => setIndex(nextIndex)}>
       <ArrowRight aria-hidden="true" />Read {theme.passages[nextIndex].entry.day}’s entry
     </button>
   </section>;

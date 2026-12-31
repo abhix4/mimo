@@ -78,14 +78,16 @@ function Mimo({ mood }: { mood: Mood }) {
       <svg x="380" y="13" width="304" height="302"><BunnyFace mood={mood}/></svg>
     </g>
     <g transform="translate(642 319) rotate(35)">
-      <rect x="-21" y="-109" width="42" height="200" rx="9" fill="#ffbf0f"/>
-      <path d="M-21-81h14V86h-14Z" fill="#ff960e" />
-      <path d="M9-86h12V86H9Z" fill="#ffe457" />
-      <path d="M-21 86h42L4 128q-4 8-8 0Z" fill="#ffdb98"/>
-      <path d="M-9 115H9l-5 13q-4 8-8 0Z" fill="#2d1655"/>
-      <path d="M-21-93v-24q0-15 15-15H6q15 0 15 15v24Z" fill="#ff5161"/>
-      <rect x="-23" y="-105" rx="5" width="46" height="22" fill="#edf4ff"/>
-      <path d="M-14-101v14" stroke="#c8dafa" strokeWidth="6" strokeLinecap="round"/>
+      <g className="friends-pencil">
+        <rect x="-21" y="-109" width="42" height="200" rx="9" fill="#ffbf0f"/>
+        <path d="M-21-81h14V86h-14Z" fill="#ff960e" />
+        <path d="M9-86h12V86H9Z" fill="#ffe457" />
+        <path d="M-21 86h42L4 128q-4 8-8 0Z" fill="#ffdb98"/>
+        <path d="M-9 115H9l-5 13q-4 8-8 0Z" fill="#2d1655"/>
+        <path d="M-21-93v-24q0-15 15-15H6q15 0 15 15v24Z" fill="#ff5161"/>
+        <rect x="-23" y="-105" rx="5" width="46" height="22" fill="#edf4ff"/>
+        <path d="M-14-101v14" stroke="#c8dafa" strokeWidth="6" strokeLinecap="round"/>
+      </g>
     </g>
     <path fill="#ffb07f" d="M611 343c-25-21 2-65 26-62s48 28 39 51-43 31-65 11" />
     <path d="M419 314c8-24 35-39 57-24s32 44 10 61c-28 22-77-1-67-37" fill="#ffb07f" />
@@ -175,9 +177,9 @@ function Confetti() {
     <path d="M976 278q-13-21-4-34t26 9q14-31 31-19t-2 40c20 17-4 32-26 8q-15 25-31 9-5-6 6-13" fill="#ffa815" className="friends-wings"/>
     <path d="M997 254l5 25" stroke="#65300a" strokeLinecap="round" strokeWidth="11"/>
     <path stroke="#633000" strokeWidth="4" strokeLinecap="round" d="M998 258q-8-17-15-16m15 16q3-21 11-23" fill="none" />
-    <g fill="#fff459">
+    <g className="friends-glints" fill="#fff459">
       <path d="M60 155q4 27 26 31-22 3-26 30-6-28-26-30 22-4 26-31M934 296q3 16 18 17-15 3-18 19-4-16-19-19 15-2 19-17"/>
-      <circle cx="112" cy="57" r="8"/><circle cx="1062" cy="190" r="8"/>
+      <circle cx="145" cy="51" r="6"/><circle cx="1062" cy="190" r="8"/>
     </g>
   </g>;
 }
@@ -198,6 +200,10 @@ export default function FriendsBanner({ mood = 'playful' }: { mood?: Mood }) {
         <g className="friends-frog"><Frog /></g>
         <g className="friends-duck"><Pip /></g>
         <Confetti />
+        <g className="friends-chat">
+          <path fill="white" d="M625 138c0-36 23-56 63-56 40 0 62 20 62 52 0 37-36 53-71 48l-33 15 6-22q-27-9-27-37Z"/>
+          <g fill="#118ffc">{[661, 687, 713].map(x => <circle key={x} cx={x} cy="134" r="8.5"/>)}</g>
+        </g>
         <g className="friends-love" fill="#ff426d" stroke="white" strokeWidth="4">
           <path d="M706 264c-66-33-28-75-6-47 12-29 60-6 6 47Z" />
           <path d="M860 293c-45-32-8-56 4-31 15-14 40 9-4 31Z" />

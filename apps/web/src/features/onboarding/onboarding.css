@@ -292,14 +292,27 @@
   display: flex;
   align-items: center;
   gap: 1.2rem;
-  padding: 1rem 1.75rem 1rem 1.25rem;
+  padding: 1rem 1.75rem .65rem 1.25rem;
   border-radius: 1.6rem;
   font-size: 1.35rem;
   font-weight: 850;
   line-height: 1.35;
   text-wrap: pretty;
 }
-.intro-prompt svg { flex: none; width: 28%; }
+.intro-prompt > svg { flex: none; width: 28%; }
+.intro-prompt p { min-height: 2lh; display: grid; align-items: center; }
+.intro-prompt .intro-another {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin-left: -.4rem;
+  padding-inline: .4rem;
+  min-height: 44px;
+  border-radius: .5rem;
+  color: #164ea1;
+  font: 850 1rem/1.25 var(--mimo-font-body);
+}
+.intro-another:hover:not(:disabled) { background: #fff9; }
 .intro-celebration { display: none; }
 .intro-actions { display: flex; justify-content: center; align-items: center; gap: 2rem; padding-top: .5rem; }
 .intro-actions .mimo-button {
@@ -343,7 +356,10 @@
     65% { opacity: 1; }
     to { transform: translateY(10%) rotate(15deg) scale(.5); opacity: 0; }
   }
-  .intro-prompt svg { animation: intro-pop 450ms .15s var(--mimo-ease) backwards; }
+  .intro-prompt > svg { animation: intro-pop 450ms .15s var(--mimo-ease) backwards; }
+  .intro-prompt p span { animation: intro-speech-in .25s var(--mimo-ease); }
+  .intro-another svg { transition: transform .3s var(--mimo-ease); }
+  .intro-another:hover svg { transform: rotate(60deg); }
   @keyframes intro-pop {
     from { transform: scale(.78) rotate(-6deg); }
     65% { transform: scale(1.04) rotate(2deg); }
@@ -402,7 +418,9 @@
     min-height: 3.5rem;
   }
   .app-viewport .mimo-onboarding .intro-page .mimo-field select { padding-inline: .5rem; }
-  .intro-prompt { padding: 1rem 1rem 1rem .65rem; font-size: 1.08rem; gap: .65rem; }
+  .intro-prompt { padding: .85rem 1rem .45rem .65rem; font-size: 1.08rem; gap: .65rem; }
+  .intro-prompt p { min-height: 3lh; }
+  .intro-prompt .intro-another { font-size: .95rem; }
   .intro-options[data-field=expression] .mimo-choice { gap: .25rem; }
   .intro-options[data-field=expression] .mimo-choice-check { width: 19px; height: 19px; top: .55rem; right: .55rem; }
   .intro-actions .mimo-button { padding-inline: .5rem; }
@@ -449,4 +467,69 @@
   .intro-hint { margin-bottom: .5rem; }
   .intro-options { gap: .45rem; }
   .intro-options[data-field=expression] .mimo-choice { padding-block: .3rem; }
+}
+
+/* Side by side on short landscape screens so the illustration leaves room for the form. */
+@media (min-width: 560px) and (max-height: 500px) and (orientation: landscape) {
+  .app-viewport .mimo-onboarding {
+    --intro-gap: .65rem;
+    display: grid;
+    grid-template-columns: minmax(12rem, 37%) 1fr;
+  }
+  .intro-banner {
+    grid-area: 1 / 1;
+    height: 100dvh;
+    min-height: 16rem;
+    position: sticky;
+    top: 0;
+    --friends-cap: max(12rem, 55%);
+  }
+  .intro-header { flex-direction: column; gap: .65rem; padding-top: max(1rem, env(safe-area-inset-top)); }
+  .intro-brand { font-size: 2rem; }
+  .mimo-onboarding .intro-exit { min-height: 44px; font-size: .9rem; padding: .5rem 1rem; }
+  .intro-stage { display: contents; }
+  .intro-celebration { display: none; }
+  .intro-companion {
+    grid-area: 1 / 1;
+    align-self: start;
+    position: sticky;
+    top: max(7.75rem, 39svh);
+    margin: 0 auto;
+    max-width: calc(100% - 1rem);
+    padding: .55rem .8rem;
+    border-width: .22rem;
+    border-radius: 1.2rem;
+    pointer-events: none;
+  }
+  .intro-companion::before { top: 100%; transform: translate(-50%, -50%) rotate(225deg); }
+  .intro-speech, .intro-speech[data-long=true] { font-size: 1.05rem; }
+  .intro-page {
+    grid-area: 1 / 2;
+    width: min(100% - 2rem, 29rem);
+    min-width: 0;
+    margin: auto;
+    padding: .85rem env(safe-area-inset-right) .35rem 0;
+  }
+  .intro-question, .mimo-onboarding[data-step=name] .intro-question { margin: 0 0 var(--intro-gap); }
+  .app-viewport .intro-page h1 { font-size: clamp(1.65rem, 4.4vw, 2.1rem); }
+  .intro-hint { margin-block: .3rem .6rem; font-size: .95rem; }
+  .intro-actions { padding-top: 0; gap: .4rem; }
+  .intro-actions .mimo-button { padding-inline: .65rem; font-size: .95rem; }
+  .intro-actions .mimo-button--primary { min-width: 48%; }
+  .intro-complete, .intro-progress { margin-top: .4rem; }
+  .intro-prompt { gap: .65rem; font-size: 1.05rem; padding: .7rem .8rem .4rem .6rem; }
+  .intro-prompt p { min-height: 3lh; }
+  .intro-prompt .intro-another { font-size: .95rem; }
+  .intro-options { gap: .4rem; }
+  .intro-options[data-field=expression] .mimo-choice { gap: .15rem; padding: .32rem .25rem; }
+  .intro-options .mimo-choice-description { font-size: .85rem; }
+}
+@media (min-width: 560px) and (max-height: 355px) {
+  .app-viewport .mimo-onboarding { --intro-gap: .5rem; }
+  .intro-speech[data-long=true] { font-size: .94rem; }
+  .intro-page { padding-block: .45rem 0; }
+  .intro-hint { margin-block: .2rem .45rem; }
+  .intro-options .mimo-choice { min-height: 3rem; padding-block: .2rem; }
+  .intro-actions .mimo-button { min-height: 44px; }
+  .intro-page .intro-draft { height: 5.5rem; }
 }

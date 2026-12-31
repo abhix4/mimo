@@ -7,6 +7,12 @@
   padding-block: clamp(5rem, 9vw, 9rem);
 }
 .guide-copy { padding-top: 1.4rem; }
+.guide-friend { width: min(61%, 14rem); margin-top: 2rem; }
+.guide-idea, .mimo-guide:has(details[open]) .guide-question { opacity: 0; }
+.mimo-guide:has(details[open]) .guide-idea { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-idea, .guide-question { transition: opacity .18s; }
+}
 .guide-questions details { border-bottom: 2px solid #143f4024; }
 .guide-questions summary {
   display: flex;
@@ -29,6 +35,7 @@
 @media (max-width: 760px) {
   .mimo-guide { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-block: 3.5rem; width: calc(100% - 44px); }
   .guide-copy { padding: 0; }
+  .guide-friend { display: none; }
   .guide-questions summary { padding-block: 1.25rem; }
   .guide-questions p { font-size: 1rem; }
 }

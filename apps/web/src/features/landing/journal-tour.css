@@ -20,6 +20,10 @@
   padding: clamp(4.75rem, 7.25vw, 7rem) min(2.5%, 40px);
 }
 .tour-chat { grid-template-areas: "art copy" "art action"; }
+.tour-insights {
+  grid-template-areas: "copy art" "passage art" "action art";
+  grid-template-rows: auto min-content auto;
+}
 .tour-copy { grid-area: copy; align-self: end; text-align: left; max-width: 25.5rem; }
 .tour-stickers, .tour-phones, .tour-themes { grid-area: art; }
 .journal-tour .tour-copy h2 {
@@ -46,6 +50,7 @@
   font: 800 1.025rem var(--mimo-font-body);
   color: var(--tour-ink);
   text-align: left;
+  scroll-margin-block: 1rem;
 }
 .tour-arrow svg {
   flex-shrink: 0;
@@ -66,6 +71,18 @@
   place-items: center;
   cursor: pointer;
 }
+/* Keep the native focus target as large as the illustrated choice. */
+.journal-tour input[type=radio] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  scroll-margin-block: 1rem;
+}
 .journal-tour label:has(:focus-visible), .journal-tour .tour-arrow:focus-visible {
   outline: 3px solid var(--tour-ink);
   outline-offset: 5px;
@@ -81,7 +98,7 @@
   border-radius: 6px 1rem 1rem 6px;
   color: var(--tour-ink);
   background: #fff8de;
-  box-shadow: inset 5px 0 #ffd253, 0 3px #ffeaa4;
+  box-shadow: inset 5px 0 var(--sticker-color), 0 3px #ffeaa4;
   line-height: 1.4;
 }
 .tour-sample strong {
@@ -116,11 +133,12 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: 22%;
+  background: var(--sticker-color);
 }
-.tour-stickers label[data-mood=happy] { background: var(--tour-lime); --tilt: -7deg; }
-.tour-stickers label[data-mood=curious] { background: var(--tour-blue); --tilt: 8deg; }
-.tour-stickers label[data-mood=playful] { background: var(--tour-purple); --tilt: 6deg; }
-.tour-stickers label[data-mood=love] { background: var(--tour-coral); --tilt: -5deg; }
+.tour-write [data-mood=happy] { --sticker-color: var(--tour-lime); --tilt: -7deg; }
+.tour-write [data-mood=curious] { --sticker-color: var(--tour-blue); --tilt: 8deg; }
+.tour-write [data-mood=playful] { --sticker-color: var(--tour-purple); --tilt: 6deg; }
+.tour-write [data-mood=love] { --sticker-color: var(--tour-coral); --tilt: -5deg; }
 .tour-stickers label > svg:first-of-type {
   position: absolute;
   width: 93%;
@@ -260,20 +278,28 @@
 }
 .tour-tones {
   grid-column: 1 / -1;
+  justify-self: center;
   display: flex;
   justify-content: center;
-  gap: clamp(1rem, 5cqi, 1.75rem);
+  gap: 2px;
   flex-wrap: wrap;
-  margin-top: .65rem;
-  font-size: 1rem;
+  margin-top: 1.25rem;
+  padding: 4px;
+  border-radius: 1.05rem;
+  font-size: clamp(.94rem, 4.7cqi, 1.05rem);
   font-weight: 800;
-  color: #64677a;
+  color: #4a5371;
+  background: #edf3fa;
 }
-.tour-tones label { border-radius: .3em; min-height: 44px; }
+.tour-tones label {
+  min-height: 44px;
+  padding-inline: 3.4cqi;
+  border-radius: .85rem;
+}
 .tour-tones label:has(:checked) {
   color: var(--tour-ink);
-  text-decoration: underline 4px var(--tour-lime);
-  text-underline-offset: .4em;
+  background: #a5e64a;
+  box-shadow: inset 0 -3px var(--tour-lime);
 }
 
 /* Each point opens real word matches from the sample journal. */
@@ -302,8 +328,11 @@
 .tour-themes label[data-theme=Movement] { right: 0; bottom: 0; background: var(--tour-blue); }
 .tour-themes label svg { width: 59%; height: auto; }
 .tour-themes label:has(:checked) { box-shadow: 0 0 0 4px white, 0 0 0 7px var(--tour-ink); }
-.tour-passages p { font-size: 1.05rem; min-height: 4.35em; }
-.tour-passages strong { margin-right: .35em; color: var(--tour-ink); }
+.tour-themes label:has(:focus-visible) { box-shadow: 0 0 0 4px white; outline-style: dashed; }
+.tour-passages { grid-area: passage; max-width: 25.5rem; }
+.tour-passages p { font-size: 1.05rem; min-height: 4.6em; }
+.tour-passages strong { display: block; margin-bottom: .25em; color: var(--tour-ink); }
+.tour-passages strong span { color: #60657a; font-size: .9em; }
 .tour-passages mark { background: #ffe675; color: var(--tour-ink); font-weight: 850; }
 @media (max-width: 985px) {
   .tour-spread { column-gap: 7%; padding-inline: 1.5%; }
@@ -316,22 +345,39 @@
     padding: 2.35rem 0;
     row-gap: 1.5rem;
   }
-  .tour-copy { text-align: center; margin-inline: auto; }
+  .tour-insights {
+    grid-template-areas: "copy" "art" "passage" "action";
+    grid-template-rows: auto;
+  }
+  .tour-copy, .tour-passages { text-align: center; margin-inline: auto; }
+  .tour-passages p { margin-top: 0; }
   .tour-arrow { margin: 0 auto; }
+  /* Keep the tap target still as the next entry's day changes. */
+  .tour-insights .tour-arrow { min-width: min(100%, 16.25rem); }
   .tour-sample { text-align: left; gap: .85rem; padding: .8rem 1rem; }
   .tour-stickers { width: min(75%, 17rem); margin-top: .65rem; }
   .tour-page-sticker { left: -4%; }
   .tour-themes { width: min(100%, 20rem); }
 }
+@media (max-width: 800px) and (max-height: 680px) {
+  .tour-spread { padding-block: 1.25rem; row-gap: 1rem; }
+  .tour-stickers { width: min(70%, 14rem); }
+  .tour-tones { margin-top: .65rem; }
+  .tour-themes { width: min(100%, 16.5rem); }
+  .tour-themes label { font-size: 5cqi; }
+  .tour-connections text { font-size: 15px; }
+}
 @media (max-width: 359px) {
   .tour-phones { width: calc(100% + 1.2rem); grid-template-columns: 47% 10% 43%; }
   .tour-journal { padding-inline: 2cqi 8cqi; }
   .tour-paper { padding-inline: 2.5cqi 4cqi; }
-  .tour-tones { font-size: .94rem; gap: .75em; }
+  .tour-tones label { padding-inline: 2cqi; }
+  .tour-passages p { min-height: 6.05em; }
 }
 @media (hover: hover) {
   .tour-arrow:hover { text-decoration: underline; text-underline-offset: .2em; }
   .tour-stickers label:hover > svg:first-of-type { scale: 1.05; rotate: 0deg; }
+  .tour-tones label:hover:not(:has(:checked)) { background: white; }
   .tour-themes label:hover svg { scale: 1.12; }
 }
 @media (prefers-reduced-motion: no-preference) {

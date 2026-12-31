@@ -112,9 +112,10 @@ function mountPile(field: HTMLDivElement) {
 
   function measure() {
     const rect = field.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
     const spacing = clamp(rect.width * .038, 30, 60);
     const nextRadius = spacing * .9;
+    // A transient collapsed viewport should not discard the pile on resize.
+    if (Math.min(rect.width, rect.height) < nextRadius * 2) return;
     const nextHeight = rect.height - nextRadius * .2;
     const resized = rect.width !== width || nextHeight !== height;
     if (resized) {
