@@ -5,6 +5,7 @@ import FriendsBanner from '../../components/FriendsBanner';
 import MimoWordmark, { MimoTitle } from '../../components/MimoWordmark';
 import Footer from '../../components/Footer';
 import JournalTour from './JournalTour';
+import PracticePage from './PracticePage';
 import MeadowVisit from './MeadowVisit';
 import MimoGuide from './MimoGuide';
 import JournalBunny from './JournalBunny';
@@ -45,6 +46,7 @@ function WelcomeNav() {
       <nav ref={menu} className="welcome-nav" aria-label="Main navigation">
         <div className="welcome-links" id="welcome-links" data-open={open} onClick={() => setOpen(false)}>
           <a href="#how-it-works">How it works</a>
+          <a href="#practice">Try a prompt</a>
           <a href="#meet-mimo">Meet Mimo</a>
           <a href="#faq">FAQ</a>
         </div>
@@ -87,6 +89,7 @@ export default function Landing() {
           </div>
         </section>
         <JournalTour />
+        <PracticePage />
         <MeadowVisit />
         <MimoGuide />
         <section className="join-journal" aria-labelledby="join-title">

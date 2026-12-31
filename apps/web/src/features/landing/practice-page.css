@@ -1,0 +1,177 @@
+/* An open notebook in the same park as the sample entry. */
+.practice-invite {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(4rem, 6.5vw, 7rem) 0;
+  background: #5dc4ff;
+  text-align: center;
+}
+.practice-park {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: url('practice-park.svg') bottom center / 100% 73% no-repeat;
+  z-index: -1;
+}
+.practice-park .cloud-left { top: 22%; left: 4%; width: 13%; }
+.practice-park .cloud-right { top: 31%; right: 6%; width: 10%; }
+.practice-bench {
+  width: min(19%, 22rem);
+  aspect-ratio: 5 / 3;
+  position: absolute;
+  bottom: 12%;
+  left: 3%;
+  background: url('practice-bench.svg') center bottom / contain no-repeat;
+}
+.practice-bench img { width: 29%; position: absolute; left: 19%; bottom: 87%; }
+.practice-park::after {
+  content: "";
+  position: absolute;
+  right: 1%;
+  bottom: 0;
+  width: min(22%, 25rem);
+  aspect-ratio: 2.4;
+  background: url('../../assets/banner-flowers.svg') center bottom / contain no-repeat;
+}
+.practice-journal {
+  --half-gap: clamp(.8rem, 1.25vw, 1.4rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  margin: auto;
+  width: min(58%, 52rem);
+  border: .68rem solid #0b68ce;
+  border-radius: 2.15rem;
+  background: #0b68ce;
+  box-shadow: 0 .5rem #084d9c, 0 1rem 1rem -.6rem #2a69254a;
+}
+.practice-journal::after {
+  content: "";
+  position: absolute;
+  width: 2rem;
+  height: 4rem;
+  top: -.1rem;
+  right: 2.6rem;
+  background: #ff4b68;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+}
+.practice-picture, .practice-writing {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background-color: white;
+  box-shadow: inset 0 -.4rem #dce9f5;
+}
+.practice-picture {
+  border-radius: 1.55rem .3rem .3rem 1.55rem;
+  background-color: #fffbee;
+  padding: 2rem 1.2rem;
+  gap: 1.4rem;
+  margin-right: 2px;
+}
+.practice-picture > div { width: 93%; }
+.practice-picture svg { width: 100%; }
+.practice-picture > span { font-weight: 850; color: #57647c; }
+.practice-binding {
+  position: absolute;
+  left: 45%;
+  translate: -50%;
+  inset-block: 0;
+  display: flex;
+  flex-flow: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.practice-binding span {
+  width: calc(var(--half-gap) * 2);
+  height: .65rem;
+  border-radius: 99px;
+  background: #ffc32e;
+  box-shadow: inset 0 -.2rem #ef901f, 0 .2rem #b5c7dc56;
+}
+.practice-journal button {
+  display: grid;
+  place-items: center;
+  background: white;
+  width: 3.25rem;
+  height: 3.25rem;
+  position: absolute;
+  border-radius: 50%;
+  top: 50%;
+  translate: 0 -50%;
+  color: #095696;
+  box-shadow: 0 .2rem #b6d7f3;
+}
+.practice-journal button:hover { color: white; background: #095696; box-shadow: none; }
+.prompt-prev { right: calc(100% + 2rem); }
+.prompt-next { left: calc(100% + 2rem); }
+.practice-writing {
+  padding: 4.6rem clamp(1.6rem, 2.4vw, 2.8rem) 2.85rem;
+  border-radius: .3rem 1.55rem 1.55rem .3rem;
+}
+.landing-page .practice-writing h2 {
+  display: grid;
+  align-content: center;
+  font: 590 clamp(1.55rem, 2.25vw, 2.1rem)/1.13 var(--mimo-font-display);
+  text-wrap: balance;
+  min-height: 4lh;
+  color: inherit;
+}
+.practice-writing a {
+  margin-top: 1.3rem;
+  padding: .8rem 1.5rem;
+  min-height: 44px;
+  border-radius: 1.15rem;
+  background: var(--welcome-blue);
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 850;
+  box-shadow: 0 .2rem #075db7;
+}
+.practice-writing a:hover { background: #065cab; }
+.practice-writing p {
+  color: #505d7c;
+  font-size: .96rem;
+  line-height: 1.4;
+  text-wrap: balance;
+  margin-top: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .practice-picture > div { animation: prompt-draw .3s ease-out; }
+}
+@keyframes prompt-draw { from { translate: 0 7%; rotate: -4deg; opacity: .4; } }
+@media (max-width: 69rem) {
+  .practice-journal { width: min(100% - 12rem, 42rem); }
+  .practice-bench { left: -1%; width: 15%; bottom: 4%; }
+}
+@media (max-width: 49rem) {
+  .practice-journal {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(88%, 25rem);
+    border-width: .5rem;
+    border-radius: 1.65rem;
+  }
+  .practice-binding { flex-direction: row; inset: 0 0 auto; translate: 0 -50%; }
+  .practice-binding span { width: .52rem; height: 1.35rem; }
+  .practice-journal::after { display: none; }
+  .practice-picture {
+    border-radius: 1.2rem 1.2rem 0 0;
+    margin: 0;
+    padding: 1.7rem 0 0;
+    gap: .35rem;
+    box-shadow: none;
+    background: white;
+  }
+  .practice-picture > div { width: min(43%, 10rem); }
+  .practice-picture > span { font-size: .9rem; }
+  .practice-journal button { top: min(14.6vw + 1.7rem, 5.7rem); width: 44px; height: 44px; background: #eaf7ff; box-shadow: none; }
+  .practice-journal button:hover { background: #095696; }
+  .prompt-prev { left: 5%; right: auto; }
+  .prompt-next { right: 5%; left: auto; }
+  .practice-writing { min-width: 0; padding: .6rem min(1.1rem, 6vw) 2.1rem; overflow-wrap: anywhere; border-radius: 0 0 1.2rem 1.2rem; }
+  .landing-page .practice-writing h2 { min-height: 3lh; font-size: clamp(1.45rem, 5.7vw, 1.85rem); }
+  .practice-writing a { margin-top: 1rem; padding: .75rem min(1.3rem, 5vw); }
+  .practice-writing p { font-size: .9rem; }
+  .practice-bench { display: none; }
+  .practice-park .friends-cloud { top: 8%; }
+}

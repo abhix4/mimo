@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { accessories } from '@wishper/contracts';
 import BunnyFace from '../../components/BunnyFace';
 import { Clover, Pip } from '../../components/FriendsBanner';
@@ -55,7 +53,7 @@ export default function MeadowVisit() {
     return () => clearTimeout(timer);
   }, [greeting]);
 
-  return <>
+  return (
     <section id="meet-mimo" className="visit-spread" aria-labelledby="visit-title">
       <div className="visit-copy">
         <h2 id="visit-title">Meet Mimo and friends</h2>
@@ -74,16 +72,5 @@ export default function MeadowVisit() {
         </div>
       </fieldset>
     </section>
-    <section className="practice-invite" aria-labelledby="practice-title">
-      <svg viewBox="165 187 303 273" className="practice-book" aria-hidden="true">
-        <Clover />
-        <path d="m177 259 21 8m13-31-14-21m213 19 23-22m1 52 23-7" strokeWidth="12" stroke="#ff9c00" strokeLinecap="round"/>
-      </svg>
-      <div>
-        <h2 id="practice-title">Try a page before you sign in</h2>
-        <p>Pick a tone for Mimo and try a writing prompt. Your practice entry won’t be saved.</p>
-      </div>
-      <Link to="/onboarding/preview">Preview setup <ArrowRight size={20} aria-hidden="true" /></Link>
-    </section>
-  </>;
+  );
 }
