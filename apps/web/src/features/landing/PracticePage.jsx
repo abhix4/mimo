@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import PromptArt from '../onboarding/PromptArt';
 import { practicePrompts } from '../onboarding/prompts';
 import crumb from '../../assets/crumb.svg';
@@ -18,8 +18,32 @@ function PageTurn({ previous = false, onTurn }) {
 }
 
 export default function PracticePage() {
-  const [index, setIndex] = useState(0);
+  const { state } = useLocation();
+  const writeLink = useRef(null);
+  // Browser Back returns to this history entry. Exit preview creates a new one.
+  const [returnIndex] = useState(() => {
+    const topic = (typeof window !== 'undefined' && window.history.state?.mimoPrompt) || state?.mimoPrompt;
+    return practicePrompts.findIndex(prompt => prompt.id === topic);
+  });
+  const [index, setIndex] = useState(Math.max(0, returnIndex));
   const { id, question } = practicePrompts[index];
+
+  useEffect(() => {
+    if (returnIndex < 0) return;
+    // Let the browser finish restoring the #practice anchor before focusing the link.
+    const frame = requestAnimationFrame(() => {
+      const link = writeLink.current;
+      link?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      link?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returnIndex]);
+
+  function rememberPrompt(event) {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    window.history.replaceState({ ...window.history.state, mimoPrompt: id }, '');
+  }
+
   function turn(direction) {
     setIndex(current => (current + direction + practicePrompts.length) % practicePrompts.length);
   }
@@ -46,7 +70,8 @@ export default function PracticePage() {
             <span className="sr-only">Prompt {index + 1} of {practicePrompts.length}. </span>
             {question}
           </h2>
-          <Link to={'/onboarding/preview?prompt=' + id} aria-describedby="practice-limit">Write about this</Link>
+          <Link ref={writeLink} onClick={rememberPrompt} to={'/onboarding/preview?prompt=' + id}
+            aria-describedby="practice-limit">Write about this</Link>
           <p id="practice-limit">Try it without signing in. This page won’t be saved.</p>
         </div>
       </article>

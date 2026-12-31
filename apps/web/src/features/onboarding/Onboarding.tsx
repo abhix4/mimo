@@ -225,7 +225,9 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
           ? <button type="button" className="intro-exit" ref={failed === 'signOut' ? retry : null} disabled={!!pending} onClick={signOut}>
             <LogOut size={18} aria-hidden="true" />{pending === 'signOut' ? 'Signing out…' : 'Sign out'}
           </button>
-          : <Link className="intro-exit" to="/"><X size={19} strokeWidth={2.5} aria-hidden="true" />Exit preview</Link>}
+          : <Link className="intro-exit" to="/" state={selected ? { mimoPrompt: selected.id } : null}>
+            <X size={19} strokeWidth={2.5} aria-hidden="true" />Exit preview
+          </Link>}
       </header>
       <button type="button" className="intro-greet" aria-label="Say hello to Mimo" data-greeting={greeting} onClick={() => setGreeting(true)}>
         {greeting && <JournalSticker name="heart" />}
