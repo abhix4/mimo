@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { speechInsertion, Transcript } from '../src/features/dictation/transcript.ts';
+import { elapsedTime, voiceLevels } from '../src/features/dictation/meter.ts';
+
+test('meter reflects the input level, including silence and short final packets', () => {
+  const samples = new Float32Array(1600);
+  assert.deepEqual(voiceLevels(samples), [0, 0]);
+  samples.fill(.01, 0, 800);
+  samples.fill(.14, 800);
+  const [soft, loud] = voiceLevels(samples);
+  assert.ok(soft > 0 && soft < loud && loud <= 1);
+  assert.deepEqual(voiceLevels(new Float32Array(99).fill(1)), [1]);
+});
+
+test('the dictation timer counts captured audio in minutes and seconds', () => {
+  assert.equal(elapsedTime(15999), '0:00');
+  assert.equal(elapsedTime(16000), '0:01');
+  assert.equal(elapsedTime(16000 * 62), '1:02');
+  assert.equal(elapsedTime(16000 * 675), '11:15');
+});
 
 test('streaming hypotheses replace only the uncertain words until the final pass', () => {
   const transcript = new Transcript();
@@ -48,10 +66,17 @@ for (const sampleRate of [16000, 44100, 48000]) {
       },
     });
     const mic = new Float32Array(sampleRate / 4).fill(0.5);
+    processor.port.onmessage({ data: 'pause' });
+    assert.equal(processor.process([[mic]]), true);
+    assert.equal(packets.length, 0);
+    processor.port.onmessage({ data: 'resume' });
     for (let start = 0; start < mic.length; start += 128) {
       processor.process([[mic.subarray(start, start + 128)]]);
     }
     assert.equal(packets.length, 2);
+    // Finishing while paused must drain the pre-pause tail exactly once.
+    processor.port.onmessage({ data: 'pause' });
+    processor.process([[new Float32Array(128)]]);
     processor.port.onmessage({ data: 'flush' });
     assert.equal(packets.pop(), 'finish');
     assert.deepEqual(packets.map(chunk => chunk.length), [1600, 1600, 800]);

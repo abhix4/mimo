@@ -4,21 +4,53 @@ import { Transcript, type SpeechEvent } from './transcript';
 
 const base = 'https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/';
 const files = {
-  'web/tinyasr.wasm': '/q9nT4W2b/gCQzl/PBDxA9Xu+S/64ndJBgHqRa8usOc=',
-  'models/en-ru-uk.tzf.gz': 'UhXU5skLnBGfEmeGLYODO6W26pwoxd9Ovv5CZeJvL1M=',
-  'models/silero_vad.onnx.gz': 'T0/QlPfQWoUtA3xcGQyR/SwLhwR/T3iNpjrXMi5/vBM=',
+  'web/tinyasr.wasm': { size: 885977, hash: '/q9nT4W2b/gCQzl/PBDxA9Xu+S/64ndJBgHqRa8usOc=' },
+  'models/en-ru-uk.tzf.gz': { size: 33400935, hash: 'UhXU5skLnBGfEmeGLYODO6W26pwoxd9Ovv5CZeJvL1M=' },
+  'models/silero_vad.onnx.gz': { size: 1936861, hash: 'T0/QlPfQWoUtA3xcGQyR/SwLhwR/T3iNpjrXMi5/vBM=' },
 };
+
+// The pinned byte counts work even when the CDN omits Content-Length.
+const total = Object.values(files).reduce((sum, file) => sum + file.size, 0);
+let loaded = 0;
+let lastPercent = -1;
+let downloading = false;
+function progress(bytes: number) {
+  loaded += bytes;
+  const percent = Math.floor(100 * loaded / total);
+  if (downloading && percent !== lastPercent) {
+    lastPercent = percent;
+    self.postMessage({ type: 'progress', percent });
+  }
+}
+
+async function download(url: string, size: number) {
+  downloading = true;
+  progress(0);
+  const response = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!response.ok || !response.body) throw new Error('Download failed');
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    bytes.set(value, offset);
+    offset += value.byteLength;
+    progress(value.byteLength);
+  }
+  if (offset !== size) throw new Error('Incomplete speech asset');
+  return bytes.buffer;
+}
 
 async function asset(path: keyof typeof files) {
   const url = base + path;
   // Private browsing and storage quotas can disable the optional cache.
   const cache = await self.caches?.open('mimo-dictation-v1').catch(() => undefined);
   const cached = await cache?.match(url).catch(() => undefined);
-  const response = cached ?? await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!response.ok) throw new Error('Download failed');
-  const bytes = await response.arrayBuffer();
+  const bytes = cached ? await cached.arrayBuffer() : await download(url, files[path].size);
+  if (cached) progress(bytes.byteLength);
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  if (btoa(String.fromCharCode(...hash)) !== files[path]) {
+  if (btoa(String.fromCharCode(...hash)) !== files[path].hash) {
     await cache?.delete(url);
     throw new Error('Invalid speech asset');
   }

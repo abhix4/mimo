@@ -100,7 +100,9 @@ flowchart LR
 
 ## Voice typing
 
-Place the cursor in a journal entry, on Home or in Talk. Select the microphone, allow access and speak in English. Words appear as you speak in the same field. Select **Stop** to edit them there, or use **Cancel dictation** or Escape to keep the original draft. Saving a journal or sending a message is a separate action.
+Place the cursor in a journal entry, on Home or in Talk. Select the microphone, allow access and speak in English. Words appear in the same field. The meter responds to your voice and the timer counts the audio captured.
+
+**Pause** mutes the microphone and freezes the timer. **Resume** continues the same draft. Select **Done** to finish and edit in place, or choose **×** or Escape to restore the original draft. Saving a journal or sending a message is a separate action.
 
 The first session downloads about 35 MB from [TinyASR on GitHub](https://github.com/dkaraush/tinyasr). The speech worker fetches the runtime and models from a pinned commit, checks their SHA-256 digests and caches the files when browser storage allows. Mimo processes audio on the device and discards it after transcription. The usual journal and chat storage rules apply to the text you choose to save or send.
 

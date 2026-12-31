@@ -1,9 +1,10 @@
-import { LoaderCircle, Mic, Square, X } from 'lucide-react';
+import { Check, Download, LoaderCircle, LockKeyhole, Mic, Pause, Play, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { Button } from '../../components/ui/mimo';
+import { Button, useReducedMotionPreference } from '../../components/ui/mimo';
 import { startCapture, type Phase } from './capture';
 import { speechInsertion } from './transcript';
+import { elapsedTime } from './meter';
 import './dictation.css';
 
 interface Target {
@@ -45,12 +46,7 @@ interface Props {
   onStart: () => Target;
 }
 
-const status = {
-  loading: 'Preparing voice typing…',
-  permission: 'Waiting for microphone…',
-  listening: 'Listening',
-  finishing: 'Finishing…',
-};
+const emptyMeter = { samples: 0, bars: Array<number>(80).fill(0) };
 
 // Keep errors clear of the microphone so a retry is always reachable.
 const notice = { id: 'dictation', position: 'top-center' } as const;
@@ -60,7 +56,9 @@ export default function DictationButton({ disabled, onStart }: Props) {
   const capture = useRef<ReturnType<typeof startCapture>>();
   const target = useRef<Target>();
   const active = phase !== 'ready';
-  const listening = phase === 'listening';
+  const [progress, setProgress] = useState<number>();
+  const [meter, setMeter] = useState(emptyMeter);
+  const reducedMotion = useReducedMotionPreference();
 
   function finish(insert = '') {
     capture.current?.dispose();
@@ -88,6 +86,8 @@ export default function DictationButton({ disabled, onStart }: Props) {
       toast.error('Voice typing needs a recent browser with microphone support over HTTPS.', notice);
       return;
     }
+    setProgress(undefined);
+    setMeter(emptyMeter);
     const field = onStart();
     target.current = field;
     let last = '';
@@ -103,6 +103,10 @@ export default function DictationButton({ disabled, onStart }: Props) {
     try {
       capture.current = startCapture({
         phase: setPhase,
+        progress: setProgress,
+        meter: (samples, levels) => setMeter(previous => ({
+          samples, bars: previous.bars.slice(levels.length).concat(levels),
+        })),
         text: update,
         done: speech => update(speech, true),
         error: message => { finish(last); toast.error(message, notice); },
@@ -113,19 +117,58 @@ export default function DictationButton({ disabled, onStart }: Props) {
     }
   }
 
-  const label = listening ? 'Stop dictation' : active ? 'Cancel dictation' : 'Dictate in English';
-  return <span className="dictation-control">
-    <Button variant="ghost" size="icon" className="dictation-trigger" disabled={disabled}
-      data-phase={phase} aria-label={label}
-      title={active ? label : 'Dictate in English on this device · 35 MB on first use'}
-      onClick={() => listening ? capture.current?.stop() : active ? finish() : start()}>
-      {listening ? <Square size={17} fill="currentColor" /> : active ? <X size={20} /> : <Mic size={21} />}
-    </Button>
-    {phase !== 'ready' && <span className="dictation-status">
-      {listening ? <span className="dictation-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-        : <LoaderCircle className="dictation-spinner" size={16} aria-hidden="true" />}
-      <span role="status">{status[phase]}</span>
-      {listening && <button type="button" aria-label="Cancel dictation" title="Cancel dictation" onClick={() => finish()}><X size={16} /></button>}
-    </span>}
-  </span>;
+  if (phase === 'ready') return <Button className="dictation-trigger" variant="ghost" size="icon"
+    aria-label="Dictate in English" title="Dictate in English on this device · 35 MB on first use"
+    disabled={disabled} onClick={start}>
+    <Mic size={21} strokeWidth={2.25} aria-hidden="true" />
+    <span>Dictate</span>
+  </Button>;
+
+  const paused = phase === 'paused';
+  const recording = paused || phase === 'listening';
+  const downloading = phase === 'loading' && progress != null && progress < 100;
+  const status = downloading ? 'Downloading English'
+    : phase === 'permission' ? 'Allow microphone access'
+    : phase === 'finishing' ? 'Finishing up…'
+    : 'Preparing voice typing…';
+
+  return <div className="dictation-session" data-phase={phase} role="group" aria-label="Voice typing">
+    {recording && <div className="dictation-heading">
+      <span className="dictation-state" role="status">{paused ? 'Paused' : 'Listening'}</span>
+      <span className="dictation-time" role="timer">{elapsedTime(meter.samples)}</span>
+      <span className="dictation-private"><LockKeyhole size={14} aria-hidden="true" />On device</span>
+    </div>}
+    <div className="dictation-tools">
+      <Button variant="ghost" size="icon" className="dictation-cancel" autoFocus
+        aria-label="Cancel dictation" title="Cancel dictation (Esc)" onClick={() => finish()}>
+        <X size={20} aria-hidden="true" />
+      </Button>
+      {recording ? <>
+        <div className="dictation-meter" aria-hidden="true">
+          {reducedMotion ? <Mic size={20} /> : meter.bars.map((level, index) =>
+            <i key={index} style={{ height: 4 + Math.round(level * 28), opacity: .3 + level * .7 }} />)}
+        </div>
+        <Button variant="ghost" size="icon" className="dictation-pause"
+          title={paused ? 'Resume dictation' : 'Pause dictation'}
+          aria-label={paused ? 'Resume dictation' : 'Pause dictation'}
+          onClick={() => capture.current?.setPaused(!paused)}>
+          {paused ? <Play size={18} fill="currentColor" aria-hidden="true" />
+            : <Pause size={18} fill="currentColor" aria-hidden="true" />}
+        </Button>
+        <Button className="dictation-done" size="small" title="Stop dictation"
+          onClick={() => capture.current?.stop()}>
+          <Check size={19} strokeWidth={3} aria-hidden="true" />Done
+        </Button>
+      </> : <div className="dictation-wait">
+        {downloading ? <Download size={20} aria-hidden="true" /> :
+          phase === 'permission' ? <Mic size={20} aria-hidden="true" /> :
+          <LoaderCircle className="dictation-spinner" size={20} aria-hidden="true" />}
+        <div>
+          <span role="status">{status}</span>
+          {downloading && <progress max={100} value={progress} aria-label="English model download" />}
+        </div>
+        {downloading && <span className="dictation-time">{progress}%</span>}
+      </div>}
+    </div>
+  </div>;
 }

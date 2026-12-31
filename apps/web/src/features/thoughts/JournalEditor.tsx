@@ -61,6 +61,7 @@ function journalTarget(editor: Editor, setDictating: Props['onDictatingChange'])
       word.textContent = insert;
       const decorations = DecorationSet.create(editor.state.doc, [Decoration.widget(at, word)]);
       editor.view.dispatch(editor.state.tr.setMeta(key, decorations));
+      word.scrollIntoView({ block: 'nearest' });
     },
     finish(insert: string) {
       editor.unregisterPlugin(key);

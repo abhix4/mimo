@@ -6,7 +6,13 @@ class DictationPCM extends AudioWorkletProcessor {
     this.samples = new Float32Array(1600);
     this.index = this.phase = this.count = this.sum = 0;
     this.finished = false;
-    this.port.onmessage = () => {
+    this.paused = false;
+    this.port.onmessage = ({ data }) => {
+      if (data === 'pause' || data === 'resume') {
+        this.paused = data === 'pause';
+        return;
+      }
+      if (data !== 'flush') return;
       this.finished = true;
       if (this.index) this.port.postMessage(this.samples.slice(0, this.index));
       this.port.postMessage('finish');
@@ -15,6 +21,7 @@ class DictationPCM extends AudioWorkletProcessor {
 
   process(inputs) {
     if (this.finished) return false;
+    if (this.paused) return true;
     const channel = inputs[0][0];
     if (!channel) return true;
     for (const sample of channel) {

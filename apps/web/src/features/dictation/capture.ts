@@ -1,8 +1,11 @@
 import workletUrl from './pcm.worklet.js?url&no-inline';
+import { voiceLevels } from './meter';
 
-export type Phase = 'ready' | 'loading' | 'permission' | 'listening' | 'finishing';
+export type Phase = 'ready' | 'loading' | 'permission' | 'listening' | 'paused' | 'finishing';
 interface Callbacks {
   phase: (step: Phase) => void;
+  progress: (percent: number) => void;
+  meter: (samples: number, levels: number[]) => void;
   text: (text: string) => void;
   done: (text: string) => void;
   error: (message: string) => void;
@@ -15,6 +18,8 @@ export function startCapture(ui: Callbacks) {
   let node: AudioWorkletNode | undefined;
   let disposed = false;
   let stopping = false;
+  let paused = false;
+  let samples = 0;
   let timer: number;
 
   function releaseMic() {
@@ -50,6 +55,14 @@ export function startCapture(ui: Callbacks) {
     timer = window.setTimeout(() => fail('Dictation took too long. Please try again.'), 30000);
   }
 
+  function setPaused(next: boolean) {
+    if (disposed || stopping || !stream) return;
+    paused = next;
+    stream.getAudioTracks().forEach(track => { track.enabled = !paused; });
+    node?.port.postMessage(paused ? 'pause' : 'resume');
+    ui.phase(paused ? 'paused' : 'listening');
+  }
+
   function visibilityChanged() {
     if (!document.hidden) return;
     if (node) stop();
@@ -70,7 +83,12 @@ export function startCapture(ui: Callbacks) {
       node = new AudioWorkletNode(context, 'dictation-pcm', { channelCount: 1, channelCountMode: 'explicit' });
       node.onprocessorerror = () => fail('Microphone interrupted. Please try again.');
       node.port.onmessage = ({ data }) => {
-        if (!disposed) worker.postMessage(data, data === 'finish' ? [] : [data.buffer]);
+        if (disposed) return;
+        if (data === 'finish') return worker.postMessage('finish');
+        if (paused && !stopping) return;
+        samples += data.length;
+        ui.meter(samples, voiceLevels(data));
+        worker.postMessage(data, [data.buffer]);
       };
       context.createMediaStreamSource(mic).connect(node).connect(context.destination);
       mic.getAudioTracks()[0].onended = stop;
@@ -89,7 +107,8 @@ export function startCapture(ui: Callbacks) {
     if (data.type === 'ready') {
       window.clearTimeout(timer);
       void listen();
-    } else if (data.type === 'text') ui.text(data.text);
+    } else if (data.type === 'progress') ui.progress(data.percent);
+    else if (data.type === 'text') ui.text(data.text);
     else if (data.type === 'done') {
       if (!data.text) return fail('No speech detected. Try speaking a little closer to the mic.');
       dispose();
@@ -108,5 +127,5 @@ export function startCapture(ui: Callbacks) {
       .then(() => { if (!disposed) worker.postMessage('init'); }).catch(unavailable);
   } catch { unavailable(); }
 
-  return { stop, dispose };
+  return { stop, setPaused, dispose };
 }

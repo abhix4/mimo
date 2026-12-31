@@ -149,28 +149,28 @@ export default function LittleWorld({ name = 'friend', liveConversation = false,
               inputs={{ typing: listening, pending: thinking, speaking: typing }}
               reducedMotion={reducedMotion}
             />
-            {!hasConversation && <span className="world-mascot-hint"><Heart size={15} aria-hidden="true" />{visiting ? 'Tap anyone to say hello' : 'Tap Mimo to say hello'}</span>}
+            {!hasConversation && !dictating && <span className="world-mascot-hint"><Heart size={15} aria-hidden="true" />{visiting ? 'Tap anyone to say hello' : 'Tap Mimo to say hello'}</span>}
           </button>
           {visiting && <MeadowFriends visiting={visiting} listening={listening} mimoReaction={reaction} onHello={() => mascot.current?.celebrate()} />}
           {reaction > 0 && <div className="world-heart-burst" aria-hidden="true" key={`hearts-${reaction}`}><Heart size={20} /><Sparkles size={22} /><Heart size={15} /></div>}
         </div>
       </section>
       <div className="world-thought-area">
-        <div className="world-quick-replies" role="group" aria-label="Suggested thoughts">
-          {!dictating && !thinking && !typing && !thought.trim() && page === pages.length - 1 && suggestions.map((suggestion, i) => (
+        {!dictating && <div className="world-quick-replies" role="group" aria-label="Suggested thoughts">
+          {!thinking && !typing && !thought.trim() && page === pages.length - 1 && suggestions.map((suggestion, i) => (
             <Button key={suggestion} variant="secondary" size="small" onClick={() => startDraft(suggestion)}>
               <AssetIcon name={i ? 'flower' : 'leaf'} size={23} />{suggestion}
             </Button>
           ))}
-        </div>
+        </div>}
         <form className="world-writing" onSubmit={shareThought}>
           <div className="message-composer">
-            <AssetIcon name={onWriteJournal ? 'writing' : 'talk'} size={27} />
+            {!dictating && <AssetIcon name={onWriteJournal ? 'writing' : 'talk'} size={27} />}
             <AutoResizeTextarea
               ref={composer}
               className="world-thought-field"
               label={onWriteJournal ? 'A thought for your journal or Mimo' : 'A thought to share with Mimo'}
-              placeholder={thinking ? 'You can keep writing while Mimo thinks…' : 'What’s on your mind?'}
+              placeholder={dictating ? 'Your words will appear here…' : thinking ? 'You can keep writing while Mimo thinks…' : 'What’s on your mind?'}
               name="world-thought" maxHeight={112} maxLength={2000} autoComplete="off"
               value={previewText ?? thought} readOnly={dictating} aria-describedby="world-composer-help"
               onChange={event => editThought(event.target.value)}
@@ -186,11 +186,11 @@ export default function LittleWorld({ name = 'friend', liveConversation = false,
               onStart={() => textareaTarget(composer.current!, setPreviewText, editThought)} />}
             {!onWriteJournal && <Button type="submit" size="icon" aria-label="Share a thought with Mimo" disabled={!thought.trim() || thinking}><ArrowUp size={21} /></Button>}
           </div>
-          {onWriteJournal && <div className="world-destinations">
-            <Button disabled={dictating} onClick={() => onWriteJournal(thought)}>
+          {onWriteJournal && !dictating && <div className="world-destinations">
+            <Button onClick={() => onWriteJournal(thought)}>
               <AssetIcon name="journal" size={24} />Write in journal
             </Button>
-            <Button disabled={dictating} variant="secondary" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" title={thought.trim() ? 'Send to Mimo (Ctrl or ⌘ + Enter)' : undefined}>
+            <Button variant="secondary" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" title={thought.trim() ? 'Send to Mimo (Ctrl or ⌘ + Enter)' : undefined}>
               <AssetIcon name="talk" size={24} />{thought.trim() ? 'Send to Mimo' : 'Talk to Mimo'}
             </Button>
           </div>}

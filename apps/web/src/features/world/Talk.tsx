@@ -152,8 +152,8 @@ export default function Talk() {
             {showWelcome && <div className="talk-intro">
               {companion}
               {choosing ? <ThinkingIndicator /> : <h2 className="talk-welcome">{question ? mimoCheckIns[question] : 'What’s on your mind?'}</h2>}
-              <Dropdown.Root>
-                <Dropdown.Trigger className="talk-prompt-trigger" disabled={dictating}>
+              {!dictating && <Dropdown.Root>
+                <Dropdown.Trigger className="talk-prompt-trigger">
                   Help me start <ChevronDown size={16} aria-hidden="true" />
                 </Dropdown.Trigger>
                 <Dropdown.Portal>
@@ -174,7 +174,7 @@ export default function Talk() {
                     </Dropdown.Item>)}
                   </Dropdown.Content>
                 </Dropdown.Portal>
-              </Dropdown.Root>
+              </Dropdown.Root>}
             </div>}
             {chat.hasMore && !chat.loading && <Button variant="secondary" size="small" className="talk-older" disabled={busy} onClick={loadOlder}>Older messages</Button>}
             {!chat.loading && chat.messages.map((message, i) => {
@@ -209,7 +209,7 @@ export default function Talk() {
           {awayFromLatest && <Button className="talk-latest" size="small" variant="secondary" onClick={scrollToLatest}><ArrowDown size={18} />Latest messages</Button>}
         </div>
         <form className="message-composer" onSubmit={submit}>
-          <AutoResizeTextarea ref={input} label="Message Mimo" name="message" placeholder="Message Mimo…" maxLength={2000} maxHeight={140} readOnly={chat.loading || dictating}
+          <AutoResizeTextarea ref={input} label="Message Mimo" name="message" placeholder={dictating ? 'Your words will appear here…' : 'Message Mimo…'} maxLength={2000} maxHeight={140} readOnly={chat.loading || dictating}
             value={previewText ?? draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
                 event.preventDefault();
@@ -218,7 +218,7 @@ export default function Talk() {
             }} />
           <DictationButton key={draftId} disabled={busy || draft.length >= 2000}
             onStart={() => textareaTarget(input.current!, setPreviewText, setDraft)} />
-          <Button type="submit" size="icon" aria-label="Send message" disabled={cannotSend}><ArrowUp size={22} /></Button>
+          {!dictating && <Button type="submit" size="icon" aria-label="Send message" disabled={cannotSend}><ArrowUp size={22} /></Button>}
         </form>
       </div>
     </main>

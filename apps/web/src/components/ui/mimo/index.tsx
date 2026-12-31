@@ -34,9 +34,22 @@ export const AutoResizeTextarea = forwardRef<HTMLTextAreaElement, AutoResizeText
   useLayoutEffect(() => {
     const textarea = element.current;
     if (!textarea) return;
-    textarea.style.height = 'auto';
-    textarea.style.height = `${Math.min(textarea.scrollHeight + 4, maxHeight)}px`;
-    textarea.style.overflowY = textarea.scrollHeight + 4 > maxHeight ? 'auto' : 'hidden';
+    function resize(field: HTMLTextAreaElement) {
+      field.style.height = 'auto';
+      const height = field.scrollHeight + 4;
+      field.style.height = `${Math.min(height, maxHeight)}px`;
+      field.style.overflowY = height > maxHeight ? 'auto' : 'hidden';
+    }
+    resize(textarea);
+    // The inline microphone controls can change wrapping without changing text.
+    let width = textarea.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (textarea.offsetWidth === width) return;
+      width = textarea.offsetWidth;
+      resize(textarea);
+    });
+    observer.observe(textarea);
+    return () => observer.disconnect();
   }, [value, maxHeight]);
   return <div className={`mimo-field ${className}`}><label htmlFor={fieldId}>{label}</label><textarea ref={element} id={fieldId} rows={1} value={value} {...props} /></div>;
 });
