@@ -1,4 +1,4 @@
-import BunnyFace from './BunnyFace';
+import BunnyFace, { type Mood } from './BunnyFace';
 import './friends-banner.css';
 
 function Balloons() {
@@ -23,7 +23,7 @@ function Balloons() {
 
 function Bear() {
   return <g>
-    <g transform="translate(-73 26) rotate(-3 449 151)">
+    <g transform="translate(-80 7) rotate(-3 449 151)">
       <rect x="359" y="68" width="152" height="38" rx="10" fill="#97e31b"/>
       <path fill="#ff343b" d="M390 106h127q9 0 9 9v24q0 6-9 6H390Z" />
       <path fill="#fff" d="M438 115h77q-6 8 0 20h-77Z" />
@@ -33,7 +33,7 @@ function Bear() {
       <path fill="#fff" d="M415 194h98q-6 12 0 24h-98Z" />
       <path fill="#ff474f" d="M460 207h15v30l-8-7-7 7Z"/>
     </g>
-    <g transform="translate(279 144) rotate(-9)">
+    <g transform="translate(274 134) rotate(-9)">
       <path fill="#c6642e" d="M-87 167C-92 36-53 19 0 19S92 72 82 155Z"/>
       <g fill="#c96633">
         <circle cx="-61" cy="-55" r="36"/><circle cx="60" cy="-55" r="36"/>
@@ -52,7 +52,7 @@ function Bear() {
 }
 
 function Koala() {
-  return <g transform="translate(776 186) rotate(7)">
+  return <g transform="translate(785 180) rotate(7)">
     <path fill="#84b7e9" d="M-86 182C-90 53-49 24 0 24s86 28 92 162Z" />
     {[-1, 1].map(side => <g key={side} transform={`scale(${side} 1) translate(86 -35)`}>
       <path fill="#b8d6f6" d="M-35-27C-21-56 20-57 27-40c24-2 40 29 28 44 8 20-11 40-29 40-9 19-45 15-55-2Z" />
@@ -70,12 +70,12 @@ function Koala() {
   </g>;
 }
 
-function Mimo() {
+function Mimo({ mood }: { mood: Mood }) {
   return <g className="friends-mimo">
     <path fill="#f79a66" d="M398 456c-2-135 63-212 146-212s138 76 154 212Z" />
     <ellipse fill="#fff0d5" cx="542" cy="396" rx="85" ry="98"/>
     <g transform="rotate(-8 530 209)">
-      <svg x="380" y="13" width="304" height="302"><BunnyFace mood="playful"/></svg>
+      <svg x="380" y="13" width="304" height="302"><BunnyFace mood={mood}/></svg>
     </g>
     <g transform="translate(642 319) rotate(35)">
       <rect x="-21" y="-109" width="42" height="200" rx="9" fill="#ffbf0f"/>
@@ -93,7 +93,7 @@ function Mimo() {
 }
 
 function Puppy() {
-  return <g transform="translate(161 299) rotate(-7)">
+  return <g transform="translate(156 277) rotate(-7)">
     <path fill="#fff9ec" d="M-75 181c0-133 41-159 72-159s88 26 98 153Z" />
     <path fill="#6a3724" d="M-51-55C-98-99-119-47-120 7c-1 37 39 28 55-7Z" />
     <path fill="#fff" d="M-84 13c0-59 28-94 83-94S84-47 84 6c0 43-35 65-84 65s-84-27-84-58Z"/>
@@ -118,7 +118,7 @@ function Puppy() {
 }
 
 function Clover() {
-  return <g transform="translate(317 346)">
+  return <g transform="translate(310 329)">
     <path d="M-99 117c-4-56 19-94 99-94s98 37 98 95" fill="#ff9e30"/>
     <g transform="rotate(6)">
       <path fill="#ffb343" d="M-97 6c-1-25 6-90 20-102q12-9 48 24 28-9 60-1 41-34 50-23c10 14 20 71 18 103-1 48-46 67-100 67S-97 54-97 6"/>
@@ -142,7 +142,7 @@ function Clover() {
 }
 
 function Pip() {
-  return <g transform="translate(775 355) rotate(-4)">
+  return <g className="friends-pip" transform="translate(776 347) rotate(-4)">
     <path d="M-111 95c-19-56-48-69-28-91 15-17 49 0 62 37 0 0 167 75 188 58Z" fill="#f5a912"/>
     <path fill="#ffcf24" d="M-94 124c-23-95-10-201 95-201 103 0 123 105 90 201Z"/>
     <path fill="#ffcf24" d="M-9-69Q-47-91-32-101q14-8 30 20 14-42 32-29 13 10-11 38Z"/>
@@ -156,7 +156,7 @@ function Pip() {
 }
 
 function Frog() {
-  return <g transform="translate(946 395) rotate(13)">
+  return <g transform="translate(948 387) rotate(13)">
     <path fill="#35df58" d="M-69 87C-82 48-88 11-69-20q-9-58 37-52 21 2 26 19 10-1 19 1 14-32 48-20 28 11 20 49 19 38-4 110Z"/>
     <g fill="#132d1c"><ellipse cx="-39" cy="-43" rx="12" ry="14"/><ellipse cx="46" cy="-43" rx="12" ry="14"/></g>
     <path d="M-20-12q19 25 46 0" stroke="#132d1c" strokeWidth="9" strokeLinecap="round" fill="none"/>
@@ -174,6 +174,7 @@ function Confetti() {
     <path d="M673 65l9-33 25 7-3 11-15-4-7 27q-5 16-21 8c-13-10 1-27 12-16Z" fill="#8047db" transform="rotate(-30 673 60)"/>
     <path d="M976 278q-13-21-4-34t26 9q14-31 31-19t-2 40c20 17-4 32-26 8q-15 25-31 9-5-6 6-13" fill="#ffa815" className="friends-wings"/>
     <path d="M997 254l5 25" stroke="#65300a" strokeLinecap="round" strokeWidth="11"/>
+    <path stroke="#633000" strokeWidth="4" strokeLinecap="round" d="M998 258q-8-17-15-16m15 16q3-21 11-23" fill="none" />
     <g fill="#fff459">
       <path d="M60 155q4 27 26 31-22 3-26 30-6-28-26-30 22-4 26-31M934 296q3 16 18 17-15 3-18 19-4-16-19-19 15-2 19-17"/>
       <circle cx="112" cy="57" r="8"/><circle cx="1062" cy="190" r="8"/>
@@ -182,20 +183,20 @@ function Confetti() {
 }
 
 /** Keep the whole group together even when the landscape extends to a wide screen. */
-export default function FriendsBanner() {
+export default function FriendsBanner({ mood = 'playful' }: { mood?: Mood }) {
   return <div className="friends-sky" aria-hidden="true">
     <div className="friends-cloud cloud-left" />
     <div className="friends-cloud cloud-right" />
     <div className="friends-stage">
       <svg viewBox="0 0 1080 440" className="friends-portrait" preserveAspectRatio="xMidYMax meet">
         <Balloons />
-        <Bear />
-        <Koala />
-        <Mimo />
-        <Puppy />
-        <Clover />
-        <Frog />
-        <Pip />
+        <g className="friends-bear"><Bear /></g>
+        <g className="friends-koala"><Koala /></g>
+        <Mimo mood={mood} />
+        <g className="friends-puppy"><Puppy /></g>
+        <g className="friends-clover"><Clover /></g>
+        <g className="friends-frog"><Frog /></g>
+        <g className="friends-duck"><Pip /></g>
         <Confetti />
       </svg>
     </div>

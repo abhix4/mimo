@@ -5,7 +5,6 @@ import { genderOptions } from '@wishper/contracts';
 import JournalSticker from './JournalSticker';
 import MimoWordmark from '../../components/MimoWordmark';
 import FriendsBanner from '../../components/FriendsBanner';
-import BunnyFace from '../../components/BunnyFace';
 import { Button, Choice, TextField } from '../../components/ui/mimo';
 import { canContinue, createInitialState, fields, finalStep, isValidAge, onboardingReducer, type Answers } from './state';
 import './onboarding.css';
@@ -96,16 +95,16 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
       speech: 'Hi, I’m Mimo!', face: 'happy', options: null,
     },
     reason: {
-      title: 'What brings you here?', hint: 'Pick what matters most today.',
+      title: 'What brings you here?', hint: 'I’ll use this to pick your first journal prompt.',
       speech: name ? `Nice to meet you, ${name}!` : 'Nice to meet you!', face: 'curious', options: reasons,
     },
     expression: {
-      title: 'How do you like to reflect?', hint: 'Choose what feels most natural.',
+      title: 'How do you like to reflect?', hint: 'Think of a day you’d like to remember.',
       speech: 'I’m all ears.', face: 'calm', options: expressions,
     },
     tone: {
-      title: 'How should I talk with you?', hint: 'Pick a tone to see a sample reply.',
-      speech: tone?.sample ?? 'Let’s try a few ways to chat.', face: tone?.face ?? 'curious', options: tones,
+      title: 'How should I sound?', hint: 'Pick a tone to see an example.',
+      speech: tone?.sample ?? 'How was your day?', face: tone?.face ?? 'curious', options: tones,
     },
     welcome: {
       title: name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
@@ -119,6 +118,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   } as const;
   const current = questions[writing ? 'draft' : finished ? 'welcome' : field];
   const reaction = current.face === 'love' ? 'playful' : 'love';
+  const face = pending ? 'calm' : greeting ? reaction : current.face;
 
   useEffect(() => {
     if (!greeting) return;
@@ -183,9 +183,10 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     dispatch({ type: 'next' });
   }
 
-  return <main className="mimo-ui mimo-onboarding" ref={scroll}>
+  return <main className="mimo-ui mimo-onboarding" ref={scroll}
+    data-step={writing ? 'draft' : finished ? 'welcome' : field} data-tone={field === 'tone' ? tone?.value : undefined}>
     <div className="intro-banner">
-      <FriendsBanner />
+      <FriendsBanner mood={face} />
       <header className="intro-header">
         <span className="intro-brand"><MimoWordmark /></span>
         {onSignOut
@@ -194,15 +195,15 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
           </button>
           : <Link className="intro-exit" to="/"><X size={19} strokeWidth={2.5} aria-hidden="true" />Exit preview</Link>}
       </header>
+      <button type="button" className="intro-greet" aria-label="Say hello to Mimo" data-greeting={greeting} onClick={() => setGreeting(true)}>
+        {greeting && <JournalSticker name="heart" />}
+      </button>
     </div>
     <div className="intro-stage">
       <aside className="intro-companion" aria-label="Your AI companion Mimo">
         <div role="status" aria-atomic="true">
           <p key={current.speech} className="intro-speech" data-long={current.speech.length > 36}>{current.speech}</p>
         </div>
-        <button type="button" aria-label="Say hello to Mimo" data-greeting={greeting} onClick={() => setGreeting(true)}>
-          <BunnyFace key={`${current.face}-${greeting}`} mood={pending ? 'calm' : greeting ? reaction : current.face} />
-        </button>
       </aside>
       <form className="intro-page" onSubmit={handleSubmit} aria-labelledby="mimo-question-title" aria-busy={!!pending}>
         {finished
@@ -224,7 +225,9 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
           </div>}
         <section key={writing ? 'draft' : step} className="intro-question" data-direction={state.direction}>
           <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{current.title}</h1>
-          <p className="intro-hint">{current.hint}</p>
+          <p className="intro-hint">
+            {field === 'tone' && tone ? <>I’ll use a <strong>{tone.value}</strong> tone.</> : current.hint}
+          </p>
           {field === 'name' && <ProfileFields answers={answers} answer={answer} />}
           {current.options && <fieldset className="intro-options" data-field={field}>
             <legend className="sr-only">{current.title}</legend>

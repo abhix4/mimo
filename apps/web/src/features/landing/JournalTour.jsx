@@ -48,11 +48,25 @@ function Doodles({ mood }) {
   </svg>;
 }
 
+function SampleSticker({ mood }) {
+  return <span key={mood} className="tour-stamp" role="img" aria-label={mood + ' bunny sticker'}>
+    <BunnyFace mood={mood} />
+    <Doodles mood={mood} />
+  </span>;
+}
+
 function JournalExample({ sticker, onChoose }) {
   return <section id="how-it-works" className="tour-write tour-spread" aria-labelledby="tour-write-title">
     <div className="tour-copy">
       <h2 id="tour-write-title">A sticker for every mood</h2>
-      <p>Write a few words about your day. Pick a sticker to see how it looks on the sample entry.</p>
+      <p>A few words are enough to start. Pick a sticker for this sample entry.</p>
+      <div className="tour-sample" aria-live="polite" aria-atomic="true">
+        <SampleSticker mood={sticker} />
+        <div>
+          <strong>{entries[0].title}</strong>
+          <p>{entries[0].content}</p>
+        </div>
+      </div>
     </div>
     <fieldset className="tour-stickers">
       <legend className="sr-only">Choose a sticker for the sample entry</legend>
@@ -64,7 +78,7 @@ function JournalExample({ sticker, onChoose }) {
         {sticker === mood && <Check className="tour-selected" aria-hidden="true" />}
       </label>)}
     </fieldset>
-    <a className="tour-arrow" href="#talk" aria-label="See your sticker in the sample journal"><ArrowRight /></a>
+    <a className="tour-arrow" href="#talk"><ArrowRight aria-hidden="true" />See the sample chat</a>
   </section>;
 }
 
@@ -73,7 +87,7 @@ function ChatExample({ sticker }) {
   return <section id="talk" className="tour-chat tour-spread" aria-labelledby="tour-chat-title">
     <div className="tour-copy">
       <h2 id="tour-chat-title">Talk it through with Mimo</h2>
-      <p>Your AI companion can draw on your journal entries when you chat. Try a different tone for Mimo’s reply.</p>
+      <p>Mimo can bring up details from your journal when you chat. Try a different tone for this reply about the walk home.</p>
     </div>
     <div className="tour-phones">
       <article className="tour-screen tour-journal" aria-label="Sample journal entry">
@@ -83,19 +97,19 @@ function ChatExample({ sticker }) {
           <h3>{entries[0].title}</h3>
           <p>{entries[0].content}</p>
         </div>
-        <div className="tour-page-sticker" data-mood={sticker} role="img" aria-label={sticker + ' bunny sticker'}>
-          <BunnyFace mood={sticker} />
+        <div className="tour-page-sticker" data-mood={sticker}>
+          <SampleSticker mood={sticker} />
         </div>
       </article>
       <article className="tour-screen tour-dialogue" aria-label="Sample conversation">
-        <div className="tour-app-title">Mimo</div>
+        <div className="tour-app-title"><BunnyFace mood="happy" />Mimo</div>
         <p className="tour-you"><span className="sr-only">You wrote, </span>I loved my walk home.</p>
         <div className="tour-replies" aria-live="polite" aria-atomic="true">
           {replies.map(option => <p key={option.tone} className="tour-mimo" aria-hidden={option !== reply}>
             <span className="sr-only">Mimo replies, </span>{option.text}
           </p>)}
         </div>
-        <div className="tour-chat-bunny" aria-hidden="true">
+        <div className="tour-chat-bunny" key={reply.tone} aria-hidden="true">
           <svg viewBox="0 0 236 84" fill="#ffb07f">
             <ellipse cx="118" cy="74" rx="49" ry="7" fill="#86c82a" />
             <rect x="83" y="4" width="70" height="64" rx="25" />
@@ -119,7 +133,7 @@ function ChatExample({ sticker }) {
         </label>)}
       </fieldset>
     </div>
-    <a className="tour-arrow" href="#insights" aria-label="Explore journal insights"><ArrowRight /></a>
+    <a className="tour-arrow" href="#insights"><ArrowRight aria-hidden="true" />Explore journal insights</a>
   </section>;
 }
 
@@ -127,6 +141,7 @@ function InsightsExample() {
   const [theme, setTheme] = useState(themes.find(option => option.label === 'Nature') ?? themes[0]);
   const [index, setIndex] = useState(0);
   const { entry, text, match } = theme.passages[index];
+  const nextIndex = (index + 1) % theme.passages.length;
   return <section id="insights" className="tour-insights tour-spread" aria-labelledby="tour-insights-title">
     <div className="tour-copy">
       <h2 id="tour-insights-title">Spot familiar themes</h2>
@@ -150,8 +165,9 @@ function InsightsExample() {
         </label>;
       })}
     </fieldset>
-    <button type="button" className="tour-arrow" aria-label={'Read the next entry about ' + theme.label}
-      onClick={() => setIndex(current => (current + 1) % theme.passages.length)}><ArrowRight /></button>
+    <button type="button" className="tour-arrow" onClick={() => setIndex(nextIndex)}>
+      <ArrowRight aria-hidden="true" />Read {theme.passages[nextIndex].entry.day}’s entry
+    </button>
   </section>;
 }
 

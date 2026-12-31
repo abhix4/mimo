@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FriendsBanner from '../../components/FriendsBanner';
-import MimoWordmark from '../../components/MimoWordmark';
+import MimoWordmark, { MimoTitle } from '../../components/MimoWordmark';
 import Footer from '../../components/Footer';
 import JournalTour from './JournalTour';
 import MeadowVisit from './MeadowVisit';
@@ -69,9 +69,9 @@ export default function Landing() {
           </div>
           <div className="welcome-copy">
             <JournalBunny />
-            <h1 id="welcome-heading" tabIndex={-1}>Mimo</h1>
+            <h1 id="welcome-heading" tabIndex={-1}><span className="sr-only">Mimo</span><MimoTitle /></h1>
             <h2>Your AI journaling companion</h2>
-            <p>Write about your day, talk it through with Mimo, and discover patterns in your journal over time.</p>
+            <p>Write a few lines about your day. Mimo can talk it through with you and help you spot patterns over time.</p>
             <div className="welcome-actions">
               <Login showInvitation={false} />
               <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>

@@ -72,7 +72,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   font-weight: 850;
   border-radius: 8px;
 }
-.welcome-links a:hover { text-decoration: underline; text-underline-offset: .36em; text-decoration-thickness: 2px; }
+.welcome-links a:hover { text-decoration: underline wavy white 2px; text-underline-offset: .36em; }
 .welcome-toggle { display: none; }
 .welcome-bar .landing-sign-in { justify-self: end; }
 .welcome-bar .landing-sign-in button, .welcome-toggle {
@@ -98,11 +98,12 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   padding-inline: 5%;
 }
 .app-viewport .welcome-copy #welcome-heading {
-  margin: clamp(12px, 1.65svh, 24px) 0 0;
+  margin: clamp(16px, 2.3svh, 24px) 0 0;
   font: 700 clamp(4rem, min(7.25vw, 10svh), 6rem)/1 var(--mimo-font-display);
   color: #1398f3;
   letter-spacing: -.028em;
 }
+.mimo-title { display: block; width: 2.62em; overflow: visible; }
 .app-viewport .welcome-copy h2 {
   color: var(--welcome-ink);
   font: 650 clamp(1.65rem, min(3.05vw, 4.2svh), 2.5rem)/1.12 var(--mimo-font-display);
@@ -113,7 +114,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
 .welcome-copy > p {
   color: #555f78;
   margin: clamp(.75rem, 1.7svh, 1.4rem) 0 0;
-  max-width: 32em;
+  max-width: 31em;
   font-size: clamp(1.06rem, 1.43vw, 1.25rem);
   font-weight: 600;
   line-height: 1.45;

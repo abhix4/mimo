@@ -4,7 +4,7 @@
   --mimo-muted: #536181;
   --intro-purple: #7041e4;
   --intro-sky: #35acff;
-  --intro-border: #dfe6f4;
+  --intro-border: #d8e2f2;
   --intro-gap: clamp(1.25rem, 3svh, 2.25rem);
   background: white;
   color: var(--mimo-ink);
@@ -27,7 +27,8 @@
   gap: 1rem;
   padding-top: max(clamp(1.25rem, 3.6svh, 2.5rem), env(safe-area-inset-top));
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  pointer-events: none;
 }
 .intro-brand svg { color: white; }
 .intro-brand {
@@ -36,6 +37,7 @@
   font: 700 clamp(2.3rem, 3.35vw, 3.15rem)/1 var(--mimo-font-display);
 }
 .mimo-onboarding .intro-exit {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -50,53 +52,75 @@
 }
 .intro-exit:hover { transform: translateY(-2px); background: #ebf8ff; }
 .intro-exit:active { transform: translateY(1px); }
+.intro-greet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50%;
+  width: min(30%, 15rem);
+  height: calc(100% - var(--friends-cap));
+  border-radius: 45%;
+  z-index: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+.intro-greet svg {
+  position: absolute;
+  width: 23%;
+  height: auto;
+  top: 12%;
+  left: -3%;
+  filter: drop-shadow(0 2px white);
+  rotate: -10deg;
+}
 .intro-stage {
-  --avatar: clamp(6rem, 13svh, 8rem);
-  --avatar-gap: 1.25rem;
   position: relative;
   width: min(100% - 2.5rem, 34rem);
   margin-inline: auto;
-  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 .intro-companion {
-  display: flex;
-  align-items: center;
-  padding: .9rem 0 0 calc(var(--avatar) + var(--avatar-gap));
-  min-height: 2.75rem;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: -.9rem auto 0;
+  background: var(--speech-background, #e3f5ff);
+  color: var(--speech-color, #056ec6);
+  border: .32rem solid white;
+  padding: .69rem 1.45rem;
+  border-radius: 1.55rem;
+  text-align: center;
 }
-.intro-companion button {
+.intro-companion::before {
+  content: "";
   position: absolute;
-  top: calc(-.32 * var(--avatar));
-  left: -.32rem;
-  width: var(--avatar);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  padding: calc(var(--avatar) * .08);
-  border-radius: 29%;
-  background: #7546ed;
-  border: .36rem solid white;
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .2s var(--mimo-ease), background .2s;
+  width: 1.2rem;
+  height: 1.2rem;
+  background: inherit;
+  border: solid white;
+  border-width: .32rem 0 0 .32rem;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
-.intro-companion button svg { width: 100%; height: auto; }
-.intro-companion button:hover { transform: rotate(-5deg); }
-.intro-companion button:active { transform: scale(.92); }
-.intro-companion button[data-greeting=true] { background: #ffc2d4; }
+.mimo-onboarding[data-tone=gentle] { --speech-color: #ad284c; --speech-background: #ffe5ec; --answer-border: #da3764; }
+.mimo-onboarding[data-tone=playful] { --speech-color: #8c5105; --speech-background: #fff0c5; --answer-border: #d87908; }
+.mimo-onboarding[data-tone=thoughtful] { --speech-color: #6335cb; --speech-background: #efe7ff; --answer-border: #8458ef; }
 .intro-speech {
-  font: 650 clamp(1.25rem, 2.7svh, 1.45rem)/1.15 var(--mimo-font-display);
-  color: #0871cc;
+  font: 650 clamp(1.3rem, 2.9svh, 1.65rem)/1.15 var(--mimo-font-display);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .intro-speech[data-long=true] { font-size: 1.125rem; }
+.intro-page { display: flex; flex-direction: column; }
 .intro-progress, .intro-complete {
   display: flex;
   align-items: center;
   gap: .85rem;
   min-height: 44px;
-  margin-left: calc(var(--avatar) + var(--avatar-gap));
+  order: 1;
+  justify-content: center;
+  margin-top: var(--intro-gap);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: .95rem;
@@ -117,7 +141,7 @@
 }
 .intro-page .intro-progress button { min-width: 44px; padding: 0; }
 .intro-page :is(.intro-progress, .intro-complete) button:hover { background: #ebf6ff; }
-.intro-steps { flex: 1; display: flex; gap: .375rem; }
+.intro-steps { width: min(40%, 10rem); display: flex; gap: .375rem; }
 .intro-steps span {
   flex: 1;
   height: .55rem;
@@ -135,19 +159,23 @@
   transition: transform 320ms var(--mimo-ease);
 }
 .intro-steps [data-active=true]::before { transform: translateX(0); }
-.intro-complete { justify-content: space-between; }
+.intro-complete { gap: 1.25rem; }
 .intro-complete span { display: flex; align-items: center; gap: .35rem; color: #298331; }
 .intro-question { margin-block: var(--intro-gap); }
+.mimo-onboarding[data-step=name] .intro-question { margin-block: clamp(1rem, 4svh, 3rem); }
+.intro-question :is(h1, .intro-hint) { text-align: center; }
 .app-viewport .intro-page h1 {
   margin: 0;
-  font: 650 clamp(2.15rem, 5svh, 2.85rem)/1.08 var(--mimo-font-display);
+  font: 650 clamp(2.15rem, 5svh, 2.8rem)/1.08 var(--mimo-font-display);
   letter-spacing: -.022em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   outline: none;
   color: var(--mimo-ink);
 }
+.intro-hint strong { color: var(--speech-color); }
 .intro-hint {
+  text-wrap: balance;
   color: var(--mimo-muted);
   margin: .6rem 0 var(--intro-gap);
   font-size: 1.1rem;
@@ -240,12 +268,13 @@
 .intro-options .mimo-choice-description { font-weight: 650; font-size: .95rem; line-height: 1.3; }
 .intro-options .mimo-choice:focus-within:not(:has(:focus-visible)) { outline: none; }
 .intro-options .mimo-choice:hover { background: #f7fbff; border-color: #8fc6fc; }
-.intro-options .mimo-choice.is-selected { border-color: #229eff; background: #edf8ff; }
+.intro-options .mimo-choice.is-selected { border-color: var(--answer-border, #229eff); background: var(--speech-background, #edf8ff); }
 .intro-options .mimo-choice.is-selected .mimo-choice-check {
-  background: #1273dd;
-  border-color: #1273dd;
+  background: var(--speech-color, #1273dd);
+  border-color: var(--speech-color, #1273dd);
   color: white;
 }
+.intro-options[data-field=tone] .mimo-choice.is-selected .mimo-choice-icon { background: white; }
 .intro-options .mimo-choice.is-selected .mimo-choice-icon { transform: scale(1.045) rotate(-7deg); }
 .intro-options[data-field=expression] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .intro-options[data-field=expression] .mimo-choice {
@@ -268,14 +297,14 @@
   line-height: 1.35;
 }
 .intro-prompt svg { flex-shrink: 0; }
-.intro-actions { display: flex; align-items: center; gap: 1.1rem; padding-top: .5rem; }
+.intro-actions { display: flex; justify-content: center; align-items: center; gap: 2rem; padding-top: .5rem; }
 .intro-actions .mimo-button {
   font: 850 1.12rem/1.2 var(--mimo-font-body);
   padding: .75rem 1rem;
   min-height: 3.5rem;
 }
 .intro-actions .mimo-button--primary {
-  flex: 1;
+  min-width: min(60%, 14rem);
   background: var(--intro-purple);
   border-color: transparent;
   color: white;
@@ -291,21 +320,29 @@
 .intro-actions .mimo-button--ghost { padding-inline: .7rem; color: #435378; }
 .intro-actions .mimo-button--ghost:hover:not(:disabled) { background: #eff5ff; }
 @media (prefers-reduced-motion: no-preference) {
+  .intro-banner:has(.intro-greet:hover) .friends-mimo { scale: 1.03; }
   .intro-speech { animation: intro-speech-in 275ms var(--mimo-ease) backwards; }
-  .intro-companion button svg { animation: intro-greet 380ms var(--mimo-ease); }
+  .intro-greet svg { animation: intro-greet 1.2s var(--mimo-ease) both; }
+  .intro-banner .friends-mimo { transition: scale .25s var(--mimo-ease); }
   .intro-question { animation: intro-question-in 300ms var(--mimo-ease) backwards; }
   .intro-question[data-direction="-1"] { --slide: -1rem; }
-  @keyframes intro-greet { 45% { transform: translateY(-6%) rotate(7deg); } }
+  @keyframes intro-greet {
+    from { opacity: 0; transform: translateY(85%) scale(.35); }
+    25%, 65% { opacity: 1; transform: translateY(15%) rotate(-8deg); }
+    to { opacity: 0; transform: translateY(-70%); }
+  }
   @keyframes intro-speech-in { from { opacity: 0; transform: translateY(.35rem); } }
   @keyframes intro-question-in { from { opacity: .25; transform: translateX(var(--slide, 1rem)); } }
 }
 
-@media (max-height: 800px), (max-width: 620px) {
+@media (min-width: 621px) and (min-height: 841px) {
+  .mimo-onboarding[data-step=name] .intro-page h1 { font-size: clamp(2.8rem, 5.35svh, 3.05rem); }
+}
+@media (max-height: 840px), (max-width: 620px) {
   .app-viewport .mimo-onboarding { --intro-gap: 1.1rem; }
   .intro-banner { height: clamp(9.5rem, 28svh, 16rem); }
   .intro-header { padding-top: max(1rem, env(safe-area-inset-top)); }
-  .intro-stage { --avatar: 5.75rem; }
-  .intro-companion { padding-top: .65rem; min-height: 2rem; }
+  .intro-companion { padding: .55rem 1.2rem; }
   .app-viewport .intro-page h1 { font-size: 2.1rem; }
   .intro-hint { margin-block: .5rem 1rem; font-size: 1rem; }
   .intro-options { gap: .6rem; }
@@ -325,7 +362,7 @@
   .intro-header { width: calc(100% - 2.5rem); }
   .intro-brand { font-size: 2rem; }
   .mimo-onboarding .intro-exit { font-size: .95rem; padding: .55rem 1rem; min-height: 44px; }
-  .intro-stage { --avatar: 5.1rem; --avatar-gap: .8rem; width: min(100% - 2.5rem, 28rem); }
+  .intro-stage { width: min(100% - 2.5rem, 28rem); }
   .intro-speech { font-size: 1.15rem; }
   .intro-progress, .intro-complete { gap: .55rem; font-size: .9rem; }
   .intro-steps { gap: .25rem; }
@@ -344,12 +381,14 @@
 }
 @media (max-width: 620px) and (min-height: 815px) {
   .app-viewport .mimo-onboarding { --intro-gap: 1.5rem; }
-  .intro-stage { --avatar: 5.8rem; }
+  .intro-banner { height: min(30svh, 17rem); }
+  .app-viewport .mimo-onboarding .intro-page .intro-name input[name] { min-height: 4rem; }
   .intro-hint { margin-block: .65rem 1.25rem; }
   .intro-options .mimo-choice { min-height: 4.2rem; }
 }
 @media (max-width: 450px) {
-  .intro-companion:has(+ .intro-page [data-field=tone]) { min-height: 3.35rem; }
+  .mimo-onboarding[data-step=tone] .intro-companion { display: grid; place-items: center; min-height: 4.35rem; }
+  .intro-actions .mimo-button--primary { min-width: 54%; }
   .intro-actions[data-finished=true] { flex-direction: column-reverse; gap: .35rem; }
   .intro-actions[data-finished=true] .mimo-button { width: 100%; }
   .intro-actions[data-finished=true] .mimo-button--ghost { min-height: 44px; }
@@ -358,12 +397,13 @@
   .app-viewport .mimo-onboarding { --intro-gap: .75rem; }
   .intro-banner { height: clamp(8rem, 24svh, 12rem); }
   .intro-header { padding-top: max(.5rem, env(safe-area-inset-top)); }
-  .intro-stage { --avatar: 4.2rem; --avatar-gap: .8rem; padding-bottom: 1.25rem; }
+  .intro-stage { padding-bottom: 1.25rem; }
   .intro-hint { margin-block: .35rem .75rem; }
   .intro-options .mimo-choice { gap: .5rem; min-height: 3.25rem; padding-block: .3rem; }
   .intro-options .mimo-choice-title { font-size: .98rem; }
   .intro-options .mimo-choice-icon { width: 36px; height: 36px; }
   .intro-options[data-field=expression] .mimo-choice { padding: .45rem .25rem; }
+  .intro-companion { padding: .36rem .9rem; margin-top: -.5rem; }
   .intro-actions .mimo-button { min-height: 46px; font-size: 1rem; }
   .intro-actions .mimo-button--ghost { padding-inline: .25rem; }
 }
@@ -380,4 +420,5 @@
   .intro-actions { padding-top: 0; }
   .intro-hint { margin-bottom: .5rem; }
   .intro-options { gap: .45rem; }
+  .intro-options[data-field=expression] .mimo-choice { padding-block: .3rem; }
 }

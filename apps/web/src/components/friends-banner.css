@@ -1,5 +1,6 @@
 .friends-sky {
   background: #35adff;
+  container-type: size;
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -7,7 +8,6 @@
 }
 .friends-stage { position: absolute; z-index: 1; inset: var(--friends-cap, 0px) 0 0; }
 .friends-portrait { position: absolute; width: 100%; height: 100%; left: 0; bottom: 0; overflow: visible; }
-.friends-sky { container-type: size; }
 .friends-sky::before, .friends-sky::after {
   content: "";
   position: absolute;
@@ -15,10 +15,10 @@
   left: 0;
   width: max(24%, 50cqw - 69cqh);
   height: 33%;
-  background: url('../assets/banner-flowers.svg') 18% bottom / min(62%, 40cqh) auto no-repeat,
+  background: url('../assets/banner-flowers.svg') 18% bottom / min(65%, 43cqh) auto no-repeat,
     url('../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
 }
-.friends-sky::after { transform: scaleX(-1); left: auto; right: 0; height: 31%; }
+.friends-sky::after { transform: scaleX(-1); left: auto; right: 0; height: 28%; background-size: min(53%, 39cqh) auto, 100% 100%; }
 .friends-cloud {
   position: absolute;
   width: min(14%, 41cqh);
@@ -58,7 +58,6 @@
 @keyframes mimo-sway { 30%, 40% { transform: rotate(2deg); } 65%, 70% { transform: rotate(-1deg); } }
 @container (max-aspect-ratio: 5/2) {
   .friends-portrait { width: 97%; left: 1.5%; }
-
   .cloud-left { top: 42%; left: 3%; }
   .cloud-right { right: 1%; top: 35%; width: 8%; }
 }
@@ -70,4 +69,15 @@
 @container (max-height: 215px) {
   .cloud-left { top: 53%; left: 1%; width: 10%; }
   .cloud-right { top: 54%; right: 1%; width: 7%; }
+}
+
+/* Spread the outer characters when the banner is wide enough to see their paws. */
+@container (min-aspect-ratio: 3) {
+  .friends-note path { transform: translate(-105px, -67px); }
+  .friends-puppy { transform: translateX(-60px); }
+  .friends-bear { transform: translateX(-34px); }
+  .friends-clover { transform: translateX(-21px); }
+  .friends-duck { transform: translateX(19px); }
+  .friends-koala { transform: translateX(33px); }
+  .friends-frog { transform: translateX(55px); }
 }
