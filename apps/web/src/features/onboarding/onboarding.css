@@ -1,235 +1,486 @@
 .app-viewport .mimo-onboarding {
+  --mimo-ink: #143f40;
+  --mimo-forest: #116254;
+  --mimo-muted: #46665f;
+  --mimo-paper: #fffdf6;
+  --intro-green: #17856d;
+  --intro-edge: #c9d9cd;
+  --intro-gutter: clamp(1.25rem, 5vw, 5rem);
+  background: var(--mimo-sky);
   display: flex;
   flex-direction: column;
-  background: var(--mimo-sky) var(--meadow-scenery) center 40% / cover no-repeat;
+  position: relative;
+  isolation: isolate;
   overscroll-behavior: contain;
 }
-.mimo-onboarding .world-back { grid-column: -2 / -1; gap: .5rem; }
+.mimo-onboarding > .meadow-scene { position: fixed; }
+.intro-header {
+  width: min(100% - 2 * var(--intro-gutter), 82rem);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: max(1.5rem, env(safe-area-inset-top)) 1.25rem;
+  position: relative;
+}
+.intro-brand {
+  display: inline-flex;
+  font: 700 2.625rem/1 var(--mimo-font-display);
+}
+.mimo-onboarding .intro-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48rem;
+  border-radius: 999px;
+  padding: .65rem 1.25rem;
+  min-height: 46px;
+  background: var(--mimo-paper);
+  color: var(--mimo-ink);
+  box-shadow: 0 3px 0 #19595221;
+  font: 850 1rem/1.25 var(--mimo-font-body);
+  transition: box-shadow .15s, transform .15s;
+}
+.intro-exit:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #19595221; }
+.intro-exit:active { transform: translateY(1px); box-shadow: 0 1px 0 #19595221; }
 .intro-stage {
-  width: min(100% - 2rem, 65rem);
+  width: min(100% - 2 * var(--intro-gutter), 73rem);
   margin: auto;
   display: grid;
-  grid-template-columns: 1fr min(52%, 32rem);
+  grid-template-columns: minmax(0, 1fr) min(55%, 36rem);
   align-items: center;
-  gap: 2rem;
-  padding-block: 1.5rem max(7svh, 2rem);
+  gap: clamp(1rem, 4vw, 4.5rem);
+  padding-block: 1rem max(9svh, 2.5rem);
+  position: relative;
 }
 .intro-companion {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 72svh;
   min-width: 0;
 }
-.intro-companion > div { max-width: min(100%, 22rem); position: relative; z-index: 1; }
+.intro-companion > div {
+  max-width: min(100%, 23rem);
+  position: relative;
+  z-index: 1;
+  transform: rotate(-4deg);
+}
 .intro-companion button {
   display: block;
-  width: min(100%, 57svh);
-  margin-top: .75rem;
-  border-radius: 45%;
+  width: min(124%, 63svh);
+  margin-top: .5rem;
+  border-radius: 46%;
   -webkit-tap-highlight-color: transparent;
 }
 .intro-speech {
   position: relative;
-  padding: 1.025em 1.45em;
-  border-radius: 2.3rem;
-  font: 490 clamp(1.25rem, 1.7vw, 1.48rem)/1.35 var(--mimo-font-display);
-  color: var(--mimo-forest);
+  padding: .8em 1.2em;
+  border-radius: 2.4rem;
+  font: 570 clamp(1.45rem, 2.2vw, 2rem)/1.2 var(--mimo-font-display);
   background: var(--mimo-paper);
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  filter: drop-shadow(0 3px 0 #70523126) drop-shadow(0 6px 12px #47391c0d);
+  filter: drop-shadow(0 4px 0 #28583c19);
+  transform-origin: center bottom;
 }
+.intro-speech[data-long=true] { font-size: clamp(1rem, 2vw, 1.375rem); }
 .intro-speech::after {
   content: '';
   position: absolute;
-  left: 43%;
-  bottom: -1rem;
+  left: 50%;
+  top: calc(100% - 3px);
   width: 2rem;
-  height: 1.2rem;
+  height: 1.25rem;
   background: inherit;
-  clip-path: path('M1 0Q19 28 31 13C25 13 20 7 21 0Z');
+  clip-path: path('M0 0Q9 25 30 18C23 15 21 7 22 0Z');
 }
+
+/* The page, cover, and tucked bookmark. */
 .intro-page {
-  --page-padding: clamp(1.5rem, 3.2vw, 2.6rem);
-  padding: calc(var(--page-padding) * .8) var(--page-padding) var(--page-padding);
-  border-radius: 2rem;
+  --page-padding: clamp(2rem, 3.65vw, 3.4rem);
+  position: relative;
+  padding: calc(var(--page-padding) * .66) var(--page-padding) var(--page-padding) calc(var(--page-padding) + .8rem);
+  border-radius: 2.25rem;
   min-width: 0;
+  background: var(--mimo-paper);
+  box-shadow: 0 4px #f0ead7, 0 7px #fff9e7, 0 14px #329e7b, 0 18px #227a61, 0 23px 0 #20563421, 0 28px 50px #1c513723;
+}
+.intro-binding {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  left: -1.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.intro-binding span {
+  position: relative;
+  width: 2.3rem;
+  height: .65rem;
+  border-radius: 999px;
+  background: #ffc64d;
+  box-shadow: inset 0 -3px #e29326, inset 0 2px #ffe993, 0 2px 0 #86541419;
+}
+.intro-binding span::after {
+  content: '';
+  position: absolute;
+  right: -.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: inset -3px 0 #ab743339, 2px 0 #fff;
+  background: radial-gradient(circle, transparent 5px, #ddc698 5.5px);
+}
+.intro-ribbon {
+  position: absolute;
+  top: -3px;
+  right: var(--page-padding);
+  display: flex;
+  justify-content: center;
+  padding-top: 1rem;
+  background: #ffca51;
+  border-top: 4px solid #ffdb82;
+  width: 2.85rem;
+  height: 4.5rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
 }
 .intro-progress, .intro-complete {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: clamp(.65rem, 1.25vw, 1rem);
+  padding-right: 4.5rem;
   min-height: 44px;
-  font-size: .95rem;
-  font-weight: 800;
+  font-weight: 850;
   font-variant-numeric: tabular-nums;
+  line-height: 1.15;
   color: var(--mimo-forest);
 }
-.intro-page .intro-progress button { background: #edf2e3; }
-.intro-page .intro-progress button:hover { background: #dfead3; }
-.intro-steps { flex: 1; display: flex; gap: 5px; }
-.intro-steps span { flex: 1; height: 7px; border-radius: 1rem; background: #e2e9d8; transition: background 220ms; }
-.intro-steps [data-active=true] { background: #44825a; }
+.intro-progress > span { white-space: nowrap; }
+.intro-page :is(.intro-complete, .intro-progress) button {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  justify-content: center;
+  min-height: 44px;
+  padding: .4rem .7rem;
+  border-radius: 999px;
+}
+.intro-page .intro-progress button { background: #e6f3e7; min-width: 44px; padding: 0; }
+.intro-page :is(.intro-progress, .intro-complete) button:hover { background: #d5eedf; }
+.intro-steps { flex: 1; display: flex; gap: .375rem; max-width: 15rem; }
+.intro-steps span {
+  flex: 1;
+  height: .65rem;
+  border-radius: 999px;
+  background: #dce8de;
+  overflow: hidden;
+}
+.intro-steps span::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--intro-green);
+  transform: translateX(-100%);
+  transition: transform 320ms var(--mimo-ease);
+}
+.intro-steps [data-active=true]::before { transform: translateX(0); }
 .intro-complete { justify-content: space-between; }
-.intro-complete .mimo-button { margin-left: -.6rem; padding-inline: .6rem; }
+.intro-complete button { margin-left: -.7rem; }
 .intro-complete span { display: flex; align-items: center; gap: .35rem; }
-.intro-question { margin-block: 1.4rem; }
+.intro-question { margin-block: 1.5rem 1.9rem; }
 .app-viewport .intro-page h1 {
   margin: 0;
-  font: 550 clamp(2rem, 3.1vw, 2.6rem)/1.07 var(--mimo-font-display);
-  letter-spacing: -.025em;
+  font: 620 clamp(2.2rem, 3.1vw, 2.75rem)/1.055 var(--mimo-font-display);
+  letter-spacing: -.028em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   outline: none;
   color: var(--mimo-ink);
 }
-.intro-hint { color: var(--mimo-muted); margin: .75rem 0 1.65rem; font-size: 1.04rem; line-height: 1.45; font-weight: 600; }
+.intro-hint {
+  color: var(--mimo-muted);
+  margin: .7rem 0 1.65rem;
+  font-size: 1.075rem;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+/* Inputs stay on the same page as the person opens optional details. */
+.intro-name { position: relative; }
+.intro-name .mimo-field label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.intro-name > svg {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 .intro-page .mimo-field { min-width: 0; gap: .32rem; }
-.intro-page .mimo-field label { font-size: .95rem; font-weight: 750; }
-.intro-page .mimo-field :is(input, select) {
+.intro-page .mimo-field label { font-size: 1rem; font-weight: 800; }
+.app-viewport .mimo-onboarding .intro-page .mimo-field :is(input, select), .intro-page .intro-draft {
   width: 100%;
-  height: 3.5rem;
-  min-height: 50px;
-  background: #fffef9;
-  padding: .625rem .9rem;
-  border: 1px solid #bbc9ae;
+  min-height: 3.5rem;
+  padding: .65rem 1rem;
+  border: 2px solid var(--intro-edge);
   border-radius: 1rem;
-  font-size: max(1rem, 16px);
-  font-weight: 600;
+  background: white;
+  box-shadow: inset 0 3px 0 #143f4008;
+  font: 700 max(1rem, 16px)/1.45 var(--mimo-font-body);
   color: var(--mimo-ink);
 }
-.intro-page input[aria-invalid=true] { border-color: var(--mimo-error); }
+.app-viewport .mimo-onboarding .intro-page .intro-name input[name] {
+  min-height: 4rem;
+  padding-right: 3.5rem;
+  font-size: 1.15rem;
+}
+.intro-name input::placeholder, .intro-draft::placeholder { color: #637973; font-weight: 600; }
+.intro-page .intro-draft { display: block; resize: vertical; }
+.app-viewport .intro-page .mimo-field :is(input, select):focus:not([aria-invalid=true]), .intro-page .intro-draft:focus {
+  outline: 3px solid #18876d32;
+  outline-offset: 1px;
+  border-color: var(--intro-green);
+}
+.app-viewport .mimo-onboarding .intro-page .mimo-field input[aria-invalid=true] { border-color: var(--mimo-error); }
 .intro-profile summary {
   display: flex;
   width: fit-content;
   align-items: center;
   gap: .4rem;
-  margin-top: .4rem;
+  margin-top: .45rem;
   min-height: 44px;
   cursor: pointer;
-  font-weight: 700;
-  font-size: .95rem;
-  color: var(--mimo-muted);
+  font-weight: 800;
+  font-size: .975rem;
+  color: var(--mimo-forest);
   border-radius: .5rem;
 }
 .intro-profile summary::-webkit-details-marker { display: none; }
+.intro-profile summary svg { transition: transform .2s; }
 .intro-profile [open] summary svg { transform: rotate(180deg); }
-.intro-details { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr); gap: .8rem; }
+.intro-details { display: grid; grid-template-columns: minmax(4.5rem, 1fr) minmax(0, 2fr); gap: .8rem; }
 .intro-details + .mimo-field, .intro-profile > p { margin-top: .7rem; }
 
-.mimo-answer-options { display: grid; gap: .65rem; min-width: 0; }
-.intro-page .mimo-choice {
-  gap: .8rem;
-  border-radius: 1.1rem;
-  background: #fffef9;
-  padding: .7rem .9rem;
-  min-height: 66px;
+.intro-options { display: grid; gap: .75rem; min-width: 0; }
+.intro-options .mimo-choice {
+  gap: .9rem;
+  background: white;
+  padding: .75rem 1.1rem;
+  min-height: 4.4rem;
+  border: 2px solid #dbe5db;
+  border-radius: 1.25rem;
+  box-shadow: 0 3px 0 #dbe5db;
 }
-.intro-page .mimo-choice-icon { background: none; width: 40px; height: 40px; }
-.intro-page .mimo-choice-check { width: 21px; height: 21px; }
-.intro-page .mimo-choice-title { font-size: 1.07rem; font-weight: 800; line-height: 1.3; }
-.intro-page .mimo-choice:focus-within:not(:has(:focus-visible)) { outline: none; }
-.intro-page .mimo-choice.is-selected { box-shadow: inset 0 0 0 1px var(--mimo-forest); }
+.intro-options .mimo-choice-icon { background: none; width: 42px; height: 42px; transition: transform .2s var(--mimo-ease); }
+.intro-options .mimo-choice-icon svg { width: 100%; height: 100%; }
+.intro-prompt svg { flex-shrink: 0; }
+.intro-options .mimo-choice-check { width: 1.4rem; height: 1.4rem; border-color: var(--intro-edge); }
+.intro-options .mimo-choice-title { font-size: 1.125rem; font-weight: 850; line-height: 1.2; }
+.intro-options .mimo-choice-description { font-weight: 650; font-size: .95rem; line-height: 1.3; }
+.intro-options .mimo-choice:focus-within:not(:has(:focus-visible)) { outline: none; }
+.intro-options .mimo-choice:hover { background: #f5faf3; border-color: #99cbb5; }
+.intro-options .mimo-choice.is-selected {
+  border-color: var(--intro-green);
+  background: #e2f8ed;
+  box-shadow: 0 3px 0 var(--intro-green);
+}
+.intro-options .mimo-choice.is-selected .mimo-choice-check {
+  background: var(--intro-green);
+  border-color: var(--intro-green);
+  color: white;
+}
+.intro-options .mimo-choice.is-selected .mimo-choice-icon { transform: scale(1.1) rotate(-7deg); }
+.intro-options[data-field=expression] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.intro-options[data-field=expression] .mimo-choice {
+  flex-direction: column;
+  justify-content: center;
+  gap: .6rem;
+  text-align: center;
+  padding: 1rem .5rem;
+}
+.intro-options[data-field=expression] .mimo-choice-check { position: absolute; top: .75rem; right: .75rem; }
 .intro-prompt {
-  background: #ebf2de;
+  background: #fff2c9;
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1.2rem;
-  border-radius: 1.35rem;
-  font-size: 1.15rem;
-  font-weight: 750;
-  line-height: 1.4;
+  padding: 1.4rem;
+  border-radius: 1.2rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.35;
 }
-.intro-actions { display: flex; align-items: center; gap: .8rem; padding-top: .5rem; }
-.intro-actions .mimo-button { font-size: 1.04rem; padding: .65rem 1rem; }
-.intro-actions .mimo-button--primary { flex: 1; }
-.intro-actions[data-finished=true] .mimo-button { padding-inline: .5rem; white-space: nowrap; }
-@media (max-width: 430px), (min-width: 651px) and (max-width: 870px) and (orientation: landscape) {
-  .intro-actions[data-finished=true] { flex-direction: column-reverse; gap: .35rem; }
-  .intro-actions[data-finished=true] .mimo-button { width: 100%; min-height: 44px; }
+.intro-actions { display: flex; align-items: center; gap: 1.1rem; padding-top: .5rem; }
+.intro-actions .mimo-button {
+  font: 850 1.12rem/1.2 var(--mimo-font-body);
+  padding: .75rem 1rem;
+  min-height: 3.5rem;
 }
+.intro-actions .mimo-button--primary {
+  flex: 1;
+  background: var(--mimo-forest);
+  color: white;
+  box-shadow: 0 4px 0 #0a4136;
+}
+.intro-actions .mimo-button--primary:hover:not(:disabled) { background: #13705b; }
+.intro-actions .mimo-button--primary:disabled {
+  background: #d8e8de;
+  border-color: #d8e8de;
+  color: #49665d;
+  box-shadow: 0 4px 0 #bfd5c7;
+}
+.intro-actions .mimo-button--ghost { padding-inline: .7rem; }
+.intro-actions[data-finished=true] .mimo-button { padding-inline: .6rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .intro-speech { animation: mimo-bubble-in 340ms var(--mimo-ease) backwards; }
-  .intro-question { animation: intro-question-in 330ms var(--mimo-ease) backwards; }
-  .intro-question[data-direction="-1"] { --slide: -12px; }
-  @keyframes intro-question-in { from { opacity: .25; transform: translateX(var(--slide, 12px)); } }
+  .intro-speech { animation: intro-speech-in 360ms cubic-bezier(.2, .9, .35, 1.35) backwards; }
+  .intro-question { animation: intro-question-in 320ms var(--mimo-ease) backwards; }
+  .intro-question[data-direction="-1"] { --slide: -1rem; }
+  @keyframes intro-speech-in { from { opacity: 0; transform: scale(.86); } }
+  @keyframes intro-question-in { from { opacity: .25; transform: translateX(var(--slide, 1rem)); } }
 }
 
-@media (max-width: 800px) and (orientation: portrait), (max-width: 650px) {
+@media (max-height: 800px), (max-width: 1050px) {
+  .intro-header { padding-block: max(1rem, env(safe-area-inset-top)) .75rem; }
+  .intro-brand { font-size: 2.25rem; }
+  .intro-stage { padding-block: .5rem max(6svh, 2.5rem); }
+  .intro-page { --page-padding: clamp(1.5rem, 3.3vw, 2.3rem); }
+  .intro-question { margin-block: 1rem 1.35rem; }
+  .intro-hint { margin-block: .55rem 1.25rem; }
+  .intro-options .mimo-choice { padding: .6rem .8rem; min-height: 3.8rem; }
+  .intro-options[data-field=expression] .mimo-choice { padding: .75rem .5rem; }
+  .intro-options .mimo-choice-title { font-size: 1.05rem; }
+  .intro-actions { gap: .65rem; }
+  .intro-actions .mimo-button { font-size: 1.05rem; }
+}
+@media (max-width: 940px), (max-height: 680px) {
+  .intro-stage { grid-template-columns: minmax(0, 1fr) 59%; gap: 1.2rem; }
+  .intro-companion { align-self: start; position: sticky; top: 1rem; margin-block: auto; }
+  .intro-companion button { width: min(127%, 60svh); }
+  .intro-speech { font-size: 1.25rem; }
+  .intro-page { --page-padding: 1.5rem; }
+  .app-viewport .intro-page h1 { font-size: clamp(2rem, 3vw, 2.25rem); }
+  .intro-question { margin-block: .7rem 1rem; }
+  .intro-hint { font-size: 1rem; margin-block: .5rem 1rem; }
+  .intro-ribbon { height: 3.5rem; width: 2.4rem; padding-top: .5rem; }
+  .intro-progress, .intro-complete { padding-right: 3.35rem; }
+  .intro-options .mimo-choice { gap: .65rem; padding: .45rem .75rem; }
+  .intro-actions .mimo-button { min-height: 3.2rem; font-size: 1rem; }
+}
+
+/* On a phone Mimo peeks over the page. Keep the dialogue close to the question. */
+@media (max-width: 620px), (max-aspect-ratio: 11/10) {
   .intro-stage {
-    width: min(100% - 1.6rem, 31rem);
+    width: min(100% - 2.5rem, 32rem);
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.2rem;
-    padding-block: .5rem max(2.2rem, env(safe-area-inset-bottom));
+    gap: 0;
+    padding-block: 0 max(2.5rem, env(safe-area-inset-bottom));
   }
   .intro-companion {
+    position: relative;
+    top: auto;
+    min-height: 0;
+    display: flex;
     flex-direction: row-reverse;
+    align-items: center;
     justify-content: center;
-    padding-right: .75rem;
+    padding-right: .25rem;
   }
-  .intro-companion > div { width: 56%; margin-left: -6%; }
-  .intro-companion button { width: min(53%, 27svh); margin: 0; flex-shrink: 0; }
-  .intro-speech { width: fit-content; border-radius: 1.6rem; font-size: 1.15rem; padding: .85em 1em; }
-  .intro-speech::after { left: -1rem; bottom: 20%; transform: rotate(30deg) scaleX(-1); }
-  .intro-page { --page-padding: clamp(1.2rem, 5.6vw, 1.7rem); padding-top: 1.4rem; border-radius: 1.65rem; }
-  .intro-page::before { height: 1.6rem; top: -.75rem; }
-  .app-viewport .intro-page h1 { font-size: clamp(1.85rem, 7.8vw, 2.3rem); }
-  .intro-question { margin-block: .95rem; }
-  .intro-hint { margin: .6rem 0 1.25rem; }
-  .intro-actions { gap: .65rem; }
-  .intro-actions .mimo-button { padding-inline: .6rem; font-size: 1rem; }
-  .intro-page .mimo-choice { gap: .6rem; min-height: 58px; padding: .5rem .75rem; }
+  .intro-companion button {
+    flex-shrink: 0;
+    width: min(73%, 34svh);
+    margin: 0 -11% max(-16%, -7svh) -12%;
+  }
+  .intro-companion > div { max-width: 51%; transform: rotate(4deg); }
+  .intro-speech {
+    width: fit-content;
+    border-radius: 1.6rem;
+    font-size: clamp(1.125rem, 4.8vw, 1.4rem);
+    padding: .85em 1em;
+    transform-origin: left center;
+  }
+  .intro-speech::after { left: -.85rem; top: 65%; transform: rotate(35deg) scaleX(-1); }
+  .intro-page { --page-padding: clamp(1.2rem, 5.6vw, 2rem); padding-left: calc(var(--page-padding) + .4rem); border-radius: 1.65rem; }
+  .intro-binding { left: -.68rem; }
+  .intro-binding span { width: 1.5rem; height: .52rem; }
+  .intro-binding span::after { width: .85rem; height: .85rem; background: radial-gradient(circle, transparent 3.5px, #ddc698 4px); }
+  .app-viewport .intro-page h1 { font-size: clamp(1.95rem, 7.8vw, 2.45rem); }
+  .intro-question { margin-block: 1rem 1.2rem; }
+  .intro-hint { margin-block: .6rem 1.2rem; }
+  .intro-actions .mimo-button { padding-inline: .5rem; }
+  .intro-options[data-field=expression] .mimo-choice { gap: .25rem; }
+  .intro-options .mimo-choice-title { font-size: 1rem; }
+  .intro-options .mimo-choice-description { font-size: .9rem; }
 }
-@media (max-height: 740px) {
-  .intro-stage { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
-  .intro-question { margin-block: .7rem; }
-  .intro-hint { margin: .5rem 0 1rem; }
-  .intro-page { padding-block: 1.25rem 1.5rem; }
-  .intro-page .mimo-choice { min-height: 56px; padding-block: .35rem; }
-  .mimo-answer-options { gap: .45rem; }
-  .intro-actions { padding-top: .25rem; }
+@media (max-width: 520px), (min-width: 621px) and (max-width: 910px) {
+  .intro-actions[data-finished=true] { flex-direction: column-reverse; gap: .35rem; }
+  .intro-actions[data-finished=true] .mimo-button { width: 100%; }
+  .intro-actions[data-finished=true] .mimo-button--ghost { min-height: 44px; }
 }
-@media (max-width: 370px), (max-width: 890px) and (orientation: landscape) {
-  .intro-actions .mimo-button { padding-inline: .4rem; font-size: .96rem; }
-  .intro-actions svg { display: none; }
+@media (max-width: 520px) {
+  .intro-header { padding-block: max(1.1rem, env(safe-area-inset-top)) .5rem; }
+  .intro-brand { font-size: 2rem; }
+  .mimo-onboarding .intro-exit { font-size: .95rem; padding: .55rem 1rem; min-height: 44px; }
+  .intro-progress, .intro-complete { gap: .65rem; font-size: .95rem; }
+  .intro-steps { gap: .25rem; }
+  .intro-steps span { height: .52rem; }
+  .app-viewport .mimo-onboarding .intro-page .intro-name input[name] {
+    font-size: 1rem;
+    padding-left: .8rem;
+    min-height: 3.5rem;
+  }
+  .app-viewport .mimo-onboarding .intro-page .mimo-field select { padding-inline: .5rem; }
+  .intro-prompt { padding: 1rem; font-size: 1.06rem; gap: .8rem; }
+  .intro-options { gap: .6rem; }
+  .intro-options .mimo-choice-icon { width: 36px; height: 36px; }
+  .intro-options[data-field=expression] .mimo-choice-check { width: 19px; height: 19px; top: .55rem; right: .55rem; }
 }
-@media (max-width: 650px) and (max-height: 760px) {
-  .intro-stage { gap: .7rem; padding-block: 0 max(1rem, env(safe-area-inset-bottom)); }
-  .intro-companion button { width: 19svh; }
-  .intro-companion > div { width: 61%; margin-left: -3%; }
-  .intro-speech { font-size: 1.05rem; padding: .65em .85em; }
-  .intro-page { padding-block: 1rem 1.25rem; }
-  .intro-page::before { height: 1.15rem; top: -.55rem; }
-  .app-viewport .intro-page h1 { font-size: 1.72rem; }
-  .intro-page .mimo-choice { min-height: 50px; padding-block: .25rem; }
-  .intro-hint { font-size: 1rem; margin-block: .35rem .8rem; }
+@media (max-width: 620px) and (max-height: 760px), (max-width: 370px) {
+  .intro-header { padding-top: max(.65rem, env(safe-area-inset-top)); }
+  .intro-stage { width: min(100% - 2rem, 28rem); }
+  .intro-page { --page-padding: 1rem; padding-bottom: 1.25rem; }
+  .intro-companion button { width: min(64%, 29svh); margin-bottom: max(-13%, -6svh); margin-inline: max(-11%, -4svh); }
+  .intro-companion > div { max-width: 56%; }
+  .intro-speech { font-size: 1.05rem; padding: .65em .9em; }
+  .app-viewport .intro-page h1 { font-size: 1.75rem; }
+  .intro-hint { margin-block: .35rem .8rem; }
   .intro-question { margin-block: .4rem .7rem; }
+  .intro-options .mimo-choice { gap: .55rem; min-height: 3.35rem; padding: .4rem .6rem; }
+  .intro-options[data-field=expression] .mimo-choice { padding: .45rem .35rem; }
+  .intro-options .mimo-choice-icon { width: 32px; height: 32px; }
+  .intro-options .mimo-choice-description { line-height: 1.2; }
   .intro-actions .mimo-button { min-height: 46px; }
+  .intro-actions .mimo-button--ghost { padding-inline: .25rem; }
+  .intro-complete, .intro-progress { padding-right: 3.15rem; font-size: .9rem; gap: .4rem; }
 }
-@media (max-width: 650px) and (max-height: 630px) {
-  .mimo-onboarding .world-header { padding-block: max(.25rem, env(safe-area-inset-top)) .25rem; }
-  .intro-page { --page-padding: 1rem; }
-  .app-viewport .intro-page h1 { font-size: 1.55rem; }
-  .intro-page .intro-prompt { padding: .75rem; font-size: 1rem; }
-  .intro-speech { font-size: 1rem; }
-  .intro-actions { gap: .4rem; }
-  .intro-progress { gap: .55rem; }
-  .intro-page .mimo-choice { gap: .35rem; padding-inline: .45rem; }
-  .intro-page .mimo-choice-title { font-size: 1rem; }
-  .intro-page .mimo-choice-description { line-height: 1.2; }
-  .intro-page .mimo-choice-icon { width: 32px; }
-  .intro-page:has(.mimo-answer-options) { padding-top: .6rem; }
-  .intro-page:has([name="expression"]) .intro-hint,
-  .intro-page:has([name="reason"]) .intro-hint { display: none; }
-  .intro-page:has([name="expression"]) h1 { font-size: 1.42rem; }
-  .mimo-answer-options { margin-top: .8rem; }
-}
-@media (max-height: 540px) and (orientation: landscape) and (min-width: 651px) {
-  .intro-stage { grid-template-columns: minmax(0, 1fr) 60%; gap: 1rem; padding-top: 1rem; }
-  .intro-companion { position: sticky; top: .75rem; align-self: start; }
-  .intro-speech { font-size: 1.05rem; }
-  .intro-page { padding: 1rem 1.25rem 1.25rem; }
-  .intro-page::before { display: none; }
+@media (min-width: 621px) and (max-height: 540px) and (orientation: landscape) {
+  .intro-header { padding-block: max(.5rem, env(safe-area-inset-top)) .4rem; }
+  .intro-stage { grid-template-columns: minmax(0, 1fr) 62%; }
+  .intro-companion {
+    align-self: start;
+    margin-block: 0;
+    top: .5rem;
+    min-height: 71svh;
+  }
+  .intro-companion button { width: min(124%, 58svh); margin-top: .25rem; }
+  .intro-speech { font-size: 1.05rem; padding: .6em .9em; }
+  .intro-page { --page-padding: 1.125rem; }
+  .app-viewport .intro-page h1 { font-size: 1.75rem; }
+  .intro-hint { margin-block: .35rem .8rem; }
+  .intro-question { margin-block: .35rem .7rem; }
+  .intro-options .mimo-choice { padding-block: .35rem; min-height: 3.25rem; }
 }

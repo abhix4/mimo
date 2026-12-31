@@ -1,4 +1,4 @@
-import type { Accessory } from '@wishper/contracts';
+import { accessories, type Accessory } from '@wishper/contracts';
 import { updateEmotes } from './emotes';
 import { createLayers, degrees, type Layers } from './layers';
 import art from './mimo.svg?raw';
@@ -118,7 +118,7 @@ function updateHead(layers: Layers, p: Pose, rig: MimoRig, item: Accessory | nul
   move('tongue', `translate(0 ${(open - 1) * 10})`);
   opacity('tongue', clamp((open - .18) * 4));
 
-  for (const id of ['bow', 'flower', 'crown']) opacity(id, item === id ? 1 : 0);
+  for (const { id } of accessories) opacity(id, item === id ? 1 : 0);
   if (item) move('pin', `translate(${-37 + p.profile * 25} -48) rotate(${degrees(p.leftEar) * .45 - 12})`);
 }
 

@@ -218,7 +218,7 @@
             <path d="M-5 4Q-8-6-2-7Q7-9 6 2Q6 9-2 7Z" fill="#ffadb1"/>
             <path d="M-18-6Q-19-12-13-10M12-10L15-11" fill="none" stroke="#ffe1d5" stroke-width="2.8"/>
           </g>
-          <g id="mimo-flower" opacity="0">
+          <g id="mimo-daisy" opacity="0">
             <path d="M3-1Q13-16 28-14Q25 4 3-1" fill="#67a85b"/>
             <path d="M-8-10C-9-25 9-25 8-10C21-17 27-1 13 3C26 13 10 24 4 13C1 27-16 22-11 10C-26 14-26-6-13-4Q-19-15-8-10Z" fill="#fffff1" stroke="#f1b566" stroke-width="1.5"/>
             <path d="M-8 1C-9-10 7-11 8-1C10 9-6 11-8 1Z" fill="#ffb62d"/>

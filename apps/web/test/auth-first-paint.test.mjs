@@ -38,6 +38,17 @@ test('initial app render shows the public homepage without bypassing account loa
     const publicPage = render('/');
     assert.match(publicPage, /Start your journal/);
     assert.match(publicPage, /id="welcome-heading"/);
+    assert.match(publicPage, /href="\/onboarding\/preview"/);
+    assert.match(publicPage, /href="\/world\/preview"/);
+    for (const [, target] of publicPage.matchAll(/href="#([\w-]+)"/g)) {
+      assert.ok(publicPage.includes('id="' + target + '"'), 'Missing destination for #' + target);
+    }
+    const { accessories } = await server.ssrLoadModule('@wishper/contracts');
+    const { default: artwork } = await server.ssrLoadModule('/src/features/mascot/engine/mimo/mimo.svg?raw');
+    for (const { id, name } of accessories) {
+      assert.ok(publicPage.includes(name), 'Missing accessory choice for ' + name);
+      assert.ok(artwork.includes('id="mimo-' + id + '"'), 'Missing mascot layer for ' + name);
+    }
     assert.doesNotMatch(publicPage, /Getting your space ready/);
     assert.doesNotMatch(publicPage, /mimo-loading-screen/);
 
@@ -45,6 +56,13 @@ test('initial app render shows the public homepage without bypassing account loa
     assert.match(preview, /Preview with sample replies/);
     assert.doesNotMatch(preview, /Open your account/);
     assert.doesNotMatch(preview, /Write in journal/);
+
+    const intro = render('/onboarding/preview');
+    assert.match(intro, /What should I call you/);
+    assert.match(intro, /Skip for now/);
+    assert.match(intro, /won’t save your answers/);
+    assert.doesNotMatch(intro, /Sign out/);
+    assert.match(render('/onboarding'), /Getting your space ready/);
 
     const accountPage = render('/journals');
     assert.match(accountPage, /Getting your space ready/);

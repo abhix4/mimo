@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 210">
+  <defs>
+    <g id="flower">
+      <path fill="#fffefa" d="M0-6C1-17 12-9 6-3 17-4 13 8 5 5 9 14-4 16-3 6-11 13-16 1-7 0-16-5-5-15 0-6Z"/>
+      <circle r="4" fill="#ffc339"/>
+    </g>
+    <path id="grass" d="M-10 0Q-14-12-4-4Q-1-20 3-5Q18-14 9 0Z"/>
+  </defs>
+  <!-- A patch of grass below Mimo and the songbirds. -->
+  <path fill="#87cd75" d="M17 144C0 141 7 123 36 120 37 99 65 99 77 112 99 93 128 101 154 104 187 85 206 91 228 102 257 88 284 96 307 107 338 102 376 106 397 110 433 98 468 108 464 122 500 121 494 142 460 145Z"/>
+  <path fill="#a3e386" d="M68 147c-42 1-31-24 29-29 68-13 142-18 242-10 74 5 107 22 92 33 22 7 7 23-45 21-43 1-138-4-187 3-97 5-139-5-131-18Z"/>
+  <path fill="#b8ee83" d="M125 150c-40-4-37-19-5-24 81-15 228-18 279 2 29 16-55 20-89 20-101-1-130 8-185 2Z"/>
+  <g fill="#77bf6c">
+    <ellipse cx="264" cy="124" rx="39" ry="5"/>
+    <ellipse cx="353" cy="124" rx="30" ry="4"/>
+    <use href="#grass" transform="translate(205 146) scale(.87)"/>
+    <use href="#grass" transform="translate(358 152) scale(.6)"/>
+    <use href="#grass" transform="translate(65 133) scale(.53)"/>
+    <use href="#grass" transform="translate(409 138) scale(.84)"/>
+  </g>
+  <g stroke="#99572b" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M249 112v11h-5m32-11v11h-5m71-9v10h-4m24-10v10h-4"/>
+  </g>
+  <g fill="#4aafda">
+    <path d="M286 92Q310 76 308 87T294 101Q315 98 308 107 295 113 287 105"/>
+    <path d="M225 86Q223 40 263 48C294 53 307 96 290 109 277 123 243 120 232 106Q225 99 225 86Z"/>
+    <path d="M254 53C237 28 252 33 256 43 260 28 275 30 261 52Z"/>
+  </g>
+  <path fill="#fffaf3" d="M228 103Q245 83 265 116 239 120 228 103Z"/>
+  <path fill="#3a8ac7" d="M259 88C259 75 270 71 278 79Q293 91 294 93C287 106 260 105 259 88"/>
+  <circle cx="241" cy="71" r="5" fill="#17374a"/>
+  <circle cx="247" cy="82" r="5" fill="#ffb293"/>
+  <path fill="#ffac22" d="M226 73l-15 4q-5 1 0 5l14 5Z"/>
+  <g fill="#ffd14a">
+    <path d="M372 101Q397 81 393 95T383 104Q394 107 385 110L370 112Z"/>
+    <path d="M323 96C323 75 343 62 361 71S391 110 372 117Q316 128 323 96Z"/>
+    <path d="M345 73C335 56 341 52 347 62Q354 49 359 57L354 72Z"/>
+  </g>
+  <path fill="#fff2be" d="M327 112Q340 95 356 119 336 120 327 112Z"/>
+  <path fill="#ffab32" d="M351 100C354 85 371 97 377 105 369 115 350 112 351 100"/>
+  <path d="M332 89Q335 82 340 88" fill="none" stroke="#583f39" stroke-linecap="round" stroke-width="3.5"/>
+  <ellipse cx="338" cy="96" rx="5" ry="3.5" fill="#ff936f"/>
+  <path fill="#f2892c" d="M324 88l-12 2q-4 1 0 4l10 5Z"/>
+  <path d="M211 29V14l11 4m93 36V32l19-5v18" stroke="#2d9384" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <g fill="#2d9384">
+    <ellipse cx="207" cy="29" rx="6" ry="5"/>
+    <ellipse cx="311" cy="53" rx="6" ry="5"/>
+    <ellipse cx="330" cy="45" rx="6" ry="5"/>
+  </g>
+  <use href="#flower" transform="translate(44 117) rotate(35)"/>
+  <use href="#flower" transform="translate(114 150) scale(.58)"/>
+  <use href="#flower" transform="translate(431 120) rotate(-9)"/>
+  <use href="#flower" transform="translate(401 128) scale(.65)"/>
+  <use href="#flower" transform="translate(276 149) rotate(43) scale(.75)"/>
+</svg>

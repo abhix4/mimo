@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 220">
+  <defs>
+    <path id="leaf" d="M0 0C-38-17-23-82-9-93Q3-102 9-90C19-72 29-20 0 0Z" />
+    <path id="daisy" d="M-7-12C-19-39 17-40 8-12 26-32 39-2 14 1 40 12 15 36 6 12 7 40-23 31-10 9-34 25-41-10-14-4-39-15-15-38-7-12Z" />
+    <g id="flower">
+      <use xlink:href="#daisy"/>
+      <circle r="10" fill="#ffb31d"/>
+      <circle cy="-2" r="8" fill="#ffcd36"/>
+    </g>
+  </defs>
+  <path d="M-5 94Q21 71 66 119C61 75 96 31 107 38S98 111 88 125C102 110 157 61 165 75s-21 65-60 82L-4 180" fill="#50bd67"/>
+  <path d="M0 47c53-6 81 26 84 68q56-11 65 50c52-24 100-6 107 42 35-27 99-12 115 17H0Z" fill="#39af70"/>
+  <path d="M0 108c25-3 42 6 46 31 78-25 80 53 80 53 47-18 68 8 72 31H0Z" fill="#239768"/>
+  <use xlink:href="#leaf" transform="translate(34 95) rotate(-19)" fill="#20a975"/>
+  <use xlink:href="#leaf" transform="translate(39 104) rotate(23) scale(.76)" fill="#30b978"/>
+  <use xlink:href="#leaf" transform="translate(150 202) rotate(-23) scale(.93)" fill="#118a63"/>
+  <use xlink:href="#leaf" transform="translate(160 201) rotate(20) scale(1 1.12)" fill="#2fa062"/>
+  <use xlink:href="#leaf" transform="translate(161 208) rotate(53) scale(.8)" fill="#21995c"/>
+  <use xlink:href="#leaf" transform="translate(211 241) rotate(69) scale(.78)" fill="#15875b"/>
+  <use xlink:href="#leaf" transform="translate(3 216) rotate(15)" fill="#19825c"/>
+  <use xlink:href="#leaf" transform="translate(0 209) rotate(52)" fill="#13815e"/>
+  <use xlink:href="#leaf" transform="translate(295 235) rotate(33) scale(.6 .85)" fill="#32a765"/>
+  <path d="M97 190Q97 125 74 95m166 126q4-55 21-80" fill="none" stroke="#14805e" stroke-width="6" stroke-linecap="round"/>
+  <use xlink:href="#flower" transform="translate(71 93) rotate(-31)" fill="#fffef4"/>
+  <use xlink:href="#flower" transform="translate(261 143) rotate(19) scale(.63)" fill="#fffef4"/>
+  <use xlink:href="#flower" transform="translate(194 188) rotate(15) scale(.72)" fill="#ffafae"/>
+  <use xlink:href="#flower" transform="translate(33 192) rotate(45) scale(.54)" fill="#ff9b96"/>
+  <use xlink:href="#flower" transform="translate(127 203) rotate(-18) scale(.45)" fill="#ffffe9"/>
+  <circle fill="#ffce36" cx="137" cy="99" r="8"/>
+  <circle fill="#ffda35" cx="316" cy="192" r="7"/>
+  <circle fill="#f4ed66" cx="212" cy="153" r="6"/>
+</svg>

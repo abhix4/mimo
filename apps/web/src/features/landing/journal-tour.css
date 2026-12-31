@@ -1,0 +1,335 @@
+.journal-tour {
+  --tour-ink: #143f40;
+  --tour-green: #116254;
+  --tour-cream: #fffbef;
+  --tour-gutter: 6vw;
+  --tour-gap: clamp(5rem, 8vw, 8rem);
+  background: var(--tour-cream);
+  color: var(--tour-ink);
+  font: 600 clamp(1.0625rem, 1.4vw, 1.25rem)/1.55 var(--mimo-font-body);
+  overflow: clip;
+}
+.tour-spread, .tour-insights {
+  margin-inline: auto;
+  width: min(calc(100% - 2 * var(--tour-gutter)), 1190px);
+  padding-block: var(--tour-gap);
+}
+.tour-spread {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8%;
+  text-align: left;
+}
+.tour-copy { max-width: 27em; }
+.journal-tour .tour-copy h2 {
+  font: 630 clamp(2.25rem, 4.6vw, 4rem)/1.04 var(--mimo-font-display);
+  letter-spacing: -.025em;
+  color: inherit;
+  text-wrap: balance;
+}
+.tour-copy > p {
+  margin-top: 1.1em;
+  text-wrap: pretty;
+}
+.journal-tour h3 {
+  font: 600 clamp(1.45rem, 2.3vw, 2rem)/1.16 var(--mimo-font-display);
+  letter-spacing: -.01em;
+  color: inherit;
+}
+.tour-lines, .tour-passages p { text-wrap: pretty; }
+.tour-annotation {
+  font-weight: 800;
+  font-size: .9375rem;
+  color: #3e6868;
+}
+.journal-tour fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 1.65em;
+  min-width: 0;
+}
+.journal-tour label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: .4em;
+  cursor: pointer;
+  border-radius: 999px;
+  min-height: 46px;
+  font-size: 1.0625rem;
+  font-weight: 850;
+  line-height: 1.2;
+  transition: background .18s, color .18s;
+}
+.journal-tour label:has(:focus-visible) {
+  outline: 3px solid var(--tour-ink);
+  outline-offset: 4px;
+}
+.journal-tour label:has(:checked) {
+  background: var(--tour-green);
+  color: white;
+}
+
+/* The same bunny sticker sits on the notebook and in the picker. */
+.tour-stickers { gap: clamp(.25rem, .85vw, .85rem); }
+.tour-stickers legend { margin-bottom: .5em; font-weight: 850; }
+.tour-stickers label {
+  width: clamp(3.5rem, 5.1vw, 4.5rem);
+  aspect-ratio: 1;
+  background: white;
+  border: 2px solid #eee5cf;
+  box-shadow: 0 2px #ecdebfa6;
+}
+.tour-stickers label:has(:checked) {
+  border-color: var(--tour-green);
+  background: #dcf4df;
+  box-shadow: 0 2px var(--tour-green);
+}
+.tour-stickers .journal-sticker { width: 76%; height: 89%; }
+.tour-notebook {
+  position: relative;
+  grid-row: 1;
+  width: 90%;
+  margin-inline: auto;
+  padding: .5em .6em .8em .5em;
+  border-radius: .65em 1.6em 1.6em .65em;
+  background: #ff9a72;
+  transform: rotate(-4deg);
+  box-shadow: 0 4px #dc7353, 0 1em 1em -.3em #84613022;
+}
+.tour-notebook::after {
+  content: "";
+  position: absolute;
+  top: .25em;
+  right: 11%;
+  width: 7%;
+  height: 19%;
+  background: #ffe069;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%);
+}
+.tour-sheet {
+  border-radius: .3em 1.1em 1.1em .3em;
+  padding: 8% 7% 2% 13%;
+  background: linear-gradient(to right, #fcf1df, #fffefa 7%);
+  box-shadow: 0 3px #f7dfbc, 0 6px #fff7e3, 0 8px #e9bf99;
+}
+.tour-sheet h3 { margin: .3em 0 .6em; }
+.tour-lines {
+  font-size: clamp(1.0625rem, 1.52vw, 1.33rem);
+  line-height: 1.8;
+  background: repeating-linear-gradient(transparent 0 calc(1.8em - 1px), #bbdde0 calc(1.8em - 1px) 1.8em);
+}
+.tour-rings {
+  position: absolute;
+  inset: 8% auto 9% -3%;
+  width: 11%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.tour-rings i {
+  height: .6em;
+  border-radius: 1em;
+  background: #ffc23e;
+  box-shadow: inset 0 .15em #ffe47e, 0 .14em #ce7a26, 0 .25em .1em #a7561d30;
+}
+.tour-sheet .tour-page-sticker {
+  width: 32%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: -.1em -4% 0 auto;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 2px 1px #80604032);
+}
+.tour-pencil {
+  display: block;
+  position: absolute;
+  left: 2%;
+  bottom: 5%;
+  height: min(8%, 1.55em);
+  width: 54%;
+  border-radius: .4em;
+  transform: rotate(14deg);
+  background:
+    linear-gradient(90deg, #fb8989 10%, #e5eddd 10% 16%, transparent 16%),
+    linear-gradient(#ffe679 24%, #ffbc3e 24% 75%, #ef9530 75%);
+  box-shadow: 0 .25em .25em #ac662d25;
+}
+.tour-pencil::after {
+  content: "";
+  position: absolute;
+  inset: 0 -16% 0 99%;
+  background: linear-gradient(90deg, #ffd7a0 65%, #314d46 65%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* A ribbon of sky carries the exchange. */
+.tour-chat {
+  --tour-sky: #dbf4ff;
+  position: relative;
+  background: var(--tour-sky);
+  margin-block: 2.5vw;
+}
+.tour-chat::before, .tour-chat::after {
+  position: absolute;
+  content: "";
+  width: 130%;
+  height: 7vw;
+  left: -10%;
+  top: -3.5vw;
+  background: var(--tour-sky);
+  border-radius: 50%;
+  transform: rotate(1deg);
+}
+.tour-chat::after { top: auto; bottom: -3.5vw; transform: rotate(-1deg); left: -20%; }
+.tour-chat .tour-spread { position: relative; z-index: 1; padding-block: calc(var(--tour-gap) * .72); }
+.tour-tones {
+  width: fit-content;
+  padding: .32em;
+  background: white;
+  border-radius: 2em;
+  box-shadow: 0 3px #bfdfe5;
+}
+.tour-tones label { padding: .65em 1.05em; flex: 1; }
+.tour-dialogue {
+  display: grid;
+  gap: 1em;
+  max-width: 26em;
+  margin: auto;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.tour-dialogue figcaption { text-align: center; }
+.tour-you, .tour-mimo {
+  padding: 1em 1.3em;
+  border-radius: 1.35em;
+  text-wrap: pretty;
+  box-shadow: 0 4px #8fc5da4d;
+}
+.tour-you {
+  justify-self: end;
+  max-width: 72%;
+  background: var(--tour-green);
+  color: white;
+  border-bottom-right-radius: .3em;
+}
+/* Reserve the tallest sample so changing tone keeps the controls and bunny still. */
+.tour-replies { display: grid; }
+.tour-mimo[aria-hidden=true] { visibility: hidden; animation: none; }
+.tour-mimo {
+  grid-area: 1 / 1;
+  position: relative;
+  max-width: 86%;
+  background: white;
+}
+.tour-mimo::after {
+  content: "";
+  position: absolute;
+  bottom: -1em;
+  left: 29%;
+  background: white;
+  width: 1.5em;
+  height: 1.1em;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.tour-park {
+  background: url('../../assets/tour-birdsong.svg') center bottom / 100% auto no-repeat;
+  padding-bottom: 13%;
+  margin-bottom: -11%;
+  margin-top: -.65em;
+}
+.tour-park .mimo-mascot { width: 46%; margin-inline-start: 3%; }
+
+/* Two paper scraps trace each theme to the corresponding passages. */
+.tour-insights { text-align: center; }
+.tour-insights .tour-copy { max-width: none; }
+.tour-insights .tour-copy p { max-width: 32em; margin-inline: auto; text-wrap: balance; }
+.tour-themes { justify-content: center; gap: .75em; }
+.tour-themes label {
+  padding: .25em 1.1em .25em .65em;
+  background: white;
+  box-shadow: 0 .15em #143f4020;
+}
+.tour-passages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5em;
+  max-width: 50em;
+  margin: 3.2em auto 0;
+  text-align: left;
+}
+.tour-passages article {
+  position: relative;
+  padding: 1.75em;
+  background: #e2f5d4;
+  border-radius: .4em;
+  transform: rotate(-2deg);
+  box-shadow: 0 .65em 1.4em -.8em #55491f3d;
+}
+.tour-passages article:nth-child(2) { background: #ffe7cf; transform: rotate(2deg); }
+.tour-passages article::before {
+  content: "";
+  position: absolute;
+  top: -.65em;
+  left: 34%;
+  width: 32%;
+  height: 1.55em;
+  transform: rotate(3deg);
+  background: radial-gradient(#fff8d2 18%, transparent 20%) 0 0 / .76em .75em, #ffc550e0;
+}
+.tour-passages article:nth-child(2)::before { transform: rotate(-6deg); }
+.tour-passages h3 { margin: .25em 0 .45em; }
+.tour-passages mark { color: inherit; background: #ffe16a; font-weight: 850; border-radius: .15em; }
+
+@media (max-width: 930px) {
+  .tour-spread { gap: 4%; }
+  .tour-tones label { font-size: 1rem; padding-inline: .7em; }
+  .tour-notebook { width: 94%; }
+  .tour-notebook::after { height: 13%; right: 9%; }
+  .tour-sheet { padding-right: 5%; }
+  .tour-passages article { padding: 1.5em; }
+}
+@media (max-width: 760px) {
+  .journal-tour { --tour-gap: 4.5rem; --tour-gutter: 22px; }
+  .tour-spread { grid-template-columns: 1fr; gap: 2.35em; text-align: center; justify-items: center; }
+  .tour-copy > p { margin-top: .85em; text-wrap: balance; }
+  .journal-tour fieldset { margin: 1.3em auto 0; justify-content: center; }
+  .tour-stickers label { width: clamp(44px, 14vw, 62px); }
+  .tour-stickers { gap: .4em; }
+  .tour-notebook { grid-row: auto; width: min(94%, 26em); transform: rotate(-3deg); text-align: left; }
+  .tour-sheet { padding-top: 9%; padding-bottom: 1%; }
+  .tour-chat .tour-spread { padding-block: 3.5rem; }
+  .tour-dialogue { text-align: left; max-width: 24em; }
+  .tour-park { margin-bottom: -8%; }
+  .tour-tones label { padding-inline: clamp(.4em, 2.35vw, 1em); }
+  .tour-insights .tour-copy { margin-inline: auto; max-width: 27em; }
+  .tour-themes { gap: .4em; }
+  .tour-themes label { flex-direction: column; width: clamp(82px, 27vw, 110px); min-width: max-content; border-radius: 1.1em; padding: .4em .45em .65em; font-size: .9rem; gap: .15em; }
+  .tour-passages { margin-top: 2.8em; max-width: 25em; grid-template-columns: 1fr; gap: 1.8em; }
+  .tour-passages article { padding: 1.4em 1.3em 1.2em; }
+}
+@media (forced-colors: active) {
+  .journal-tour label:has(:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
+  .journal-tour mark { text-decoration: underline; }
+}
+@media (hover: hover) {
+  .journal-tour label:not(:has(:checked)):hover { background: #efefc5; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-page-sticker { animation: tour-stick .35s ease-out; }
+  .tour-mimo, .tour-passages article { animation: tour-reveal .26s ease-out; }
+  .journal-tour label .journal-sticker { transition: transform .25s; }
+  .journal-tour label:hover .journal-sticker { transform: rotate(7deg) scale(1.12); }
+}
+@keyframes tour-stick {
+  0% { scale: 1.23; rotate: -16deg; }
+  65% { scale: .94; }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes tour-reveal {
+  from { opacity: .2; translate: 0 .6em; }
+  to { opacity: 1; translate: 0 0; }
+}

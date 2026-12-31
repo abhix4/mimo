@@ -1,49 +1,98 @@
-import meadow from '../../assets/landscape.webp';
-import Login from '../auth/Login';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, MessageCircle, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import MeadowScene from '../../components/MeadowScene';
+import MimoWordmark from '../../components/MimoWordmark';
 import Footer from '../../components/Footer';
-import { useEffect } from 'react';
+import JournalTour from './JournalTour';
+import MeadowVisit from './MeadowVisit';
+import MimoGuide from './MimoGuide';
+import JournalBunny from './JournalBunny';
+import Login from '../auth/Login';
 import './landing.css';
 
-export default function Landing() {
+function WelcomeNav() {
+  const [open, setOpen] = useState(false);
+  const menu = useRef(null);
+  const toggle = useRef(null);
+
   useEffect(() => {
-    const host = document.getElementById('welcome');
-    if (!document.getElementById('mimo-page-effects')) {
-      const script = document.createElement('script');
-      script.id = 'mimo-page-effects';
-      script.type = 'module';
-      script.src = '/ui-effects/landing.js';
-      script.onerror = () => {
-        script.remove();
-        document.documentElement.classList.add('mo-safe', 'm-enter-done');
-      };
-      document.head.append(script);
-    } else {
-      document.dispatchEvent(new Event('mimo:landing-ready'));
+    if (!open) return;
+    function closeOutside(event) {
+      if (!menu.current?.contains(event.target)) setOpen(false);
     }
-    return () => host?.dispatchEvent(new Event('mimo:landing-unmount'));
-  }, []);
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggle.current.focus();
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open]);
+
+  return (
+    <header className="welcome-bar">
+      <a href="#welcome" className="welcome-brand" aria-label="Mimo home"><MimoWordmark /></a>
+      <nav ref={menu} className="welcome-nav" aria-label="Main navigation">
+        <button ref={toggle} className="welcome-toggle" type="button"
+          aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-controls="welcome-links" onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
+        <div className="welcome-links" id="welcome-links" data-open={open} onClick={() => setOpen(false)}>
+          <a href="#how-it-works">How it works</a>
+          <a href="#meet-mimo">Meet Mimo</a>
+          <a href="#faq">FAQ</a>
+        </div>
+      </nav>
+      <Login showInvitation={false} signIn />
+    </header>
+  );
+}
+
+export default function Landing() {
   return (
     <div className="landing-page">
-    <a className="landing-skip" href="#welcome">Skip to content</a>
-    <main>
-    <section id="welcome" tabIndex={-1} aria-labelledby="welcome-heading" className="hero hero--centred meadow-landing" data-enter data-moment="liquid-type" data-moment-opts='{"strength":0.3}'>
-      <img className="landing-scenery" src={meadow} alt="" width="1536" height="1024" aria-hidden="true" />
-      <div className="landing-content wrap">
-        <div className="landing-intro">
-          <div className="landing-heading-group">
-            <p className="landing-eyebrow">Meet Mimo, your everyday companion</p>
-            <img src="/mimo.webp" alt="Mimo, your journaling companion" width="1536" height="1024" className="landing-bunny" data-enter-media fetchPriority="high" />
-            <h1 id="welcome-heading" className="landing-title">A journal for<br />what’s on your mind.</h1>
-            <p className="landing-subtitle hero__lead">Write down your day, save a memory, and talk it through with your AI companion.</p>
+      <a className="landing-skip" href="#welcome-heading">Skip to content</a>
+      <main>
+        <section id="welcome" tabIndex={-1} aria-labelledby="welcome-heading" className="welcome-cover">
+          <MeadowScene />
+          <WelcomeNav />
+          <div className="welcome-spread">
+            <div className="welcome-copy">
+              <h1 id="welcome-heading" tabIndex={-1}>Your journal, <br />with a <span>friend.
+                <svg viewBox="0 0 280 24" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 18C62 -1 204 -6 275 11Q284 15 276 19C196 11 77 12 6 24Q-3 24 3 18" fill="#ffbd25"/>
+                </svg>
+              </span></h1>
+              <p>Meet Mimo, your AI journaling companion. Write about your day, talk it through, and spot patterns over time.</p>
+              <div className="welcome-actions">
+                <Login showInvitation={false} />
+                <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>
+              </div>
+            </div>
+            <div className="welcome-art"><JournalBunny /></div>
           </div>
-          <div className="landing-login"><Login showInvitation={false} /></div>
-          <p className="landing-signin-note">Sign in with your Google account</p>
-        </div>
-        <p className="landing-footer">No perfect words needed. Just yours.</p>
-      </div>
-    </section>
-    </main>
-    <Footer />
+          <a className="welcome-scroll" href="#how-it-works" aria-label="Explore how Mimo works">
+            <ChevronDown strokeWidth={3} aria-hidden="true" />
+          </a>
+        </section>
+        <JournalTour />
+        <MeadowVisit />
+        <MimoGuide />
+        <section className="join-journal" aria-labelledby="join-title">
+          <h2 id="join-title">What stayed with you today?</h2>
+          <div className="welcome-actions"><Login showInvitation={false} /></div>
+        </section>
+      </main>
+      <Footer />
     </div>
   );
 }
