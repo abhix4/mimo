@@ -267,6 +267,29 @@ describe('journal emojis', () => {
   });
 });
 
+describe('first journal entry', () => {
+  it('marks only the first successful creation per account, even after deletion', async () => {
+    const first = (await saveThought(bindings, 'first-owner', 'Morning walk'))![0];
+    expect(first).toMatchObject({ isFirstEntry: true });
+    expect((await listThoughts(bindings, 'first-owner'))[0]).not.toHaveProperty('isFirstEntry');
+    const edited = await saveThought(bindings, 'first-owner', 'Long walk', first.id);
+    expect(edited![0]).not.toHaveProperty('isFirstEntry');
+    await removeThought(bindings, 'first-owner', first.id);
+    expect((await saveThought(bindings, 'first-owner', 'Another day'))![0]).not.toHaveProperty('isFirstEntry');
+    expect((await saveThought(bindings, 'another-owner', 'Hello'))![0]).toMatchObject({ isFirstEntry: true });
+  });
+
+  it('recognizes entries written before carrot rewards existed', async () => {
+    await env.DB.prepare("INSERT INTO thoughts (id, content, created_by) VALUES ('old', 'Earlier note', 'legacy-owner')").run();
+    expect((await saveThought(bindings, 'legacy-owner', 'Today'))![0]).not.toHaveProperty('isFirstEntry');
+  });
+
+  it('celebrates only one of two simultaneous new entries', async () => {
+    const entries = await Promise.all(['One', 'Two'].map(content => saveThought(bindings, 'first-race', content)));
+    expect(entries.filter(result => 'isFirstEntry' in result![0])).toHaveLength(1);
+  });
+});
+
 describe('journal carrot rewards', () => {
   async function balance(user: string) {
     const row = await bindings.DB.prepare('SELECT COALESCE(SUM(carrots), 0) AS carrots FROM journal_rewards WHERE user_id = ?').bind(user).first<{ carrots: number }>();
@@ -290,6 +313,7 @@ describe('journal carrot rewards', () => {
     const results = await Promise.all([create(), create()]);
     expect(results[0]![0].id).toBe(creationId);
     expect(results[1]![0].id).toBe(creationId);
+    expect(results.filter(result => 'isFirstEntry' in result![0])).toHaveLength(1);
     expect((await listThoughts(bindings, 'reward-retry')).length).toBe(1);
     expect(await balance('reward-retry')).toBe(5);
     await expect(saveThought(bindings, 'reward-retry', 'Changed request', undefined, 'plain', '', '📔', creationId)).rejects.toMatchObject({ status: 409 });
@@ -309,6 +333,8 @@ describe('journal carrot rewards', () => {
     } finally {
       await bindings.DB.prepare('DROP TRIGGER fail_reward').run();
     }
+    const retried = await saveThought(bindings, 'reward-failure', 'Saved on retry');
+    expect(retried![0]).toMatchObject({ isFirstEntry: true });
   });
 
   it('protects the balance endpoint with authentication', async () => {

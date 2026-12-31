@@ -9,6 +9,7 @@ import { isThoughtUpdated } from '../../app/state';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../../components/ui/alert-dialog';
 import { Button } from '../../components/ui/mimo';
 import MimoLoadingIndicator from '../mascot/MimoLoadingIndicator';
+import FirstEntryCelebration from './FirstEntryCelebration';
 import ThoughtCard from './ThoughtCard';
 import { createThought, listThoughts, updateThought } from './api';
 import { toast } from 'react-hot-toast';
@@ -19,6 +20,7 @@ const JournalEditor = lazy(() => import('./JournalEditor'));
 
 export default function Vault({ journalStart }) {
   const [thoughts, setThoughts] = useState([]);
+  const [firstEntryId, setFirstEntryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
   const [moreError, setMoreError] = useState(false);
@@ -122,14 +124,15 @@ export default function Vault({ journalStart }) {
       createdAt: thought?.createdAt || null,
     });
   }
-  function closeEditor() {
+  function focusEntry(id) {
+    const card = id && journalList.current?.querySelector(`[data-entry-id="${CSS.escape(id)}"] .journal-card-open`);
+    (card || newButton.current)?.focus();
+  }
+  function closeEditor({ restoreFocus = true } = {}) {
     setEditor(null);
     setDraft('');
     setSaveError('');
-    requestAnimationFrame(() => {
-      const card = editor?.id && journalList.current?.querySelector(`[data-entry-id="${CSS.escape(editor.id)}"] .journal-card-open`);
-      (card || newButton.current)?.focus();
-    });
+    if (restoreFocus) requestAnimationFrame(() => focusEntry(editor?.id));
   }
   function closeSearch() {
     setSearch('');
@@ -142,10 +145,19 @@ export default function Vault({ journalStart }) {
     setSaving(true);
     setSaveError('');
     try {
-      if (editor.id) await updateThought(editor.id, draft, 'markdown', title, emoji);
-      else await createThought(draft, 'markdown', title, emoji, editor.creationId);
-      toast.success(editor.id ? 'Entry updated' : 'Entry saved · +5 carrots', { id: 'journal-save', duration: 1800 });
-      closeEditor();
+      const { data } = editor.id
+        ? await updateThought(editor.id, draft, 'markdown', title, emoji)
+        : await createThought(draft, 'markdown', title, emoji, editor.creationId);
+      const firstEntry = !editor.id && data[0]?.isFirstEntry;
+      if (firstEntry) {
+        // Keep the saved page ready even if Continue beats the list refresh.
+        setThoughts(data);
+        setSearch('');
+        setFirstEntryId(data[0].id);
+      } else {
+        toast.success(editor.id ? 'Entry updated' : 'Entry saved · +5 carrots', { id: 'journal-save', duration: 1800 });
+      }
+      closeEditor({ restoreFocus: !firstEntry });
       refresh(value => !value);
     } catch {
       setSaveError('Couldn’t save your entry. Your words are still here. Please try again.');
@@ -161,6 +173,8 @@ export default function Vault({ journalStart }) {
   );
 
   return <div className="journal-screen">
+    {firstEntryId && <FirstEntryCelebration onDismiss={() => setFirstEntryId(null)}
+      onReturnFocus={() => focusEntry(firstEntryId)} />}
     <main className="mimo-journal-page">
     <div className="mimo-page-container">
       {!editor && <header className="page-heading journal-heading-row">
@@ -209,7 +223,7 @@ export default function Vault({ journalStart }) {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Keep writing</AlertDialogCancel>
-              <AlertDialogAction onClick={closeEditor}>Discard changes</AlertDialogAction>
+              <AlertDialogAction onClick={() => closeEditor()}>Discard changes</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

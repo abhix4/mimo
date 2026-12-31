@@ -40,6 +40,7 @@ Keep Mimo the bunny, the meadow, and a gentle, pressure-free voice. Speak plainl
 
 - The [product tour](apps/web/src/features/landing/Landing.jsx) uses a sample journal entry about a walk home to illustrate Talk and Insights.
 - [Mimo’s voice and boundaries](apps/api/src/modules/reflection/personality.ts) and [bunny artwork](apps/web/src/features/mascot/engine/mimo/mimo.svg) define the companion.
+- Mimo celebrates the first saved entry with a full-screen meadow scene on [desktop](docs/screenshots/first-entry-desktop.jpg) and [mobile](docs/screenshots/first-entry-mobile.jpg). Continue returns to the saved entry.
 - [Check-in tests](apps/web/test/check-ins.test.mjs) and [Insights tests](apps/web/test/insights.test.mjs) document how prompts and themes use personal context.
 
 ## Product Principles

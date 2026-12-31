@@ -1,6 +1,7 @@
 import { createThoughtSchema, type Thought } from '@wishper/contracts';
 import api from '../../lib/api';
-export const createThought = (content: string, contentFormat: 'plain' | 'markdown' = 'plain', title?: string, emoji?: Thought['emoji'], creationId?: string) => api.post<Thought[]>('/api/thoughts', createThoughtSchema.parse({ content, contentFormat, title, emoji, creationId }));
+type CreatedThought = Thought & { isFirstEntry?: boolean };
+export const createThought = (content: string, contentFormat: 'plain' | 'markdown' = 'plain', title?: string, emoji?: Thought['emoji'], creationId?: string) => api.post<CreatedThought[]>('/api/thoughts', createThoughtSchema.parse({ content, contentFormat, title, emoji, creationId }));
 export function listThoughts(offset = 0, limit = 50, signal?: AbortSignal, before?: Pick<Thought, 'id' | 'createdAt'>) {
   const params = before ? { limit, beforeId: before.id, beforeDate: before.createdAt ?? 'undated' } : { offset, limit };
   return api.get<Thought[]>('/api/thoughts', { params, signal });
