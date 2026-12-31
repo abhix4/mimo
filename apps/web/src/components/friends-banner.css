@@ -81,3 +81,11 @@
   .friends-koala { transform: translateX(33px); }
   .friends-frog { transform: translateX(55px); }
 }
+.friends-love { opacity: 0; transform-origin: 778px 300px; }
+.welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { animation: friend-hearts .55s cubic-bezier(.2,1.55,.55,1); }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-pip { animation: pip-hop .55s ease-in-out 2; }
+}
+@keyframes friend-hearts { from { scale: .15; rotate: -12deg; } }
+@keyframes pip-hop { 50% { translate: 0 -24px; } }

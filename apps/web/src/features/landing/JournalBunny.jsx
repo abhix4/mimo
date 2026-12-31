@@ -12,7 +12,7 @@ export default function JournalBunny() {
   return (
     <button type="button" onClick={() => setGreeting(true)} className="journal-bunny"
       aria-label="Say hello to Mimo and Pip" data-greeting={greeting}>
-      <span className="sr-only" role="status">{greeting && 'Mimo sends you a little love!'}</span>
+      <span className="sr-only" role="status">{greeting && 'Mimo and Pip send you a little love!'}</span>
       <span className="journal-icon">
         <BunnyFace mood={greeting ? 'love' : 'happy'} />
         <svg viewBox="0 0 120 40" aria-hidden="true">

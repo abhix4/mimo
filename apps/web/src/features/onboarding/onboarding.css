@@ -118,7 +118,6 @@
   align-items: center;
   gap: .85rem;
   min-height: 44px;
-  order: 1;
   justify-content: center;
   margin-top: var(--intro-gap);
   font-weight: 800;
@@ -285,18 +284,23 @@
   padding: .8rem .5rem;
 }
 .intro-options[data-field=expression] .mimo-choice-check { position: absolute; top: .75rem; right: .75rem; }
+.mimo-onboarding[data-reason=calm] { --prompt-color: #e0f8ed; }
+.mimo-onboarding[data-reason=feelings] { --prompt-color: #ffedf0; }
+.mimo-onboarding[data-reason=memories] { --prompt-color: #fff3cd; }
 .intro-prompt {
-  background: #fff3cd;
+  background: var(--prompt-color, #f2ecff);
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.4rem;
-  border-radius: 1.2rem;
-  font-size: 1.2rem;
-  font-weight: 800;
+  gap: 1.2rem;
+  padding: 1rem 1.75rem 1rem 1.25rem;
+  border-radius: 1.6rem;
+  font-size: 1.35rem;
+  font-weight: 850;
   line-height: 1.35;
+  text-wrap: pretty;
 }
-.intro-prompt svg { flex-shrink: 0; }
+.intro-prompt svg { flex: none; width: 28%; }
+.intro-celebration { display: none; }
 .intro-actions { display: flex; justify-content: center; align-items: center; gap: 2rem; padding-top: .5rem; }
 .intro-actions .mimo-button {
   font: 850 1.12rem/1.2 var(--mimo-font-body);
@@ -320,11 +324,35 @@
 .intro-actions .mimo-button--ghost { padding-inline: .7rem; color: #435378; }
 .intro-actions .mimo-button--ghost:hover:not(:disabled) { background: #eff5ff; }
 @media (prefers-reduced-motion: no-preference) {
+  .intro-celebration {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .intro-celebration svg {
+    --burst: 90%;
+    width: clamp(1.75rem, 10vw, 3.25rem);
+    animation: intro-burst 1.25s .1s ease-out both;
+  }
+  .intro-celebration svg + svg { --burst: -90%; animation-delay: .2s; }
+  @keyframes intro-burst {
+    from { transform: translate(var(--burst), -30%) scale(.2); opacity: 0; }
+    35% { transform: translateY(65%) rotate(-12deg) scale(1.05); opacity: 1; }
+    65% { opacity: 1; }
+    to { transform: translateY(10%) rotate(15deg) scale(.5); opacity: 0; }
+  }
+  .intro-prompt svg { animation: intro-pop 450ms .15s var(--mimo-ease) backwards; }
+  @keyframes intro-pop {
+    from { transform: scale(.78) rotate(-6deg); }
+    65% { transform: scale(1.04) rotate(2deg); }
+  }
   .intro-banner:has(.intro-greet:hover) .friends-mimo { scale: 1.03; }
   .intro-speech { animation: intro-speech-in 275ms var(--mimo-ease) backwards; }
   .intro-greet svg { animation: intro-greet 1.2s var(--mimo-ease) both; }
   .intro-banner .friends-mimo { transition: scale .25s var(--mimo-ease); }
-  .intro-question { animation: intro-question-in 300ms var(--mimo-ease) backwards; }
+  .intro-question { animation: intro-question-in 260ms var(--mimo-ease) backwards; }
   .intro-question[data-direction="-1"] { --slide: -1rem; }
   @keyframes intro-greet {
     from { opacity: 0; transform: translateY(85%) scale(.35); }
@@ -332,7 +360,7 @@
     to { opacity: 0; transform: translateY(-70%); }
   }
   @keyframes intro-speech-in { from { opacity: 0; transform: translateY(.35rem); } }
-  @keyframes intro-question-in { from { opacity: .25; transform: translateX(var(--slide, 1rem)); } }
+  @keyframes intro-question-in { from { opacity: .35; transform: translateX(var(--slide, 1rem)); } }
 }
 
 @media (min-width: 621px) and (min-height: 841px) {
@@ -374,7 +402,7 @@
     min-height: 3.5rem;
   }
   .app-viewport .mimo-onboarding .intro-page .mimo-field select { padding-inline: .5rem; }
-  .intro-prompt { padding: 1rem; font-size: 1.06rem; gap: .8rem; }
+  .intro-prompt { padding: 1rem 1rem 1rem .65rem; font-size: 1.08rem; gap: .65rem; }
   .intro-options[data-field=expression] .mimo-choice { gap: .25rem; }
   .intro-options[data-field=expression] .mimo-choice-check { width: 19px; height: 19px; top: .55rem; right: .55rem; }
   .intro-actions .mimo-button { padding-inline: .5rem; }
@@ -389,7 +417,7 @@
 @media (max-width: 450px) {
   .mimo-onboarding[data-step=tone] .intro-companion { display: grid; place-items: center; min-height: 4.35rem; }
   .intro-actions .mimo-button--primary { min-width: 54%; }
-  .intro-actions[data-finished=true] { flex-direction: column-reverse; gap: .35rem; }
+  .intro-actions[data-finished=true] { flex-direction: column; gap: .35rem; }
   .intro-actions[data-finished=true] .mimo-button { width: 100%; }
   .intro-actions[data-finished=true] .mimo-button--ghost { min-height: 44px; }
 }

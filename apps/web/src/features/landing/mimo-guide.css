@@ -15,14 +15,17 @@
   gap: 1rem;
   min-height: 4rem;
   padding-block: 1.6rem;
+  padding-inline: .5rem;
+  margin-inline: -.5rem;
   cursor: pointer;
   font: 560 clamp(1.2rem, 1.85vw, 1.65rem)/1.25 var(--mimo-font-display);
 }
+.landing-page .guide-questions summary:focus-visible { outline-offset: -3px; border-radius: .75rem; }
 .guide-questions summary::-webkit-details-marker { display: none; }
 .guide-questions summary:hover, .guide-questions details[open] summary { color: var(--welcome-blue); }
 .guide-questions summary svg { flex: none; transition: transform .18s; }
 .guide-questions details[open] svg { transform: rotate(45deg); }
-.guide-questions p { margin: -.4rem 0 1.8rem; max-width: 34em; text-wrap: pretty; font-size: 1.125rem; line-height: 1.55; }
+.guide-questions p { margin: .3rem 0 1.8rem; max-width: 34em; text-wrap: pretty; font-size: 1.125rem; line-height: 1.55; }
 @media (max-width: 760px) {
   .mimo-guide { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-block: 3.5rem; width: calc(100% - 44px); }
   .guide-copy { padding: 0; }

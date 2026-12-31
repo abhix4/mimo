@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Footprints, Heart, Leaf, BookOpen } from 'lucide-react';
+import { ArrowRight, BookOpen, Check } from 'lucide-react';
 import BunnyFace from '../../components/BunnyFace';
 import { journalInsights } from '../insights/journalInsights';
 import './journal-tour.css';
@@ -12,7 +12,11 @@ const entries = [
 
 // Run the illustrated examples through the real matching rules.
 const { themes } = journalInsights(entries);
-const themeIcons = { Family: Heart, Nature: Leaf, Movement: Footprints };
+const spokes = {
+  Nature: { end: '160 46', word: '160 132' },
+  Family: { end: '46 254', word: '122 199' },
+  Movement: { end: '274 254', word: '198 199' },
+};
 const moods = ['happy', 'curious', 'playful', 'love'];
 const replies = [
   { tone: 'Gentle', face: 'calm', text: 'Just you and the birds for a little while.' },
@@ -137,6 +141,49 @@ function ChatExample({ sticker }) {
   </section>;
 }
 
+function ThemeIllustration({ label }) {
+  return <svg viewBox="0 0 64 52" aria-hidden="true">
+    {label === 'Nature' && <>
+      <circle fill="#ffda38" cx="14" cy="12" r="9" />
+      <path fill="#f0ffaf" d="M33 40C13 43 6 34 6 20c17 0 27 4 27 20Z" />
+      <path fill="#167649" d="M32 33C26 13 40 6 58 5c0 19-9 30-26 28Z" />
+      <path d="m18 30 14 10v-8l15-16" stroke="#124133" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path fill="#124133" d="M14 49a18 11 0 0 1 36 0Z" />
+    </>}
+    {label === 'Family' && <>
+      <path fill="#f6395f" d="M21 46C-17 17 14 1 25 17 42 1 58 34 21 46Z"/>
+      <path fill="#fff" d="M44 47C14 35 32 13 44 28 59 16 71 39 44 47Z"/>
+      <path d="m42 12 1-7m6 10 5-6m0 11 6-2" stroke="currentColor" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+    </>}
+    {label === 'Movement' && <g transform="rotate(15 32 26)">
+      <path d="M9 24h8M3 31h12m-6 7h4" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+      <path fill="#ffca29" d="M18 36V17c9 1 12 3 13-7 0-3 6-4 8 0L50 23c8 2 11 6 11 13Z" />
+      <path fill="currentColor" d="M18 28c7 0 10 2 11 8H18ZM43 36c1-7 6-12 10-11 6 2 9 6 8 11Z" />
+      <path d="M36 17l6-3m-2 8 6-3" stroke="currentColor" strokeWidth="3.25" strokeLinecap="round" />
+      <rect x="16" y="35" width="46" height="7" rx="3" fill="#fff" />
+    </g>}
+  </svg>;
+}
+
+function ThemeConnections({ theme, index }) {
+  return <svg viewBox="0 0 320 300" className="tour-connections" aria-hidden="true">
+    <path d="M46 254 160 46 274 254Z" stroke="#dce1ef" strokeWidth="2.5" fill="none" strokeDasharray="4 5" />
+    {themes.map(option => {
+      const active = option === theme;
+      const { end, word } = spokes[option.label];
+      const { match } = option.passages[active ? index : 0];
+      return <g key={option.label} className={active ? 'tour-current' : undefined}>
+        <path d={`M160 172 L${end}`} stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" />
+        <g transform={`translate(${word})`}>
+          <rect x="-28" y="-10" width="56" height="20" rx="4" />
+          <text y="5" textAnchor="middle">{match.word}</text>
+        </g>
+      </g>;
+    })}
+    <circle cx="160" cy="172" r="8" />
+  </svg>;
+}
+
 function InsightsExample() {
   const [theme, setTheme] = useState(themes.find(option => option.label === 'Nature') ?? themes[0]);
   const [index, setIndex] = useState(0);
@@ -145,25 +192,21 @@ function InsightsExample() {
   return <section id="insights" className="tour-insights tour-spread" aria-labelledby="tour-insights-title">
     <div className="tour-copy">
       <h2 id="tour-insights-title">Spot familiar themes</h2>
-      <p>Choose a theme to see how Insights finds connections in the sample journal.</p>
+      <p>Insights connects entries through words you use. Pick a theme to find those words in the sample journal.</p>
       <div className="tour-passages" aria-live="polite" aria-atomic="true">
         <p key={entry.id + theme.label}><strong>{entry.day}</strong> {text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}</p>
       </div>
     </div>
     <fieldset className="tour-themes">
       <legend className="sr-only">Themes in the sample journal</legend>
-      <svg viewBox="0 0 300 250" className="tour-connections" aria-hidden="true">
-        <path d="M49 199 150 49 251 199Z" stroke="currentColor" strokeWidth="2.5" fill="none" strokeDasharray="6 6"/>
-        <circle cx="100" cy="123" r="5"/><circle cx="200" cy="123" r="5"/><circle cx="150" cy="199" r="5"/>
-      </svg>
-      {themes.map(option => {
-        const Icon = themeIcons[option.label];
-        return <label key={option.label} data-theme={option.label}>
+      <ThemeConnections theme={theme} index={index} />
+      {themes.map(option => (
+        <label key={option.label} data-theme={option.label}>
           <input className="sr-only" type="radio" name="tour-theme" checked={option === theme}
             onChange={() => { setIndex(0); setTheme(option); }} value={option.label} />
-          <Icon aria-hidden="true" />{option.label}
-        </label>;
-      })}
+          <ThemeIllustration label={option.label} />{option.label}
+        </label>
+      ))}
     </fieldset>
     <button type="button" className="tour-arrow" onClick={() => setIndex(nextIndex)}>
       <ArrowRight aria-hidden="true" />Read {theme.passages[nextIndex].entry.day}’s entry

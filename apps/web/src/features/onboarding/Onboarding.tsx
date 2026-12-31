@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, LogOut, X } from 'lucide-react';
 import { genderOptions } from '@wishper/contracts';
 import JournalSticker from './JournalSticker';
+import PromptArt from './PromptArt';
 import MimoWordmark from '../../components/MimoWordmark';
 import FriendsBanner from '../../components/FriendsBanner';
 import { Button, Choice, TextField } from '../../components/ui/mimo';
@@ -10,9 +11,21 @@ import { canContinue, createInitialState, fields, finalStep, isValidAge, onboard
 import './onboarding.css';
 
 const reasons = [
-  { value: 'calm', title: 'Find a little calm', icon: 'leaf', prompt: 'When did you feel most at ease today?' },
-  { value: 'feelings', title: 'Understand my feelings', icon: 'heart', prompt: 'What feeling stayed with you today?' },
-  { value: 'memories', title: 'Keep small memories', icon: 'sun', prompt: 'What small detail from today would you like to remember?' },
+  {
+    value: 'calm', title: 'Find a little calm', icon: 'leaf',
+    invitation: 'Let’s start with a quiet moment.',
+    prompt: 'When did you feel most at ease today?', starter: 'I felt most at ease when…',
+  },
+  {
+    value: 'feelings', title: 'Understand my feelings', icon: 'heart',
+    invitation: 'Let’s start by naming one feeling.',
+    prompt: 'What feeling stayed with you today?', starter: 'I kept feeling…',
+  },
+  {
+    value: 'memories', title: 'Keep small memories', icon: 'sun',
+    invitation: 'Let’s find a small moment worth keeping.',
+    prompt: 'What small detail from today would you like to remember?', starter: 'One detail I want to remember…',
+  },
 ] as const;
 const expressions = [
   { value: 'writing', title: 'Writing it down', icon: 'journal' },
@@ -21,9 +34,9 @@ const expressions = [
   { value: 'both', title: 'A bit of everything', icon: 'rainbow' },
 ] as const;
 const tones = [
-  { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'stars', sample: 'What’s today’s theme song?', face: 'playful' },
-  { value: 'gentle', title: 'Gentle', description: 'Soft words and room to pause', icon: 'flower', sample: 'Take your time. How are you feeling?', face: 'love' },
-  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', face: 'curious' },
+  { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'stars', sample: 'What’s today’s theme song?', welcome: 'Pencils ready?', face: 'playful' },
+  { value: 'gentle', title: 'Gentle', description: 'Soft words and room to pause', icon: 'flower', sample: 'Take your time. How are you feeling?', welcome: 'Take your time.', face: 'love' },
+  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', welcome: 'What comes to mind?', face: 'curious' },
 ] as const;
 
 type Destination = 'journal' | 'meadow' | 'signOut';
@@ -75,7 +88,8 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   const [pending, setPending] = useState<Destination | null>(null);
   const [failed, setFailed] = useState<Destination | null>(null);
   const retry = useRef<HTMLButtonElement>(null);
-  const [writing, setWriting] = useState(false);
+  const [practice, setPractice] = useState<'prompt' | 'draft' | 'review'>('prompt');
+  const writing = practice === 'draft';
   const [previewDraft, setPreviewDraft] = useState('');
   const navigate = useNavigate();
   const [greeting, setGreeting] = useState(false);
@@ -108,15 +122,16 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     },
     welcome: {
       title: name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
-      hint: 'Here’s a question for your first entry.',
-      speech: 'I’m glad you’re here.', face: 'love', options: null,
+      hint: reason?.invitation ?? 'Here’s a question for your first entry.',
+      speech: tone?.welcome ?? 'I’m glad you’re here.', face: tone?.face ?? 'love', options: null,
     },
     draft: {
       title: journalPrompt, hint: 'This practice entry won’t be saved.',
-      speech: 'A few words are enough.', face: 'calm', options: null,
+      speech: name ? `A few words are enough, ${name}.` : 'A few words are enough.', face: 'calm', options: null,
     },
   } as const;
   const current = questions[writing ? 'draft' : finished ? 'welcome' : field];
+  const direction = practice === 'review' ? -1 : state.direction;
   const reaction = current.face === 'love' ? 'playful' : 'love';
   const face = pending ? 'calm' : greeting ? reaction : current.face;
 
@@ -142,6 +157,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   }
 
   function move(type: 'back' | 'skip') {
+    setPractice('prompt');
     setFailed(null);
     dispatch({ type });
   }
@@ -162,7 +178,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     setFailed(null);
     if (!onComplete) {
       // Keep practice text in this component only, including when reviewing answers.
-      if (prompt) setWriting(true);
+      if (prompt) setPractice('draft');
       else navigate('/world/preview');
       return;
     }
@@ -184,7 +200,8 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   }
 
   return <main className="mimo-ui mimo-onboarding" ref={scroll}
-    data-step={writing ? 'draft' : finished ? 'welcome' : field} data-tone={field === 'tone' ? tone?.value : undefined}>
+    data-step={writing ? 'draft' : finished ? 'welcome' : field}
+    data-tone={field === 'tone' || finished ? tone?.value : undefined} data-reason={reason?.value}>
     <div className="intro-banner">
       <FriendsBanner mood={face} />
       <header className="intro-header">
@@ -200,15 +217,55 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
       </button>
     </div>
     <div className="intro-stage">
+      {finished && <div className="intro-celebration" aria-hidden="true">
+        <JournalSticker name="stars" />
+        <JournalSticker name="stars" />
+      </div>}
       <aside className="intro-companion" aria-label="Your AI companion Mimo">
         <div role="status" aria-atomic="true">
           <p key={current.speech} className="intro-speech" data-long={current.speech.length > 36}>{current.speech}</p>
         </div>
       </aside>
       <form className="intro-page" onSubmit={handleSubmit} aria-labelledby="mimo-question-title" aria-busy={!!pending}>
+        <section key={writing ? 'draft' : step} className="intro-question" data-direction={direction}>
+          <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{current.title}</h1>
+          <p className="intro-hint">
+            {field === 'tone' && tone ? <>I’ll use a <strong>{tone.value}</strong> tone.</> : current.hint}
+          </p>
+          {field === 'name' && <ProfileFields answers={answers} answer={answer} />}
+          {current.options && <fieldset className="intro-options" data-field={field}>
+            <legend className="sr-only">{current.title}</legend>
+            {current.options.map(option => <Choice key={option.value} {...option} icon={<JournalSticker name={option.icon} />}
+              name={field} checked={answers[field] === option.value} onChange={() => answer(field, option.value)} />)}
+          </fieldset>}
+          {finished && (writing
+            ? <textarea className="intro-draft" aria-label="Practice entry" placeholder={reason?.starter ?? 'Today…'} rows={4} autoComplete="off"
+              value={previewDraft} onChange={event => setPreviewDraft(event.target.value)} />
+            : <div className="intro-prompt">
+              <PromptArt reason={reason?.value} />
+              <p>{journalPrompt}</p>
+            </div>)}
+        </section>
+        {failed && <p role="alert" className="mimo-field-error">
+          {failed === 'signOut' ? 'We couldn’t sign you out. Try again.' : 'We couldn’t save your answers. Try again.'}
+        </p>}
+        <footer className="intro-actions" data-finished={finished}>
+          {writing
+            ? <Button onClick={() => setPractice('review')}>Done</Button>
+            : <>
+              {finished
+                ? <Button variant="ghost" ref={failed === 'meadow' ? retry : null} disabled={!!pending} onClick={() => finish()}>
+                  {pending === 'meadow' ? 'Saving…' : 'Enter the meadow'}
+                </Button>
+                : <Button variant="ghost" disabled={!!pending} onClick={() => move('skip')}>Skip for now</Button>}
+              <Button type="submit" ref={failed === 'journal' ? retry : null} disabled={!!pending || !canContinue(state)}>
+                {pending === 'journal' ? 'Saving…' : finished ? 'Write about this' : 'Continue'}<ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
+              </Button>
+            </>}
+        </footer>
         {finished
           ? <div className="intro-complete">
-            <button type="button" disabled={!!pending} onClick={() => writing ? setWriting(false) : move('back')}>
+            <button type="button" disabled={!!pending} onClick={() => writing ? setPractice('review') : move('back')}>
               <ArrowLeft size={19} aria-hidden="true" />{writing ? 'Back' : 'Review answers'}
             </button>
             {writing ? 'Preview' : <span><Check size={18} strokeWidth={3} aria-hidden="true" />All set</span>}
@@ -223,42 +280,6 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
             </div>
             <span>{step + 1} of {finalStep}</span>
           </div>}
-        <section key={writing ? 'draft' : step} className="intro-question" data-direction={state.direction}>
-          <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{current.title}</h1>
-          <p className="intro-hint">
-            {field === 'tone' && tone ? <>I’ll use a <strong>{tone.value}</strong> tone.</> : current.hint}
-          </p>
-          {field === 'name' && <ProfileFields answers={answers} answer={answer} />}
-          {current.options && <fieldset className="intro-options" data-field={field}>
-            <legend className="sr-only">{current.title}</legend>
-            {current.options.map(option => <Choice key={option.value} {...option} icon={<JournalSticker name={option.icon} />}
-              name={field} checked={answers[field] === option.value} onChange={() => answer(field, option.value)} />)}
-          </fieldset>}
-          {finished && (writing
-            ? <textarea className="intro-draft" aria-label="Practice entry" placeholder="Today…" rows={4} autoComplete="off"
-              value={previewDraft} onChange={event => setPreviewDraft(event.target.value)} />
-            : <div className="intro-prompt">
-              <JournalSticker name="journal" size={52} />
-              <p>{journalPrompt}</p>
-            </div>)}
-        </section>
-        {failed && <p role="alert" className="mimo-field-error">
-          {failed === 'signOut' ? 'We couldn’t sign you out. Try again.' : 'We couldn’t save your answers. Try again.'}
-        </p>}
-        <footer className="intro-actions" data-finished={finished}>
-          {writing
-            ? <Button onClick={() => setWriting(false)}>Done</Button>
-            : <>
-              {finished
-                ? <Button variant="ghost" ref={failed === 'meadow' ? retry : null} disabled={!!pending} onClick={() => finish()}>
-                  {pending === 'meadow' ? 'Saving…' : 'Enter the meadow'}
-                </Button>
-                : <Button variant="ghost" disabled={!!pending} onClick={() => move('skip')}>Skip for now</Button>}
-              <Button type="submit" ref={failed === 'journal' ? retry : null} disabled={!!pending || !canContinue(state)}>
-                {pending === 'journal' ? 'Saving…' : finished ? 'Write about this' : 'Continue'}<ArrowRight size={20} strokeWidth={2.5} aria-hidden="true" />
-              </Button>
-            </>}
-        </footer>
       </form>
     </div>
   </main>;

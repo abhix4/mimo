@@ -1,9 +1,28 @@
-import { useEffect, useRef } from 'react';
-import JournalSticker, { getJournalSticker } from '../thoughts/JournalSticker';
+import { useEffect, useId, useRef } from 'react';
+import BunnyFace from '../../components/BunnyFace';
+import { Clover, Frog, Koala, Pip } from '../../components/FriendsBanner';
 import { clamp, stepPile, stepSeconds, type Sticker } from './stickerPhysics';
 
-// These journal stickers have clear edges even at the larger footer size.
-const faces = ['📔', '❤️', '🥕', '🌻', '⭐', '🫶', '😴', '☕', '🌳', '🥳', '🥰', '✨', '💚'] as const;
+// One drawing per design, reused by the physics buttons below.
+const faces = [
+  { name: 'Mimo', color: '#b9edff', drawing: <BunnyFace mood="playful" /> },
+  { name: 'Heart', color: '#ffe6ed', drawing: <path d="M60 102C42 90 7 67 13 37 17 15 45 11 60 33 75 11 103 15 107 37 113 67 78 90 60 102" fill="#ff4772"/> },
+  { name: 'Clover', color: '#fff3b9', drawing: <svg viewBox="196 202 228 228"><Clover /></svg> },
+  { name: 'Daisy', color: '#8dde35', drawing: <>
+    {[0, 60, 120, 180, 240, 300].map(angle => <ellipse key={angle} cx="60" cy="30" rx="19" ry="23" transform={`rotate(${angle} 60 60)`} fill="white"/>)}
+    <circle cx="60" cy="60" r="20" fill="#ffbc07" />
+  </> },
+  { name: 'Pip', color: '#d8f5ff', drawing: <svg viewBox="658 228 236 236"><Pip /></svg> },
+  { name: 'Frog', color: '#d5f6bc', drawing: <svg viewBox="853 292 190 190"><Frog /></svg> },
+  { name: 'Star', color: '#8964fe', drawing: <path d="M60 6Q66 6 76 37L108 41Q120 43 88 71L93 102Q95 115 60 93L31 109Q21 113 32 71L9 49Q0 39 44 37Q54 6 60 6Z" fill="#ffe53c"/> },
+  { name: 'Koala', color: '#fff3bc', drawing: <svg viewBox="652 51 266 266"><Koala /></svg> },
+  { name: 'Mimo in love', color: '#ffdaec', drawing: <BunnyFace mood="love" /> },
+  { name: 'Carrot', color: '#e2ffd2', drawing: <g transform="rotate(26 60 60)">
+    <path d="M59 49 41 23m18 26 1-37m-1 37 20-26" fill="none" stroke="#5dc329" strokeWidth="14" strokeLinecap="round"/>
+    <path fill="#ff872b" d="M60 113C50 113 22 61 32 44 40 31 80 31 88 44 98 61 70 113 60 113Z"/>
+    <path d="M35 57h14m33 14H70" stroke="#ec5617" strokeWidth="7" strokeLinecap="round"/>
+  </g> },
+];
 
 type Piece = Sticker & { button: HTMLButtonElement; tilt: number };
 
@@ -228,11 +247,25 @@ function mountPile(field: HTMLDivElement) {
 }
 
 export default function StickerPile() {
+  const prefix = useId();
   const field = useRef<HTMLDivElement>(null);
   useEffect(() => mountPile(field.current!), []);
   return <div ref={field} className="sticker-pile" role="group" aria-label="Mimo stickers. Drag to toss, or choose with arrow keys and press Space.">
-    {[...faces, ...faces, ...faces].map((value, index) => <button key={index} type="button" hidden tabIndex={-1} aria-label={getJournalSticker(value).label}>
-      <JournalSticker value={value} />
-    </button>)}
+    <svg width="0" height="0" aria-hidden="true">
+      <defs>
+        {faces.map(({ drawing }, i) =>
+          <symbol key={i} id={`${prefix}-sticker-${i}`} viewBox="0 0 120 120">{drawing}</symbol>
+        )}
+      </defs>
+    </svg>
+    {Array.from({ length: 39 }, (_, i) => {
+      const design = i % faces.length;
+      const { name, color } = faces[design];
+      return <button key={i} type="button" hidden tabIndex={-1} aria-label={name + ' sticker'}>
+        <svg viewBox="0 0 120 120" aria-hidden="true" style={{ background: color }}>
+          <use href={`#${prefix}-sticker-${design}`} />
+        </svg>
+      </button>;
+    })}
   </div>;
 }

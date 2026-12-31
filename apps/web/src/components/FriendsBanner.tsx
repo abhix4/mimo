@@ -51,7 +51,7 @@ function Bear() {
   </g>;
 }
 
-function Koala() {
+export function Koala() {
   return <g transform="translate(785 180) rotate(7)">
     <path fill="#84b7e9" d="M-86 182C-90 53-49 24 0 24s86 28 92 162Z" />
     {[-1, 1].map(side => <g key={side} transform={`scale(${side} 1) translate(86 -35)`}>
@@ -117,7 +117,7 @@ function Puppy() {
   </g>;
 }
 
-function Clover() {
+export function Clover() {
   return <g transform="translate(310 329)">
     <path d="M-99 117c-4-56 19-94 99-94s98 37 98 95" fill="#ff9e30"/>
     <g transform="rotate(6)">
@@ -141,7 +141,7 @@ function Clover() {
   </g>;
 }
 
-function Pip() {
+export function Pip() {
   return <g className="friends-pip" transform="translate(776 347) rotate(-4)">
     <path d="M-111 95c-19-56-48-69-28-91 15-17 49 0 62 37 0 0 167 75 188 58Z" fill="#f5a912"/>
     <path fill="#ffcf24" d="M-94 124c-23-95-10-201 95-201 103 0 123 105 90 201Z"/>
@@ -155,7 +155,7 @@ function Pip() {
   </g>;
 }
 
-function Frog() {
+export function Frog() {
   return <g transform="translate(948 387) rotate(13)">
     <path fill="#35df58" d="M-69 87C-82 48-88 11-69-20q-9-58 37-52 21 2 26 19 10-1 19 1 14-32 48-20 28 11 20 49 19 38-4 110Z"/>
     <g fill="#132d1c"><ellipse cx="-39" cy="-43" rx="12" ry="14"/><ellipse cx="46" cy="-43" rx="12" ry="14"/></g>
@@ -198,6 +198,10 @@ export default function FriendsBanner({ mood = 'playful' }: { mood?: Mood }) {
         <g className="friends-frog"><Frog /></g>
         <g className="friends-duck"><Pip /></g>
         <Confetti />
+        <g className="friends-love" fill="#ff426d" stroke="white" strokeWidth="4">
+          <path d="M706 264c-66-33-28-75-6-47 12-29 60-6 6 47Z" />
+          <path d="M860 293c-45-32-8-56 4-31 15-14 40 9-4 31Z" />
+        </g>
       </svg>
     </div>
   </div>;

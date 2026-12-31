@@ -98,7 +98,6 @@
   position: relative;
   rotate: -10deg;
   width: 100%;
-  filter: drop-shadow(0 3px 0 #27204e14);
 }
 .tour-stamp .tour-doodles { inset: 0; }
 .tour-sample .tour-stamp { flex: 0 0 21%; }
@@ -249,7 +248,7 @@
   margin: 2cqi 0 2.5cqi auto;
   border-bottom-right-radius: 1cqi;
 }
-.tour-replies { display: grid; }
+.tour-replies { display: grid; align-items: start; }
 .tour-mimo[aria-hidden=true] { visibility: hidden; animation: none; }
 .tour-mimo { grid-area: 1 / 1; background: white; border-bottom-left-radius: 1cqi; }
 .tour-chat-bunny { position: absolute; bottom: 2cqi; inset-inline: 0; }
@@ -280,24 +279,28 @@
 /* Each point opens real word matches from the sample journal. */
 .tour-themes {
   width: min(100%, 27rem);
-  aspect-ratio: 300 / 250;
+  aspect-ratio: 320 / 300;
   justify-self: center;
+  container-type: inline-size;
 }
 .tour-connections { position: absolute; inset: 0; width: 100%; fill: currentColor; }
+.tour-connections text { font: 800 14px var(--mimo-font-body); }
+.tour-connections rect { fill: white; }
+.tour-connections .tour-current rect { fill: #ffe675; }
 .tour-themes label {
   position: absolute;
-  width: 32%;
+  width: 28.75%;
   aspect-ratio: 1;
   border-radius: 25%;
   align-content: center;
-  gap: .36em;
+  gap: .25em;
   color: var(--tour-ink);
-  font: 620 clamp(.9rem, 1.35vw, 1.19rem)/1.1 var(--mimo-font-display);
+  font: 620 4.6cqi/1.1 var(--mimo-font-display);
 }
-.tour-themes label[data-theme=Nature] { left: 34%; top: 0; background: var(--tour-lime); }
-.tour-themes label[data-theme=Family] { left: 0; bottom: 0; background: #ff8290; }
+.tour-themes label[data-theme=Nature] { left: 35.625%; top: 0; background: var(--tour-lime); }
+.tour-themes label[data-theme=Family] { left: 0; bottom: 0; background: #ffca38; }
 .tour-themes label[data-theme=Movement] { right: 0; bottom: 0; background: var(--tour-blue); }
-.tour-themes label svg { width: 34%; height: auto; stroke-width: 2.6; }
+.tour-themes label svg { width: 59%; height: auto; }
 .tour-themes label:has(:checked) { box-shadow: 0 0 0 4px white, 0 0 0 7px var(--tour-ink); }
 .tour-passages p { font-size: 1.05rem; min-height: 4.35em; }
 .tour-passages strong { margin-right: .35em; color: var(--tour-ink); }
@@ -317,15 +320,13 @@
   .tour-arrow { margin: 0 auto; }
   .tour-sample { text-align: left; gap: .85rem; padding: .8rem 1rem; }
   .tour-stickers { width: min(75%, 17rem); margin-top: .65rem; }
-  .tour-page-sticker { left: -7%; }
-  .tour-themes { width: min(88%, 19rem); }
-  .tour-themes label { font-size: min(4vw, 1.14rem); }
+  .tour-page-sticker { left: -4%; }
+  .tour-themes { width: min(100%, 20rem); }
 }
 @media (max-width: 359px) {
   .tour-phones { width: calc(100% + 1.2rem); grid-template-columns: 47% 10% 43%; }
   .tour-journal { padding-inline: 2cqi 8cqi; }
   .tour-paper { padding-inline: 2.5cqi 4cqi; }
-  .tour-page-sticker { left: -4%; }
   .tour-tones { font-size: .94rem; gap: .75em; }
 }
 @media (hover: hover) {

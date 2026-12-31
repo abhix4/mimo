@@ -18,8 +18,10 @@ function WelcomeNav() {
 
   useEffect(() => {
     if (!open) return;
+    // The compact menu follows the sign-in button in the keyboard sequence.
+    menu.current?.querySelector('a')?.focus({ preventScroll: true });
     function closeOutside(event) {
-      if (!menu.current?.contains(event.target)) setOpen(false);
+      if (!menu.current?.contains(event.target) && !toggle.current?.contains(event.target)) setOpen(false);
     }
     function closeOnEscape(event) {
       if (event.key === 'Escape') {
@@ -41,11 +43,6 @@ function WelcomeNav() {
     <header className="welcome-bar">
       <a href="#welcome" className="welcome-brand" aria-label="Mimo home"><MimoWordmark /></a>
       <nav ref={menu} className="welcome-nav" aria-label="Main navigation">
-        <button ref={toggle} className="welcome-toggle" type="button"
-          aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-controls="welcome-links" onClick={() => setOpen(!open)}>
-          {open ? <X /> : <Menu />}
-        </button>
         <div className="welcome-links" id="welcome-links" data-open={open} onClick={() => setOpen(false)}>
           <a href="#how-it-works">How it works</a>
           <a href="#meet-mimo">Meet Mimo</a>
@@ -53,6 +50,11 @@ function WelcomeNav() {
         </div>
       </nav>
       <Login showInvitation={false} signIn />
+      <button ref={toggle} className="welcome-toggle" type="button"
+        aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-controls="welcome-links" onClick={() => setOpen(!open)}>
+        {open ? <X /> : <Menu />}
+      </button>
     </header>
   );
 }
@@ -71,7 +73,7 @@ export default function Landing() {
             <JournalBunny />
             <h1 id="welcome-heading" tabIndex={-1}><span className="sr-only">Mimo</span><MimoTitle /></h1>
             <h2>Your AI journaling companion</h2>
-            <p>Write a few lines about your day. Mimo can talk it through with you and help you spot patterns over time.</p>
+            <p>Write a few lines about your day, talk it through with Mimo, and spot patterns in your journal over time.</p>
             <div className="welcome-actions">
               <Login showInvitation={false} />
               <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>
