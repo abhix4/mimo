@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FriendsBanner from '../../components/FriendsBanner';
 import MimoWordmark, { MimoTitle } from '../../components/MimoWordmark';
@@ -72,11 +72,17 @@ export default function Landing() {
           <div className="welcome-copy">
             <JournalBunny />
             <h1 id="welcome-heading" tabIndex={-1}><span className="sr-only">Mimo</span><MimoTitle /></h1>
-            <h2>Your AI journaling companion</h2>
-            <p>Write a few lines about your day, talk it through with Mimo, and spot patterns in your journal over time.</p>
+            <h2>A journal you can talk to</h2>
+            <p>Write about your day. Ask Mimo’s AI, <q>What made me laugh last week?</q></p>
             <div className="welcome-actions">
               <Login showInvitation={false} />
-              <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>
+              <Link className="welcome-chat" to="/world/preview">
+                <svg viewBox="0 0 36 34" width="28" aria-hidden="true">
+                  <path fill="#138deb" d="M18 1C7 1 1 7 1 16c0 5 2 9 7 12L6 33l10-3C29 31 35 24 35 16S29 1 18 1Z"/>
+                  <path stroke="white" strokeLinecap="round" strokeWidth="3.3" d="M12 12v2m12-2v2m-9 5q3 4 6 0" fill="none" />
+                </svg>
+                Try a chat
+              </Link>
             </div>
           </div>
         </section>

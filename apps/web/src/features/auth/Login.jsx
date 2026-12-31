@@ -18,7 +18,19 @@ function Login({ showInvitation = true, signIn = false }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const previewOnly = import.meta.env.VITE_MIMO_PREVIEW === 'true';
-  const start = <>Start your journal <ArrowRight size={21} strokeWidth={2.6} aria-hidden="true" /></>;
+  const start = <>
+    <svg aria-hidden="true" width="27" viewBox="0 0 32 32" className="start-pencil">
+      <g transform="translate(16 16) rotate(41)">
+        <path fill="#ffcb14" d="M-6-11H6v20H-6z"/>
+        <path fill="#ff962b" d="M2-11h4V9H2Z"/>
+        <path fill="#ff6372" d="M-6-11v-4q0-4 4-4h4q4 0 4 4v4Z"/>
+        <path fill="white" d="M-6-12H6v4H-6Z"/>
+        <path fill="#ffecb6" d="M-6 9 0 19 6 9Z"/>
+        <path fill="#142755" d="M-2.6 15H2.6L0 20Z"/>
+      </g>
+    </svg>
+    Start your journal
+  </>;
   const handleLogin = async () => {
     setFailed(false);
     setPending(true);

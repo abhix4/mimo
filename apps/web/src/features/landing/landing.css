@@ -21,7 +21,8 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   text-align: left;
 }
 .landing-skip {
-  position: fixed;
+  position: absolute;
+  clip-path: inset(50%);
   top: 12px;
   left: 12px;
   z-index: 10;
@@ -29,14 +30,13 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   border-radius: 1rem;
   background: var(--welcome-ink);
   color: white;
-  transform: translateY(-180%);
 }
-.landing-skip:focus { transform: none; }
+.landing-skip:focus { position: fixed; clip-path: none; }
 .welcome-cover {
   --cover-icon: clamp(110px, min(13.25vw, 16.25svh), 176px);
   isolation: isolate;
   text-align: center;
-  padding-bottom: clamp(1rem, 4vw, 5rem);
+  padding-bottom: clamp(2rem, 5vw, 5rem);
 }
 .landing-page :is(a, button, summary):focus-visible {
   outline: 3px solid var(--welcome-ink);
@@ -104,13 +104,13 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
 .app-viewport .welcome-copy #welcome-heading {
   margin: clamp(18px, 3.05svh, 36px) 0 0;
   font: 700 clamp(4rem, min(7.25vw, 10svh), 6rem)/1 var(--mimo-font-display);
-  color: #1398f3;
+  color: #159af5;
   letter-spacing: -.028em;
 }
 .mimo-title { display: block; width: 2.62em; overflow: visible; }
 .app-viewport .welcome-copy h2 {
   color: var(--welcome-ink);
-  font: 650 clamp(1.65rem, min(3.05vw, 4.2svh), 2.5rem)/1.12 var(--mimo-font-display);
+  font: 650 clamp(1.83rem, min(3.2vw, 4.5svh), 2.8rem)/1.12 var(--mimo-font-display);
   margin: clamp(.6rem, 1.35svh, 1rem) 0 0;
   letter-spacing: -.012em;
   text-wrap: balance;
@@ -118,12 +118,13 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
 .welcome-copy > p {
   color: #555f78;
   margin: clamp(.75rem, 1.7svh, 1.4rem) 0 0;
-  max-width: 31em;
+  max-width: 24em;
   font-size: clamp(1.06rem, 1.43vw, 1.25rem);
-  font-weight: 600;
+  font-weight: 570;
   line-height: 1.45;
   text-wrap: balance;
 }
+.welcome-copy q { display: block; }
 .welcome-actions {
   display: flex;
   justify-content: center;
@@ -141,19 +142,21 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   min-height: clamp(54px, 6.85svh, 64px);
   white-space: nowrap;
   border: none;
-  border-radius: 18px;
-  padding: 0 1.45em;
+  border-radius: 1.22em;
+  padding: 0 1.35em;
   font: 830 clamp(1rem, 1.38vw, 1.2rem) var(--mimo-font-body);
 }
 .landing-page .welcome-actions .meadow-cta { background: #0675dc; color: white; box-shadow: 0 4px #075db7; }
-.welcome-chat { background: #e6f5ff; color: #085da8; box-shadow: 0 4px #c8e8ff; }
+.landing-page .welcome-actions .welcome-chat { background: white; color: #095696; padding-inline: .8em; gap: .45em; }
+.welcome-actions svg { width: 1.35em; flex: none; }
+.welcome-actions .start-pencil { width: 1.3em; }
 @media (prefers-reduced-motion: no-preference) {
   .welcome-bar .landing-sign-in button, .welcome-toggle, .welcome-chat, .landing-page .meadow-cta {
     transition: transform .18s, background-color .18s;
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .welcome-bar .landing-sign-in button:hover, .welcome-chat:hover, .welcome-toggle:hover { transform: translateY(-2px); background-color: #d4edff; }
+  .welcome-bar .landing-sign-in button:hover, .welcome-chat:hover, .welcome-toggle:hover { transform: translateY(-2px); background-color: #e9f6ff; }
   .landing-page .welcome-actions .meadow-cta:hover { background-color: #0068cc; transform: translateY(-2px); }
 }
 .landing-page .welcome-actions .meadow-cta:active, .welcome-bar .landing-sign-in button:active,
@@ -183,7 +186,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   .welcome-brand { font-size: min(2rem, 9.3vw); }
   .welcome-bar .landing-sign-in button { min-height: 44px; padding-inline: .96rem; gap: .45rem; font-size: .95rem; }
   .app-viewport .welcome-copy #welcome-heading { font-size: clamp(3.5rem, 15.3vw, 4.4rem); }
-  .app-viewport .welcome-copy h2 { font-size: clamp(1.42rem, 6.28vw, 1.9rem); }
+  .app-viewport .welcome-copy h2 { font-size: clamp(1.54rem, 7vw, 2rem); }
   .welcome-copy > p { font-size: clamp(1rem, 4.15vw, 1.12rem); max-width: 24em; }
   .welcome-actions { gap: .75rem; }
   .landing-page .welcome-actions .meadow-cta, .welcome-chat {
@@ -199,7 +202,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   .welcome-bar .landing-sign-in button svg { display: none; }
   .welcome-actions { gap: .6rem; }
   .landing-page .welcome-actions .meadow-cta, .welcome-chat { padding-inline: .72rem; font-size: .91rem; }
-  .welcome-actions .welcome-chat svg { width: 17px; }
+  .welcome-actions .welcome-chat svg { width: 1.32em; }
 }
 .join-journal { position: relative; background: #e6f5ff; text-align: center; padding: clamp(4rem, 7vw, 8rem) 6% 0; }
 .join-journal h2 { max-width: 13em; margin: auto; }
