@@ -5,6 +5,8 @@ import { isCheckInId, mimoCheckIns } from '@wishper/contracts';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { AutoResizeTextarea, Button } from '../../components/ui/mimo';
 import { MimoMascot } from '../mascot/MimoMascot';
+import DictationButton from '../dictation/DictationButton';
+import { speechPrefix } from '../dictation/transcript';
 import { usePersistentConversation } from './usePersistentConversation';
 import { useTalkCheckIn } from './useTalkCheckIn';
 import './talk.css';
@@ -45,6 +47,7 @@ export default function Talk() {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const draftId = chat.currentId ?? 'new';
   const draft = drafts[draftId] ?? '';
+  const prefix = speechPrefix(draft);
   function setDraft(value: string) {
     setDrafts(previous => ({ ...previous, [draftId]: value }));
   }
@@ -212,6 +215,9 @@ export default function Talk() {
                 submit();
               }
             }} />
+          <DictationButton key={draftId} disabled={busy} remaining={2000 - prefix.length}
+            onInsert={text => setDraft(prefix + text)}
+            focusDraft={() => input.current?.focus({ preventScroll: true })} />
           <Button type="submit" size="icon" aria-label="Send message" disabled={cannotSend}><ArrowUp size={22} /></Button>
         </form>
       </div>

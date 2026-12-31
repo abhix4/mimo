@@ -1,4 +1,6 @@
 import AssetIcon from '../../components/AssetIcon';
+import DictationButton from '../dictation/DictationButton';
+import { speechPrefix } from '../dictation/transcript';
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -52,6 +54,7 @@ export default function LittleWorld({ name = 'friend', liveConversation = false,
   const mascot = useRef<MimoHandle>(null);
   useEffect(() => { mascot.current?.fire('greet'); }, []);
   const [thought, setThought] = useState('');
+  const prefix = speechPrefix(thought);
   const [writing, setWriting] = useState(false);
   const conversation = useConversation(liveConversation);
   const [memoriesOpen, setMemoriesOpen] = useState(false);
@@ -177,6 +180,13 @@ export default function LittleWorld({ name = 'friend', liveConversation = false,
                 if (!thinking && thought.trim()) sendThought(thought);
               }}
             />
+            {onWriteJournal && <DictationButton remaining={2000 - prefix.length}
+              focusDraft={() => composer.current?.focus({ preventScroll: true })}
+              onInsert={text => {
+                if (!thought.trim()) answering.current = !greetingExpired;
+                setThought(prefix + text);
+                setWriting(true);
+              }} />}
             {!onWriteJournal && <Button type="submit" size="icon" aria-label="Share a thought with Mimo" disabled={!thought.trim() || thinking}><ArrowUp size={21} /></Button>}
           </div>
           {onWriteJournal && <div className="world-destinations">

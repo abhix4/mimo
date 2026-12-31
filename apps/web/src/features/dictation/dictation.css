@@ -1,0 +1,22 @@
+.dictation-trigger { flex-shrink: 0; }
+.dictation-dialog.mimo-modal {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  gap: .85rem;
+  text-align: center;
+}
+.dictation-dialog .dictation-mascot { width: min(9rem, 22svh); margin: 0 auto; }
+.dictation-dialog.mimo-modal h2 { padding: 0; font-weight: 550; text-wrap: balance; }
+.dictation-dialog p { font-weight: 600; line-height: 1.45; text-wrap: balance; }
+.dictation-dialog [role="alert"] { color: var(--mimo-error); }
+.dictation-dialog textarea {
+  background: white;
+  border: 1px solid var(--mimo-border);
+  border-radius: var(--mimo-radius-sm);
+  color: var(--mimo-ink);
+  padding: .75rem 1rem;
+  width: 100%;
+  font: 1rem/1.5 var(--mimo-font-body);
+  resize: vertical;
+}
+.dictation-dialog .mimo-button { font-weight: 750; border-radius: var(--mimo-radius-pill); }

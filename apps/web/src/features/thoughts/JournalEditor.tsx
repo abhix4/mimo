@@ -5,6 +5,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { Markdown } from '@tiptap/markdown';
 import { Bold, Italic, Strikethrough, Code, Undo2, Redo2 } from 'lucide-react';
 import type { Editor } from '@tiptap/core';
+import DictationButton from '../dictation/DictationButton';
 import './journal-editor.css';
 
 interface Props {
@@ -141,6 +142,17 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
   ];
   return <div className="journal-tiptap">
     <div className="journal-format-bar" role="group" aria-label="Text formatting">
+      <DictationButton disabled={disabled} focusDraft={() => editor.commands.focus()}
+        onInsert={text => {
+          // Insert plain text after the selection, without interpreting speech as HTML.
+          const { $to } = editor.state.selection;
+          const before = $to.nodeBefore?.text;
+          const after = $to.nodeAfter?.text;
+          const prefix = before && !/\s$/.test(before) ? ' ' : '';
+          const suffix = after && !/^[\s.,!?]/.test(after) ? ' ' : '';
+          editor.chain().setTextSelection($to.pos).insertContent({ type: 'text', text: prefix + text + suffix }).run();
+        }} />
+      <span className="journal-tool-divider" />
       <select aria-label="Block type" value={state?.block} disabled={disabled} onChange={event => setBlock(editor, event.target.value)}>
         {blocks.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
