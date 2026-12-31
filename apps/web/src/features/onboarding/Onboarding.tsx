@@ -1,59 +1,28 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, ChevronDown, LogOut, RefreshCw, X } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, ChevronDown, LogOut, RefreshCw, X } from 'lucide-react';
 import { genderOptions } from '@wishper/contracts';
 import JournalSticker from './JournalSticker';
+import IntroScenes from './IntroScenes';
 import PromptArt from './PromptArt';
 import MimoWordmark from '../../components/MimoWordmark';
 import FriendsBanner from '../../components/FriendsBanner';
 import { Button, Choice, TextField } from '../../components/ui/mimo';
 import { canContinue, createInitialState, fields, finalStep, isValidAge, onboardingReducer, type Answers } from './state';
+import { openPrompts, practicePrompts, reasons } from './prompts';
 import './onboarding.css';
+import './scenes.css';
 
-const reasons = [
-  {
-    value: 'calm', title: 'Find a little calm', icon: 'leaf',
-    invitation: 'Let’s start with a quiet moment.',
-    prompts: [
-      { question: 'When did you feel most at ease today?', starter: 'I felt most at ease when…' },
-      { question: 'Where do you go when you need a little quiet?', starter: 'My quiet place is…' },
-      { question: 'What sound helps you slow down?', starter: 'I like to listen to…' },
-    ],
-  },
-  {
-    value: 'feelings', title: 'Understand my feelings', icon: 'heart',
-    invitation: 'Let’s start by naming one feeling.',
-    prompts: [
-      { question: 'What feeling stayed with you today?', starter: 'I kept feeling…' },
-      { question: 'When did your mood change today?', starter: 'I noticed a change when…' },
-      { question: 'If your mood were a color, what would it be?', starter: 'My color today is…' },
-    ],
-  },
-  {
-    value: 'memories', title: 'Keep small memories', icon: 'sun',
-    invitation: 'Let’s revisit one small moment.',
-    prompts: [
-      { question: 'What small detail from today would you like to remember?', starter: 'One detail I want to remember…' },
-      { question: 'What did someone say that stuck with you?', starter: 'I keep thinking about the words…' },
-      { question: 'What would you put in a photo of today?', starter: 'In my photo you’d see…' },
-    ],
-  },
-] as const;
-const openPrompts = [
-  { question: 'What’s one moment from today that stands out to you?', starter: 'Today…' },
-  { question: 'What caught your eye today?', starter: 'I noticed…' },
-  { question: 'What are you looking forward to?', starter: 'I’m looking forward to…' },
-];
 const expressions = [
-  { value: 'writing', title: 'Writing it down', icon: 'journal' },
-  { value: 'conversation', title: 'Talking it through', icon: 'chat' },
-  { value: 'visuals', title: 'Pictures or sketches', icon: 'pencil' },
-  { value: 'both', title: 'A bit of everything', icon: 'rainbow' },
+  { value: 'writing', title: 'Write it down', icon: 'journal' },
+  { value: 'conversation', title: 'Talk it out', icon: 'chat' },
+  { value: 'visuals', title: 'Draw a picture', icon: 'pencil' },
+  { value: 'both', title: 'Mix them up', icon: 'rainbow' },
 ] as const;
 const tones = [
   { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'stars', sample: 'What’s today’s theme song?', welcome: 'Pencils ready?', face: 'playful' },
-  { value: 'gentle', title: 'Gentle', description: 'Soft words and room to pause', icon: 'flower', sample: 'Take your time. How are you feeling?', welcome: 'Take your time.', face: 'love' },
-  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', welcome: 'What comes to mind?', face: 'curious' },
+  { value: 'gentle', title: 'Gentle', description: 'A slower pace', icon: 'flower', sample: 'Take your time. How are you feeling?', welcome: 'Take your time.', face: 'love' },
+  { value: 'thoughtful', title: 'Thoughtful', description: 'A closer look at why', icon: 'moon', sample: 'What part of today stayed with you?', welcome: 'What comes to mind?', face: 'curious' },
 ] as const;
 
 type Destination = 'journal' | 'meadow' | 'signOut';
@@ -101,11 +70,17 @@ function ProfileFields({ answers, answer }: {
 }
 
 export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut }: OnboardingProps) {
-  const [state, dispatch] = useReducer(onboardingReducer, initialAnswers, createInitialState);
+  const [params] = useSearchParams();
+  // Only the public preview accepts a known journal topic. Never read answers or text from the URL.
+  const selected = !onComplete && practicePrompts.find(prompt => prompt.id === params.get('prompt'));
+  const [state, dispatch] = useReducer(onboardingReducer, initialAnswers, answers => selected
+    ? { ...createInitialState({ reason: selected.id }), step: finalStep }
+    : createInitialState(answers));
   const [pending, setPending] = useState<Destination | null>(null);
   const [failed, setFailed] = useState<Destination | null>(null);
   const retry = useRef<HTMLButtonElement>(null);
-  const [practice, setPractice] = useState<'prompt' | 'draft' | 'review'>('prompt');
+  const [practice, setPractice] = useState<'prompt' | 'draft' | 'review'>(selected ? 'draft' : 'prompt');
+  const [fromPrompt, setFromPrompt] = useState(Boolean(selected));
   const writing = practice === 'draft';
   // A practice draft follows its question when you switch prompts or review answers.
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -119,6 +94,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   const finished = step === finalStep;
   const name = answers.name.trim();
   const reason = reasons.find(option => option.value === answers.reason);
+  const expression = expressions.find(option => option.value === answers.expression);
   const tone = tones.find(option => option.value === answers.tone);
   const topic = reason?.value ?? 'open';
   const prompts = reason?.prompts ?? openPrompts;
@@ -131,25 +107,26 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
       speech: 'Hi, I’m Mimo!', face: 'happy', options: null,
     },
     reason: {
-      title: 'What brings you here?', hint: 'I’ll use this to pick your first journal prompt.',
+      title: 'Why start a journal?', hint: 'I’ll pick your first question to match.',
       speech: name ? `Nice to meet you, ${name}!` : 'Nice to meet you!', face: 'curious', options: reasons,
     },
     expression: {
-      title: 'How do you like to reflect?', hint: 'Think of a day you’d like to remember.',
-      speech: 'I’m all ears.', face: 'calm', options: expressions,
+      title: 'How do you tell a story?', hint: '',
+      speech: reason?.example ?? 'I’d draw mine!', face: 'happy', options: expressions,
     },
     tone: {
-      title: 'How should I sound?', hint: 'Pick a tone to see an example.',
+      title: 'How should I talk to you?', hint: 'Try a tone to see what I’d say.',
       speech: tone?.sample ?? 'How was your day?', face: tone?.face ?? 'curious', options: tones,
     },
     welcome: {
-      title: name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
-      hint: previewDraft ? 'You have a draft for this question.' : reason?.invitation ?? 'Here’s a question for your first entry.',
-      speech: tone?.welcome ?? 'I’m glad you’re here.', face: tone?.face ?? 'love', options: null,
+      title: practice === 'review' ? 'Your practice page' : name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
+      hint: previewDraft ? 'Your draft stays here until you leave.' : '',
+      speech: practice === 'review' ? 'Same page or a new one?' : tone?.welcome ?? 'Ready for page one?',
+      face: tone?.face ?? 'love', options: null,
     },
     draft: {
-      title: journalPrompt, hint: 'Your draft disappears when you leave this preview.',
-      speech: name ? `A few words are enough, ${name}.` : 'A few words are enough.', face: 'calm', options: null,
+      title: journalPrompt, hint: 'This practice entry clears when you leave.',
+      speech: name ? `One line is plenty, ${name}.` : 'One line is plenty.', face: 'calm', options: null,
     },
   } as const;
   const current = questions[writing ? 'draft' : finished ? 'welcome' : field];
@@ -182,6 +159,16 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     setPractice('prompt');
     setFailed(null);
     dispatch({ type });
+  }
+
+  function review() {
+    if (writing) return setPractice('review');
+    if (!fromPrompt) return move('back');
+    // Visitors who picked a prompt on the landing page haven't answered the setup questions yet.
+    setFromPrompt(false);
+    setPractice('prompt');
+    dispatch({ type: 'reset' });
+    dispatch({ type: 'answer', field: 'reason', value: answers.reason });
   }
 
   function nextPrompt() {
@@ -229,7 +216,9 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     data-step={writing ? 'draft' : finished ? 'welcome' : field}
     data-tone={field === 'tone' || finished ? tone?.value : undefined} data-reason={reason?.value}>
     <div className="intro-banner">
-      <FriendsBanner mood={face} />
+      {finished && !writing ? <FriendsBanner mood={face} /> :
+        <IntroScenes step={writing ? 'draft' : field} name={name} mood={face} goal={reason?.icon}
+          tool={expression?.icon} voice={tone?.icon} hasDraft={!!previewDraft} />}
       <header className="intro-header">
         <span className="intro-brand"><MimoWordmark /></span>
         {onSignOut
@@ -243,7 +232,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
       </button>
     </div>
     <div className="intro-stage">
-      {finished && <div className="intro-celebration" aria-hidden="true">
+      {finished && !writing && <div className="intro-celebration" aria-hidden="true">
         <JournalSticker name="stars" />
         <JournalSticker name="stars" />
       </div>}
@@ -255,17 +244,16 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
       <form className="intro-page" onSubmit={handleSubmit} aria-labelledby="mimo-question-title" aria-busy={!!pending}>
         <section key={writing ? 'draft' : step} className="intro-question" data-direction={direction}>
           <h1 id="mimo-question-title" tabIndex={-1} ref={heading}>{current.title}</h1>
-          <p className="intro-hint">
-            {field === 'tone' && tone ? <>I’ll use a <strong>{tone.value}</strong> tone.</> : current.hint}
-          </p>
+          {current.hint && <p className="intro-hint" id="intro-hint">{current.hint}</p>}
           {field === 'name' && <ProfileFields answers={answers} answer={answer} />}
           {current.options && <fieldset className="intro-options" data-field={field}>
             <legend className="sr-only">{current.title}</legend>
-            {current.options.map(option => <Choice key={option.value} {...option} icon={<JournalSticker name={option.icon} />}
+            {current.options.map(option => <Choice key={option.value} {...option} icon={'prompts' in option
+                ? <PromptArt reason={option.value} /> : <JournalSticker name={option.icon} />}
               name={field} checked={answers[field] === option.value} onChange={() => answer(field, option.value)} />)}
           </fieldset>}
           {finished && (writing
-            ? <textarea className="intro-draft" aria-label="Practice entry" placeholder={starter} rows={4} autoComplete="off"
+            ? <textarea className="intro-draft" aria-label="Practice entry" aria-describedby="intro-hint" placeholder={starter} rows={4} autoComplete="off"
               value={previewDraft} onChange={event => setDrafts({ ...drafts, [journalPrompt]: event.target.value })} />
             : <div className="intro-prompt">
               <PromptArt reason={reason?.value} />
@@ -296,10 +284,9 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
         </footer>
         {finished
           ? <div className="intro-complete">
-            <button type="button" disabled={!!pending} onClick={() => writing ? setPractice('review') : move('back')}>
-              <ArrowLeft size={19} aria-hidden="true" />{writing ? 'Back' : 'Review answers'}
+            <button type="button" disabled={!!pending} onClick={review}>
+              <ArrowLeft size={19} aria-hidden="true" />{writing ? 'Back' : fromPrompt ? 'Meet Mimo' : 'Review answers'}
             </button>
-            {!onComplete ? 'Practice only' : <span><Check size={18} strokeWidth={3} aria-hidden="true" />All set</span>}
           </div>
           : <div className="intro-progress">
             {step > 0 && <button type="button" aria-label="Previous question" disabled={!!pending} onClick={() => move('back')}>
@@ -307,7 +294,9 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
             </button>}
             <div className="intro-steps" role="progressbar" aria-label="Introduction progress" aria-valuemin={0}
               aria-valuemax={finalStep} aria-valuenow={step + 1}>
-              {fields.map((name, index) => <span key={name} data-active={index <= step} />)}
+              {fields.map((name, index) => <span key={name} data-active={index <= step}>
+                {index === step && <JournalSticker name="pencil" size={28} />}
+              </span>)}
             </div>
             <span>{step + 1} of {finalStep}</span>
           </div>}

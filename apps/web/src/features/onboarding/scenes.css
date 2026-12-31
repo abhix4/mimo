@@ -1,0 +1,74 @@
+.setup-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: #35adff;
+  isolation: isolate;
+}
+.setup-stage {
+  position: absolute;
+  inset: var(--friends-cap) 0 0;
+  z-index: 1;
+}
+.setup-art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.scene-name { font-family: var(--mimo-font-display); font-weight: 650; }
+.setup-sky::before, .setup-sky::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: max(26%, 50cqw - 56cqh);
+  height: 30%;
+  background: url('../../assets/banner-flowers.svg') 18% bottom / min(65%, 43cqh) auto no-repeat,
+    url('../../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
+}
+.setup-sky::after { transform: scaleX(-1); right: 0; height: 25%; }
+.setup-sky i {
+  position: absolute;
+  background: white;
+  width: min(12%, 37cqh);
+  aspect-ratio: 3;
+  border-radius: 99px;
+  top: 47%;
+  left: 9%;
+}
+.setup-sky i + i { right: 7%; left: auto; width: min(10%, 32cqh); top: 40%; }
+.setup-sky i::before, .setup-sky i::after {
+  content: '';
+  position: absolute;
+  width: 49%;
+  aspect-ratio: 1;
+  bottom: 0;
+  border-radius: 50%;
+  background: inherit;
+  left: 17%;
+}
+.setup-sky i::after { width: 35%; left: 53%; }
+.mimo-onboarding[data-step=draft] .setup-sky { background: #5265c5; }
+.mimo-onboarding[data-step=draft] .intro-brand { color: white; }
+.mimo-onboarding[data-step=draft] .setup-sky i { opacity: .35; }
+.mimo-onboarding[data-step=draft] .setup-sky::before,
+.mimo-onboarding[data-step=draft] .setup-sky::after { filter: hue-rotate(95deg) brightness(.76); }
+@container (max-aspect-ratio: 3) {
+  .setup-sky i { left: 2%; top: 40%; }
+  .setup-sky i + i { right: 1%; left: auto; }
+}
+@container (max-aspect-ratio: 1) {
+  .setup-sky i, .setup-sky i + i { top: 66%; }
+}
+@container (max-height: 220px) {
+  .setup-sky i, .setup-sky i + i { top: 53%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-art { animation: scene-enter 320ms var(--mimo-ease); }
+  .scene-drawing { transform-box: fill-box; transform-origin: center; animation: drawn-on 315ms var(--mimo-ease); }
+  .scene-pencil { transform-origin: 386px 225px; animation: signing 4.2s ease-in-out infinite; }
+  .intro-banner:has(.intro-greet:hover) .scene-head { translate: 0 -3px; }
+}
+@keyframes scene-enter { from { opacity: .4; transform: translateY(.85rem); } }
+@keyframes drawn-on { from { scale: .45; opacity: .3; rotate: -13deg; } }
+@keyframes signing { 12%, 22% { rotate: 6deg; } 18%, 28% { rotate: -2deg; } 35% { rotate: 0deg; } }
