@@ -44,6 +44,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
 }
 .welcome-cover:focus, #welcome-heading:focus { outline: none; }
 .welcome-sky {
+  container: cover / size;
   position: relative;
   height: clamp(326px, min(48.3svh, 46vw), 620px);
   --friends-cap: clamp(74px, 9.5svh, 110px);
@@ -126,6 +127,7 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
 }
 .welcome-copy q { display: block; }
 .welcome-actions {
+  max-width: 100%;
   display: flex;
   justify-content: center;
   gap: 1rem;
@@ -133,14 +135,16 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   align-items: center;
   flex-wrap: wrap;
 }
-.welcome-actions > div { padding: 0; }
+.welcome-actions > div { padding: 0; min-width: 0; max-width: 100%; }
 .landing-page .welcome-actions .meadow-cta, .welcome-chat {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .65em;
   min-height: clamp(54px, 6.85svh, 64px);
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  text-wrap: balance;
   border: none;
   border-radius: 1.22em;
   padding: 0 1.35em;
@@ -156,14 +160,18 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .welcome-bar .landing-sign-in button:hover, .welcome-chat:hover, .welcome-toggle:hover { transform: translateY(-2px); background-color: #e9f6ff; }
+  .welcome-bar .landing-sign-in button:hover, .landing-page .welcome-actions .welcome-chat:hover, .welcome-toggle:hover { transform: translateY(-2px); background-color: #e9f6ff; }
   .landing-page .welcome-actions .meadow-cta:hover { background-color: #0068cc; transform: translateY(-2px); }
 }
 .landing-page .welcome-actions .meadow-cta:active, .welcome-bar .landing-sign-in button:active,
 .welcome-chat:active, .welcome-toggle:active { transform: translateY(3px); box-shadow: none; }
 @media (max-width: 860px), (max-height: 600px) {
-  .welcome-cover { --cover-icon: clamp(92px, 25.8vw, 132px); }
-  .welcome-sky { height: clamp(228px, 65vw, 398px); --friends-cap: 74px; }
+  .welcome-cover { --cover-icon: clamp(92px, min(26.5vw, 16svh), 146px); }
+  .welcome-sky { height: clamp(228px, min(71vw, 44svh), 436px); --friends-cap: 74px; }
+}
+@container cover (max-width: 54rem) or (max-height: 285px) {
+  .welcome-brand { font-size: min(2rem, 9.3vw); }
+  .welcome-bar .landing-sign-in button { min-height: 44px; padding-inline: .96rem; gap: .45rem; font-size: min(1rem, 4vw); }
   .welcome-bar { grid-template-columns: 1fr auto auto; gap: 10px; padding-top: max(env(safe-area-inset-top), 16px); }
   .welcome-nav { position: absolute; right: 0; bottom: 0; }
   .welcome-toggle { display: grid; width: 44px; height: 44px; place-items: center; }
@@ -179,12 +187,11 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
     border-radius: 20px;
   }
   .welcome-links[data-open=true] { display: block; }
-  .welcome-links a { padding: .85rem 1rem; }
+  .welcome-links a { padding: .85rem 1rem; overflow-wrap: anywhere; }
   .welcome-links a:hover { text-decoration-color: var(--welcome-blue); }
 }
 @media (max-width: 600px) {
-  .welcome-brand { font-size: min(2rem, 9.3vw); }
-  .welcome-bar .landing-sign-in button { min-height: 44px; padding-inline: .96rem; gap: .45rem; font-size: .95rem; }
+  .welcome-cover { padding-bottom: clamp(1.1rem, 4svh, 2.5rem); }
   .app-viewport .welcome-copy #welcome-heading { font-size: clamp(3.5rem, 15.3vw, 4.4rem); }
   .app-viewport .welcome-copy h2 { font-size: clamp(1.54rem, 7vw, 2rem); }
   .welcome-copy > p { font-size: clamp(1rem, 4.15vw, 1.12rem); max-width: 24em; }
@@ -198,11 +205,12 @@ html:has(.landing-page), body:has(.landing-page), #root:has(.landing-page),
   }
 }
 @media (max-width: 380px) {
-  .welcome-bar .landing-sign-in button { font-size: min(.97rem, 5.2vw); }
+  .welcome-bar .landing-sign-in button { font-size: min(.97rem, 5.2vw); padding-inline: .86em; }
   .welcome-bar .landing-sign-in button svg { display: none; }
   .welcome-actions { gap: .6rem; }
   .landing-page .welcome-actions .meadow-cta, .welcome-chat { padding-inline: .72rem; font-size: .91rem; }
   .welcome-actions .welcome-chat svg { width: 1.32em; }
+  .welcome-copy > p { font-size: min(1rem, 4.9vw + .04rem); }
 }
 .join-journal { position: relative; background: #e6f5ff; text-align: center; padding: clamp(4rem, 7vw, 8rem) 6% 0; }
 .join-journal h2 { max-width: 13em; margin: auto; }
