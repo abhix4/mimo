@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, Check } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Check } from 'lucide-react';
 import BunnyFace from '../../components/BunnyFace';
 import { journalInsights } from '../insights/journalInsights';
+import robin from '../../assets/crumb.svg';
 import './journal-tour.css';
 
 const entries = [
-  { id: 'thu', day: 'Thursday', title: 'The long way home', content: 'Birds sang as I walked home through the park.' },
-  { id: 'wed', day: 'Wednesday', title: 'One more minute', content: 'My sister and I sat on a bench in the park until the streetlights came on.' },
-  { id: 'mon', day: 'Monday', title: 'After dinner', content: 'My sister came over for dinner. We went for a walk while the pie cooled.' },
+  { id: 'thu', day: 'Thursday', title: 'Seat thief', content: 'I walked through the park. Crumb the robin had my seat again.' },
+  { id: 'wed', day: 'Wednesday', title: 'Crumb', content: 'My sister named the robin on our park bench Crumb.' },
+  { id: 'mon', day: 'Monday', title: 'Our bench', content: 'My sister and I took a walk and claimed a blue bench as ours.' },
 ];
 
 // Run the illustrated examples through the real matching rules.
@@ -19,9 +20,9 @@ const spokes = {
 };
 const moods = ['happy', 'curious', 'playful', 'love'];
 const replies = [
-  { tone: 'Gentle', face: 'calm', text: 'Just you and the birds for a little while.' },
-  { tone: 'Playful', face: 'playful', text: 'A free concert! Did the birds get an encore?' },
-  { tone: 'Thoughtful', face: 'curious', text: 'What else did you notice in the park?' },
+  { tone: 'Gentle', face: 'calm', text: 'Crumb’s getting used to you.' },
+  { tone: 'Playful', face: 'playful', text: 'Crumb’s here to collect the bench rent.' },
+  { tone: 'Thoughtful', face: 'curious', text: 'What did you do when Crumb came closer?' },
 ];
 
 function Doodles({ mood }) {
@@ -30,6 +31,7 @@ function Doodles({ mood }) {
       <path stroke="#ffd223" strokeWidth="8" strokeLinecap="round" d="M3 70l-12-8M7 55l-6-11M17 49l-1-11" />
       <path fill="#fff" d="M128 32q4-19 8 0 18 5 0 8-4 20-8 1-19-5 0-9Z"/>
       <circle fill="#fff7a7" cx="149" cy="56" r="4"/>
+      <image href={robin} x="48" y="-8" width="52" height="47" transform="rotate(-7 77 31)"/>
     </>}
     {mood === 'curious' && <g transform="translate(20 -12) rotate(19 130 26)">
       <path stroke="#ffcf16" strokeWidth="10" strokeLinecap="round" fill="none" d="M121 20c-1-22 34-25 30-3-1 11-14 6-14 20" />
@@ -62,14 +64,14 @@ function SampleSticker({ mood }) {
 function JournalExample({ sticker, onChoose }) {
   return <section id="how-it-works" className="tour-write tour-spread" aria-labelledby="tour-write-title">
     <div className="tour-copy">
-      <h2 id="tour-write-title">A sticker for every mood</h2>
-      <p>A few words can capture a whole walk home. Pick a bunny to stamp this sample entry.</p>
+      <h2 id="tour-write-title">Two sentences and a sticker</h2>
+      <p>A journal entry can be this short. Try a sticker on Thursday’s sample page.</p>
       <div id="tour-entry" className="tour-sample" data-mood={sticker} aria-live="polite" aria-atomic="true">
-        <SampleSticker mood={sticker} />
         <div>
           <strong>{entries[0].title}</strong>
           <p>{entries[0].content}</p>
         </div>
+        <SampleSticker mood={sticker} />
       </div>
     </div>
     <fieldset className="tour-stickers">
@@ -82,7 +84,7 @@ function JournalExample({ sticker, onChoose }) {
         {sticker === mood && <Check className="tour-selected" aria-hidden="true" />}
       </label>)}
     </fieldset>
-    <a className="tour-arrow" href="#talk"><ArrowRight aria-hidden="true" />See Mimo’s reply</a>
+    <a className="tour-arrow" href="#talk"><ArrowDown aria-hidden="true" />Chat about Thursday</a>
   </section>;
 }
 
@@ -90,8 +92,8 @@ function ChatExample({ sticker }) {
   const [reply, setReply] = useState(replies[0]);
   return <section id="talk" className="tour-chat tour-spread" aria-labelledby="tour-chat-title">
     <div className="tour-copy">
-      <h2 id="tour-chat-title">Talk it through with Mimo</h2>
-      <p>Mimo can draw on your journal in chat. Pick a tone to compare replies.</p>
+      <h2 id="tour-chat-title">A chat about Crumb</h2>
+      <p>Mimo can use details from your journal, like the robin’s name. Try another tone for this sample reply.</p>
     </div>
     <div className="tour-phones">
       <article className="tour-screen tour-journal" aria-label="Sample journal entry">
@@ -106,8 +108,8 @@ function ChatExample({ sticker }) {
         </div>
       </article>
       <article className="tour-screen tour-dialogue" aria-label="Sample conversation">
-        <div className="tour-app-title"><BunnyFace mood="happy" />Mimo</div>
-        <p className="tour-you"><span className="sr-only">You wrote, </span>I loved my walk home.</p>
+        <div className="tour-app-title"><BunnyFace mood={reply.face} />Mimo</div>
+        <p className="tour-you"><span className="sr-only">You wrote, </span>He hopped closer.</p>
         <div id="tour-reply" className="tour-replies" aria-live="polite" aria-atomic="true">
           {replies.map(option => <p key={option.tone} className="tour-mimo" aria-hidden={option !== reply}>
             <span className="sr-only">Mimo replies, </span>{option.text}
@@ -125,6 +127,7 @@ function ChatExample({ sticker }) {
               <circle cx="85" cy="58" r="3.3" fill="#fc5" />
             </g>)}
           </svg>
+          <img src={robin} alt="" className="tour-robin" />
           <BunnyFace mood={reply.face} />
         </div>
       </article>
@@ -137,7 +140,7 @@ function ChatExample({ sticker }) {
         </label>)}
       </fieldset>
     </div>
-    <a className="tour-arrow" href="#insights"><ArrowRight aria-hidden="true" />Explore journal insights</a>
+    <a className="tour-arrow" href="#insights">Earlier entries <ArrowDown aria-hidden="true" /></a>
   </section>;
 }
 
@@ -171,12 +174,13 @@ function ThemeConnections({ theme, index }) {
     {themes.map(option => {
       const active = option === theme;
       const { end, word } = spokes[option.label];
-      const { match } = option.passages[active ? index : 0];
       return <g key={option.label} className={active ? 'tour-current' : undefined}>
         <path d={`M160 172 L${end}`} stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" />
         <g transform={`translate(${word})`}>
-          <rect x="-28" y="-10" width="56" height="20" rx="4" />
-          <text y="5" textAnchor="middle">{match.word}</text>
+          {active ? <>
+            <rect x="-28" y="-10" width="56" height="20" rx="4" />
+            <text y="5" textAnchor="middle">{theme.passages[index].match.word}</text>
+          </> : <circle r="3.5" />}
         </g>
       </g>;
     })}
@@ -191,8 +195,8 @@ function InsightsExample() {
   const nextIndex = (index + 1) % theme.passages.length;
   return <section id="insights" className="tour-insights tour-spread" aria-labelledby="tour-insights-title">
     <div className="tour-copy">
-      <h2 id="tour-insights-title">Spot familiar themes</h2>
-      <p>Pick a theme to find the words that connect two sample entries.</p>
+      <h2 id="tour-insights-title">Three days, one bench</h2>
+      <p>Insights finds themes in your own words. Choose one to see the entries it connects.</p>
     </div>
     <fieldset className="tour-themes">
       <legend className="sr-only">Themes in the sample journal</legend>
@@ -207,7 +211,7 @@ function InsightsExample() {
     </fieldset>
     <div id="tour-passage" className="tour-passages" aria-live="polite" aria-atomic="true">
       <p key={entry.id + theme.label}>
-        <strong>{entry.day} <span>· Entry {index + 1} of {theme.passages.length}</span></strong>
+        <strong>{entry.title} <span>· {entry.day}</span></strong>
         {text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}
       </p>
     </div>
