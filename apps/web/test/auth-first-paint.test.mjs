@@ -71,6 +71,15 @@ test('initial app render shows the public homepage without bypassing account loa
     assert.match(intro, /Skip for now/);
     assert.match(intro, /won’t save your answers/);
     assert.doesNotMatch(intro, /Sign out/);
+    const { practicePrompts } = await server.ssrLoadModule('/src/features/onboarding/prompts.ts');
+    for (const { id, question } of practicePrompts) {
+      const draft = render('/onboarding/preview?prompt=' + id);
+      assert.match(draft, /aria-label="Practice entry"/);
+      assert.ok(draft.includes(question), 'Practice draft should open with the ' + id + ' question');
+      assert.doesNotMatch(draft, /Sign out/);
+    }
+    assert.match(render('/onboarding/preview?prompt=unknown'), /What should I call you/);
+    assert.match(render('/onboarding?prompt=calm'), /Getting your space ready/);
     assert.match(render('/onboarding'), /Getting your space ready/);
 
     const accountPage = render('/journals');
