@@ -146,6 +146,10 @@ Workers AI and Vectorize use remote Cloudflare bindings configured in `apps/api/
 
 For frontend UI work, run `pnpm dev:web`. Preview routes include `/design-system`, `/onboarding/preview`, `/world/preview`, and the development-only `/dev/mascot`.
 
+To preview the public flow without a Google account, keep the example values in `apps/web/.env` and run `VITE_MIMO_PREVIEW=true pnpm dev:web`. **Start your journal** will open the onboarding preview. Practice entries and sample chats are never saved. Leave the flag unset for normal Google sign-in and account setup.
+
+The notebook on the homepage opens a practice draft directly at `/onboarding/preview?prompt=memories`. The other topics are `calm` and `feelings`. Unknown topics start the regular preview. Signed-in setup ignores this parameter.
+
 ## Contributing
 
 Create a branch for your change and keep it focused. Put feature-specific UI and styles in the matching frontend feature folder, reusable UI in `components`, API behavior in the corresponding backend module, and shared request schemas in `packages/contracts`. Include a D1 migration for schema changes.

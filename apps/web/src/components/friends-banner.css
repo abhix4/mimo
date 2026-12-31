@@ -1,0 +1,123 @@
+.friends-sky {
+  background: #35adff;
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.friends-stage { position: absolute; z-index: 1; inset: var(--friends-cap, 0px) 0 0; }
+.friends-portrait { position: absolute; width: 100%; height: 100%; left: 0; bottom: 0; overflow: visible; }
+.friends-sky::before, .friends-sky::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: max(24%, 50cqw - 69cqh);
+  height: 33%;
+  background: url('../assets/banner-flowers.svg') 18% bottom / min(65%, 43cqh) auto no-repeat,
+    url('../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
+}
+.friends-sky::after {
+  transform: scaleX(-1);
+  left: auto;
+  right: 0;
+  height: 29%;
+  background: url('../assets/banner-garden.svg') 18% bottom / min(65%, 41cqh) auto no-repeat,
+    url('../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
+}
+.friends-cloud {
+  position: absolute;
+  width: min(14%, 41cqh);
+  aspect-ratio: 2.84;
+  border-radius: 999px;
+  background: white;
+}
+.friends-cloud::before, .friends-cloud::after {
+  content: "";
+  position: absolute;
+  background: white;
+  width: 48%;
+  aspect-ratio: 1;
+  bottom: 0;
+  border-radius: 50%;
+  left: 19%;
+}
+.friends-cloud::after { left: 53%; width: 36%; }
+.cloud-left { left: 5%; top: 42%; }
+.cloud-right { width: min(11%, 32cqh); right: 4%; top: 34%; }
+.friends-wings { transform-origin: 1000px 270px; }
+.friends-balloons { transform-origin: 807px 340px; }
+.friends-note { transform-origin: 180px 150px; }
+.friends-mimo { transform-origin: 530px 415px; }
+@media (prefers-reduced-motion: no-preference) {
+  .friends-balloons { animation: balloon-sway 5s ease-in-out infinite alternate; }
+  .friends-wings { animation: wing-beat 4s ease-in-out infinite; }
+  .friends-note { animation: note-float 3s ease-in-out infinite alternate; }
+  .friends-mimo { animation: mimo-sway 6s ease-in-out infinite; }
+}
+@keyframes balloon-sway { to { transform: rotate(4deg) translateY(10px); } }
+@keyframes wing-beat {
+  0%, 20%, 40%, 100% { transform: none; }
+  10%, 30% { transform: translateY(-10px) scaleX(.65) rotate(17deg); }
+}
+@keyframes note-float { to { transform: translate(-8px, -14px) rotate(-10deg); } }
+@keyframes mimo-sway { 30%, 40% { transform: rotate(2deg); } 65%, 70% { transform: rotate(-1deg); } }
+@container (max-aspect-ratio: 5/2) {
+  .friends-portrait { width: 97%; left: 1.5%; }
+  .cloud-left { top: 42%; left: 3%; }
+  .cloud-right { right: 1%; top: 35%; width: 8%; }
+}
+
+@container (min-aspect-ratio: 4) {
+  .cloud-left { top: 52%; left: 10%; }
+  .cloud-right { top: 47%; right: 9%; }
+}
+@container (max-height: 215px) {
+  .cloud-left { top: 53%; left: 1%; width: 10%; }
+  .cloud-right { top: 54%; right: 1%; width: 7%; }
+}
+
+/* Spread the outer characters when the banner is wide enough to see their paws. */
+@container (min-aspect-ratio: 3) {
+  .friends-note path { transform: translate(-105px, -67px); }
+  .friends-puppy { transform: translateX(-60px); }
+  .friends-bear { transform: translateX(-34px); }
+  .friends-clover { transform: translateX(-21px); }
+  .friends-duck { transform: translateX(19px); }
+  .friends-koala { transform: translateX(33px); }
+  .friends-frog { transform: translateX(55px); }
+}
+.friends-wave { transform-origin: 459px 354px; }
+.friends-love { opacity: 0; transform-origin: 778px 300px; }
+.welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { animation: friend-hearts .55s cubic-bezier(.2,1.55,.55,1); }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-wave { animation: wave .5s ease-in-out 3; }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-crumb { animation: pip-hop .45s ease-in-out 2; }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-pip { animation: pip-hop .55s ease-in-out 2; }
+}
+@keyframes wave { 25% { rotate: -18deg; } 75% { rotate: 12deg; } }
+@keyframes friend-hearts { from { scale: .15; rotate: -12deg; } }
+@keyframes pip-hop { 50% { translate: 0 -24px; } }
+
+/* Keep the stars clear of the clouds on narrow screens. */
+.friends-glints path { translate: -20px -7px; }
+@container (max-aspect-ratio: 5/2) {
+  .friends-glints circle:first-of-type { display: none; }
+  .friends-note { translate: -20px 7px; }
+}
+.friends-chat { opacity: 0; transform-origin: 649px 191px; }
+.welcome-cover:has(.welcome-chat:is(:hover, :focus-visible)) .friends-chat { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .friends-pencil { transform-origin: 0 0; transition: rotate .33s cubic-bezier(.35,1.75,.6,1); }
+  .welcome-cover:has(.meadow-cta:is(:hover, :focus-visible)) .friends-pencil { rotate: -14deg; }
+  .friends-chat { scale: .6; transition: opacity .16s, scale .26s cubic-bezier(.25,1.5,.6,1); }
+  .welcome-cover:has(.welcome-chat:is(:hover, :focus-visible)) .friends-chat { scale: 1; }
+}
+@container (max-aspect-ratio: 1/1) {
+  .friends-note { translate: -24px 14px; }
+  .friends-cloud { width: 18%; }
+  .cloud-left { top: 65%; }
+  .cloud-right { width: 11%; top: 32%; }
+}

@@ -1,0 +1,29 @@
+.journal-bunny {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: var(--cover-icon);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  padding: calc(var(--cover-icon) * .041);
+  background: #fff;
+  box-shadow: 0 9px 20px -6px #196db442, 0 2px 4px #228eff12;
+  touch-action: manipulation;
+}
+.journal-icon {
+  position: absolute;
+  inset: 4%;
+  background: #ffefc7;
+  border-radius: 25%;
+  overflow: hidden;
+}
+.journal-icon svg { width: 100%; position: absolute; bottom: 0; left: 0; }
+.journal-icon svg:first-child { width: 91%; left: 4.5%; bottom: 9%; }
+.journal-icon svg:last-child { bottom: -5%; }
+@media (prefers-reduced-motion: no-preference) {
+  .journal-bunny { transition: transform .25s cubic-bezier(.25,1.6,.5,1); }
+  .journal-bunny:hover { transform: translateY(-4px) rotate(-4deg); }
+  .journal-bunny[data-greeting=true] { transform: scale(1.07) rotate(5deg); }
+  .journal-bunny[data-greeting=true] .journal-icon svg:first-child { animation: mimo-hello .45s ease-out; }
+}
+@keyframes mimo-hello { 50% { transform: translateY(-8%); } }

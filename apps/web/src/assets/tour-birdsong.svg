@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 230">
+  <defs>
+    <g id="daisy">
+      <path fill="white" d="M0-6C1-17 12-9 6-3 17-4 13 8 5 5 9 14-4 16-3 6-11 13-16 1-7 0-16-5-5-15 0-6Z"/>
+      <circle r="4" fill="#ffca26"/>
+    </g>
+    <path id="grass" d="M-10 0Q-14-12-4-4Q-1-20 3-5Q18-14 9 0Z"/>
+  </defs>
+  <path fill="#5dbc47" d="M0 230v-92C10 119 42 94 70 115 98 61 157 52 186 126 248 99 291 117 329 135c10-32 41-58 71-37 48-20 75 2 100 15v117Z"/>
+  <path fill="#c1ef43" d="M0 230v-70c53-6 93 4 146-9 121-26 182-14 354 24v55Z"/>
+  <ellipse cx="255" cy="173" rx="122" ry="12" fill="#95ce25"/>
+  <g fill="#1263a0">
+    <rect x="181" y="54" width="15" height="122" rx="7"/>
+    <rect x="316" y="54" width="15" height="122" rx="7"/>
+    <rect x="158" y="129" width="197" height="16" rx="6"/>
+  </g>
+  <g fill="#299cfa">
+    <rect x="167" y="59" width="179" height="25" rx="6"/>
+    <rect x="167" y="91" width="179" height="25" rx="6"/>
+    <path d="M158 131 169 119H344L355 131Z"/>
+  </g>
+  <g fill="#9ee3ff">
+    <circle cx="189" cy="72" r="3"/><circle cx="324" cy="72" r="3"/>
+    <circle cx="189" cy="104" r="3"/><circle cx="324" cy="104" r="3"/>
+    <rect x="158" y="128" width="197" height="5" rx="2"/>
+  </g>
+  <g fill="#72bd2d">
+    <use href="#grass" x="145" y="181"/>
+    <use href="#grass" x="289" y="203"/>
+    <use href="#grass" x="349" y="162"/>
+    <use href="#grass" x="109" y="154"/>
+  </g>
+  <use href="#daisy" x="208" y="207"/>
+  <use href="#daisy" x="367" y="165"/>
+  <use href="#daisy" x="161" y="157"/>
+</svg>

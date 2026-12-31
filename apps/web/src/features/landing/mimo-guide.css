@@ -1,23 +1,42 @@
 .mimo-guide {
-  --guide-icon: 2.85rem;
   display: grid;
-  gap: 1.75rem;
-  text-align: left;
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.55;
-  font-weight: 600;
-  color: var(--mimo-muted);
+  grid-template-columns: 35% 56%;
+  justify-content: space-between;
+  width: min(var(--welcome-page), 1190px);
+  margin-inline: auto;
+  padding-block: clamp(3rem, 5vw, 5rem) clamp(5rem, 8vw, 8rem);
 }
-.mimo-guide > div { position: relative; padding-left: calc(var(--guide-icon) + .9em); }
-.mimo-guide dt {
-  font: 540 1.55em/1.2 var(--mimo-font-display);
-  letter-spacing: -.015em;
-  color: var(--mimo-ink);
+.guide-copy { padding-top: 1.4rem; }
+.guide-questions p a { color: #095696; font-weight: 850; text-decoration: underline; text-underline-offset: 3px; }
+.guide-friend { width: min(61%, 14rem); margin-top: 2rem; }
+.guide-idea, .mimo-guide:has(details[open]) .guide-question { opacity: 0; }
+.mimo-guide:has(details[open]) .guide-idea { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-idea, .guide-question { transition: opacity .18s; }
 }
-.mimo-guide img { position: absolute; top: 0; left: 0; max-width: var(--guide-icon); max-height: var(--guide-icon); }
-.mimo-guide dd { margin: .3em 0 0; text-wrap: pretty; }
-@media (max-width: 650px) {
-  .mimo-guide { --guide-icon: 2.35rem; gap: 1.35rem; font-size: 1.05rem; }
-  .mimo-guide dt { font-size: 1.4em; }
+.guide-questions details { border-bottom: 2px solid #143f4024; }
+.guide-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  padding-block: 1.6rem;
+  padding-inline: .5rem;
+  margin-inline: -.5rem;
+  cursor: pointer;
+  font: 560 clamp(1.2rem, 1.85vw, 1.65rem)/1.25 var(--mimo-font-display);
+}
+.landing-page .guide-questions summary:focus-visible { outline-offset: -3px; border-radius: .75rem; }
+.guide-questions summary::-webkit-details-marker { display: none; }
+.guide-questions summary:hover, .guide-questions details[open] summary { color: var(--welcome-blue); }
+.guide-questions summary svg { flex: none; transition: transform .18s; }
+.guide-questions details[open] svg { transform: rotate(45deg); }
+.guide-questions p { margin: .3rem 0 1.8rem; max-width: 34em; text-wrap: pretty; font-size: 1.125rem; line-height: 1.55; }
+@media (max-width: 48em) {
+  .mimo-guide { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; padding-block: 3.5rem; width: calc(100% - 44px); }
+  .guide-copy { padding: 0; }
+  .guide-friend { display: none; }
+  .guide-questions summary { padding-block: 1.25rem; }
+  .guide-questions p { font-size: 1rem; }
 }

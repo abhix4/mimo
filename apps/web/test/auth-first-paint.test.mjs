@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createServer as createHttpServer } from 'node:http';
 import React from 'react';
-import { renderToString } from 'react-dom/server';
+import { PassThrough } from 'node:stream';
+import { text } from 'node:stream/consumers';
+import { renderToPipeableStream, renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server.js';
 import { RecoilRoot } from 'recoil';
 import { createServer } from 'vite';
@@ -30,21 +32,55 @@ test('initial app render shows the public homepage without bypassing account loa
     const { Account } = await server.ssrLoadModule('/src/features/auth/SessionGate.tsx');
     const { default: Home } = await server.ssrLoadModule('/src/features/thoughts/Home.jsx');
     const { loginState } = await server.ssrLoadModule('/src/app/state.js');
-    const render = (path, loggedIn = false) => renderToString(
+    const appAt = (path, loggedIn = false) => (
       React.createElement(RecoilRoot, { initializeState: ({ set }) => set(loginState, loggedIn) },
-        React.createElement(StaticRouter, { location: path }, React.createElement(App))),
+        React.createElement(StaticRouter, { location: path }, React.createElement(App)))
     );
 
+    const render = (...args) => renderToString(appAt(...args));
     const publicPage = render('/');
     assert.match(publicPage, /Start your journal/);
     assert.match(publicPage, /id="welcome-heading"/);
+    assert.match(publicPage, /href="\/onboarding\/preview"/);
+    assert.match(publicPage, /href="\/world\/preview"/);
+    for (const [, target] of publicPage.matchAll(/href="#([\w-]+)"/g)) {
+      assert.ok(publicPage.includes('id="' + target + '"'), 'Missing destination for #' + target);
+    }
+    const { accessories } = await server.ssrLoadModule('@wishper/contracts');
+    const { default: artwork } = await server.ssrLoadModule('/src/features/mascot/engine/mimo/mimo.svg?raw');
+    for (const { id, name } of accessories) {
+      assert.ok(publicPage.includes(name), 'Missing accessory choice for ' + name);
+      assert.ok(artwork.includes('id="mimo-' + id + '"'), 'Missing mascot layer for ' + name);
+    }
     assert.doesNotMatch(publicPage, /Getting your space ready/);
     assert.doesNotMatch(publicPage, /mimo-loading-screen/);
 
-    const preview = render('/world/preview');
+    // Wait for the deferred chat component. Keep the homepage and setup checks synchronous.
+    const stream = new PassThrough();
+    const chat = renderToPipeableStream(appAt('/world/preview'), {
+      onAllReady: () => chat.pipe(stream),
+      onError: error => stream.destroy(error),
+    });
+    const preview = await text(stream);
     assert.match(preview, /Preview with sample replies/);
     assert.doesNotMatch(preview, /Open your account/);
     assert.doesNotMatch(preview, /Write in journal/);
+
+    const intro = render('/onboarding/preview');
+    assert.match(intro, /What should I call you/);
+    assert.match(intro, /Skip for now/);
+    assert.match(intro, /won’t save your answers/);
+    assert.doesNotMatch(intro, /Sign out/);
+    const { practicePrompts } = await server.ssrLoadModule('/src/features/onboarding/prompts.ts');
+    for (const { id, question } of practicePrompts) {
+      const draft = render('/onboarding/preview?prompt=' + id);
+      assert.match(draft, /aria-label="Practice entry"/);
+      assert.ok(draft.includes(question), 'Practice draft should open with the ' + id + ' question');
+      assert.doesNotMatch(draft, /Sign out/);
+    }
+    assert.match(render('/onboarding/preview?prompt=unknown'), /What should I call you/);
+    assert.match(render('/onboarding?prompt=calm'), /Getting your space ready/);
+    assert.match(render('/onboarding'), /Getting your space ready/);
 
     const accountPage = render('/journals');
     assert.match(accountPage, /Getting your space ready/);
