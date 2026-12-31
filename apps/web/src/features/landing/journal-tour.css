@@ -5,6 +5,8 @@
   --tour-purple: #7546ed;
   --tour-coral: #ff5465;
   overflow: clip;
+  container: tour / inline-size;
+  overflow-wrap: anywhere;
   color: var(--tour-ink);
   background: white;
 }
@@ -19,7 +21,10 @@
   margin-inline: auto;
   padding: clamp(3rem, 4.8vw, 4.5rem) min(2.5%, 40px);
 }
-.tour-chat { grid-template-areas: "art copy" "art action"; }
+.tour-chat {
+  grid-template-areas: "art copy" "art controls" "art action";
+  grid-template-rows: auto min-content auto;
+}
 .tour-insights {
   grid-template-areas: "copy art" "passage art" "action art";
   grid-template-rows: auto min-content auto;
@@ -67,7 +72,7 @@
   background: #ffcd36;
 }
 .tour-chat .tour-arrow { margin-top: .85rem; color: #0b65b8; }
-.tour-chat .tour-arrow svg { width: 1.25em; background: transparent; padding: 0; }
+.tour-chat .tour-arrow svg { width: 1.25em; color: inherit; background: transparent; padding: 0; }
 .tour-insights .tour-arrow svg { color: white; background: var(--tour-purple); }
 .journal-tour fieldset { position: relative; min-width: 0; }
 .journal-tour label {
@@ -225,19 +230,6 @@
     linear-gradient(#a5e64a, #73ce24 90%);
   padding: 6cqi 12cqi 28cqi 3cqi;
   min-height: 90cqi;
-  overflow: visible;
-}
-.tour-journal::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 12cqi;
-  bottom: 0;
-  left: 0;
-  border-radius: 0 0 5.5cqi 5.5cqi;
-  box-shadow: 0 0 0 max(5px, 1.4cqi) white;
-  clip-path: inset(0 -10px -10px);
-  pointer-events: none;
 }
 .tour-journal .tour-app-title { padding-left: 2cqi; }
 .tour-paper {
@@ -306,11 +298,14 @@
 .tour-mimo { grid-area: 1 / 1; background: white; border-bottom-left-radius: 1cqi; }
 .tour-chat-bunny { position: absolute; bottom: 2cqi; inset-inline: 0; }
 .tour-robin {
+  z-index: 1;
   position: absolute;
   bottom: 12%;
   right: 6%;
   width: 21%;
 }
+.tour-dialogue[data-tone=Playful] .tour-robin { bottom: 155%; right: 42%; width: 16%; }
+.tour-dialogue[data-tone=Thoughtful] .tour-robin { rotate: -18deg; bottom: 15%; right: 10%; }
 .tour-chat-bunny svg:last-child {
   position: absolute;
   width: 46%;
@@ -318,29 +313,29 @@
   left: 27%;
 }
 .tour-tones {
-  grid-column: 1 / -1;
-  justify-self: center;
+  grid-area: controls;
   display: flex;
-  justify-content: center;
-  gap: 2px;
+  gap: clamp(1rem, 2vw, 2rem);
   flex-wrap: wrap;
   margin-top: 1.25rem;
-  padding: 4px;
-  border-radius: 1.05rem;
-  font-size: clamp(.94rem, 4.7cqi, 1.05rem);
+  font-size: 1.03rem;
   font-weight: 800;
   color: #4a5371;
-  background: #edf3fa;
 }
 .tour-tones label {
-  min-height: 44px;
-  padding-inline: 3.4cqi;
-  border-radius: .85rem;
+  min-height: 54px;
+  border-radius: 6px;
+  gap: .2em;
 }
-.tour-tones label:has(:checked) {
-  color: var(--tour-ink);
-  background: #a5e64a;
-  box-shadow: inset 0 -3px var(--tour-lime);
+.tour-tones label span { position: relative; isolation: isolate; }
+.tour-tones label:has(:checked) { color: var(--tour-ink); }
+.tour-tones label:has(:checked) span::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 55% -6% 0;
+  background: #b4ee64;
+  clip-path: polygon(2% 9%, 100% 0, 97% 92%, 0 100%);
 }
 
 /* Each point opens real word matches from the sample journal. */
@@ -352,8 +347,11 @@
 }
 .tour-connections { position: absolute; inset: 0; width: 100%; fill: currentColor; }
 .tour-connections text { font: 800 14px var(--mimo-font-body); }
+.tour-insights[data-active-theme=Nature] { --highlight: #c2f277; }
+.tour-insights[data-active-theme=Family] { --highlight: #ffe675; }
+.tour-insights[data-active-theme=Movement] { --highlight: #99ddff; }
 .tour-connections g:not(.tour-current) > path { stroke: #909cb5; }
-.tour-connections .tour-current rect { fill: #ffe675; }
+.tour-connections .tour-current rect { fill: var(--highlight); }
 .tour-themes label {
   position: absolute;
   width: 28.75%;
@@ -374,7 +372,7 @@
 .tour-passages p { color: #313b56; font-size: 1.1rem; min-height: 4.6em; }
 .tour-passages strong { display: block; margin-bottom: .25em; color: var(--tour-ink); }
 .tour-passages strong span { color: #60657a; font-size: .9em; }
-.tour-passages mark { background: #ffe675; color: var(--tour-ink); font-weight: 850; }
+.tour-passages mark { background: var(--highlight); color: var(--tour-ink); font-weight: 850; }
 @media (max-width: 985px) {
   .tour-spread { column-gap: 7%; padding-inline: 1.5%; }
 }
@@ -390,21 +388,26 @@
     grid-template-areas: "copy" "art" "passage" "action";
     grid-template-rows: auto;
   }
+  .tour-chat {
+    grid-template-areas: "copy" "art" "controls" "action";
+    grid-template-rows: auto;
+  }
   .tour-copy, .tour-passages { text-align: center; margin-inline: auto; }
   .tour-passages p { margin-top: 0; }
   .tour-arrow, .tour-chat .tour-arrow { margin: 0 auto; }
   /* Keep the tap target still as the next entry's day changes. */
-  .tour-insights .tour-arrow { min-width: min(100%, 15.25rem); }
+  .tour-insights .tour-arrow { min-width: min(100%, 15.6rem); }
   .tour-sample { text-align: left; gap: .65rem; padding: 1rem .8rem 1rem 2rem; }
   .tour-sample .tour-stamp { flex-basis: 21%; }
   .tour-stickers { width: min(75%, 17rem); margin-top: .65rem; }
+  .tour-tones { margin: 0 auto; justify-content: center; gap: 1rem min(7vw, 2rem); }
   .tour-page-sticker { left: -4%; }
   .tour-themes { width: min(100%, 20rem); }
 }
 @media (max-width: 800px) and (max-height: 680px) {
   .tour-spread { padding-block: 1.25rem; row-gap: 1rem; }
   .tour-stickers { width: min(70%, 14rem); }
-  .tour-tones { margin-top: .65rem; }
+  .journal-tour .tour-copy h2 { font-size: min(2.1rem, 8.8vw); }
   .tour-themes { width: min(100%, 16.5rem); }
   .tour-themes label { font-size: 5cqi; }
   .tour-connections text { font-size: 15px; }
@@ -413,13 +416,27 @@
   .tour-phones { width: calc(100% + 1.2rem); grid-template-columns: 47% 10% 43%; }
   .tour-journal { padding-inline: 2cqi 8cqi; }
   .tour-paper { padding-inline: 2.5cqi 4cqi; }
-  .tour-tones label { padding-inline: 2cqi; }
+  .tour-tones { column-gap: 5vw; }
   .tour-passages p { min-height: 6.05em; }
+}
+@container tour (width < 19rem) {
+  .journal-tour .tour-copy h2 { font-size: 13cqi; }
+  .tour-sample { display: block; padding-left: 28px; }
+  .tour-sample .tour-stamp { width: 30%; margin: .6em auto 0; }
+  .tour-phones { display: block; width: 100%; }
+  .tour-screen { padding: 8cqi 6cqi 50cqi; }
+  .tour-journal { margin: 0; }
+  .tour-journal .tour-app-title { padding: 0; }
+  .tour-paper::after { display: none; }
+  .tour-dialogue { margin-top: 1rem; padding-bottom: 78cqi; }
+  .tour-page-sticker { width: 35%; bottom: 1%; left: -2%; }
+  .tour-tones { gap: .6em; }
+  .tour-tones label { grid-template-columns: auto 1fr; }
 }
 @media (hover: hover) {
   .tour-arrow:hover { text-decoration: underline; text-underline-offset: .2em; }
   .tour-stickers label:hover > svg:first-of-type { scale: 1.05; rotate: 0deg; }
-  .tour-tones label:hover:not(:has(:checked)) { background: white; }
+  .tour-tones label:hover svg { scale: 1.12; rotate: -8deg; }
   .tour-themes label:hover svg { scale: 1.12; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -428,15 +445,14 @@
   .tour-insights .tour-arrow:hover svg { transform: translateX(8%); }
   .tour-selected, .tour-mimo, .tour-passages p { animation: tour-in .25s ease-out; }
   .tour-stamp { animation: tour-place .38s cubic-bezier(.2, .7, .2, 1); }
-  .tour-chat-bunny { animation: tour-hop .42s ease-in-out; }
+  .tour-robin { transition: bottom .45s ease-in, right .4s ease-out, width .4s, rotate .3s; }
+  .tour-dialogue[data-tone=Playful] .tour-robin {
+    transition-timing-function: cubic-bezier(.2,.95,.4,1.08), ease-in, ease, ease;
+  }
 }
 @keyframes tour-place {
   0% { scale: 1.22; rotate: 10deg; }
   60% { scale: .88; }
-}
-@keyframes tour-hop {
-  45% { translate: 0 -1.6cqi; }
-  67% { translate: 0 .45cqi; }
 }
 @keyframes tour-in {
   from { scale: .94; opacity: .4; }
