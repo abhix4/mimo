@@ -18,7 +18,14 @@
   background: url('../assets/banner-flowers.svg') 18% bottom / min(65%, 43cqh) auto no-repeat,
     url('../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
 }
-.friends-sky::after { transform: scaleX(-1); left: auto; right: 0; height: 28%; background-size: min(53%, 39cqh) auto, 100% 100%; }
+.friends-sky::after {
+  transform: scaleX(-1);
+  left: auto;
+  right: 0;
+  height: 29%;
+  background: url('../assets/banner-garden.svg') 18% bottom / min(65%, 41cqh) auto no-repeat,
+    url('../assets/banner-hills.svg') left bottom / 100% 100% no-repeat;
+}
 .friends-cloud {
   position: absolute;
   width: min(14%, 41cqh);
@@ -81,12 +88,16 @@
   .friends-koala { transform: translateX(33px); }
   .friends-frog { transform: translateX(55px); }
 }
+.friends-wave { transform-origin: 459px 354px; }
 .friends-love { opacity: 0; transform-origin: 778px 300px; }
 .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-love { animation: friend-hearts .55s cubic-bezier(.2,1.55,.55,1); }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-wave { animation: wave .5s ease-in-out 3; }
+  .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-crumb { animation: pip-hop .45s ease-in-out 2; }
   .welcome-cover:has(.journal-bunny[data-greeting=true]) .friends-pip { animation: pip-hop .55s ease-in-out 2; }
 }
+@keyframes wave { 25% { rotate: -18deg; } 75% { rotate: 12deg; } }
 @keyframes friend-hearts { from { scale: .15; rotate: -12deg; } }
 @keyframes pip-hop { 50% { translate: 0 -24px; } }
 

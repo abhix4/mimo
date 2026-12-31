@@ -1,4 +1,5 @@
 import BunnyFace, { type Mood } from './BunnyFace';
+import crumb from '../assets/crumb.svg';
 import './friends-banner.css';
 
 function Balloons() {
@@ -45,6 +46,7 @@ function Bear() {
       <g fill="#8b381b"><ellipse cx="-66" cy="15" rx="15" ry="10"/><ellipse cx="63" cy="16" rx="15" ry="10"/></g>
       <ellipse cx="-3" cy="30" rx="35" ry="27" fill="#ffa574"/>
       <g fill="#240e08"><ellipse cx="-34" cy="-3" rx="11" ry="13"/><ellipse cx="30" cy="-3" rx="11" ry="13"/>
+        <g fill="#fff6dc"><circle cx="-37" cy="-8" r="3.6"/><circle cx="27" cy="-8" r="3.6"/></g>
         <ellipse cx="-3" cy="14" rx="15" ry="10"/><ellipse cx="-3" cy="38" rx="8" ry="11"/></g>
       <path d="M37 63C67 47 60 28 84 30c32 3 33 37 9 54-27 19-55-2-56-21" fill="#c15c28" />
     </g>
@@ -74,8 +76,14 @@ function Mimo({ mood }: { mood: Mood }) {
   return <g className="friends-mimo">
     <path fill="#f79a66" d="M398 456c-2-135 63-212 146-212s138 76 154 212Z" />
     <ellipse fill="#fff0d5" cx="542" cy="396" rx="85" ry="98"/>
+    <g transform="rotate(-6 535 312)">
+      <path fill="#df2a53" d="M592 300c-3 23-54 72-77 66-15-4-46-49-42-70Z"/>
+      <path fill="#ff4960" d="M445 269q80 46 172-4l-1 44q-80 53-175-4Z"/>
+      <path fill="#fff5ca" d="M526 318c-11-10-26 4-2 17 25-9 13-27 2-17Z"/>
+    </g>
     <g transform="rotate(-8 530 209)">
       <svg x="380" y="13" width="304" height="302"><BunnyFace mood={mood}/></svg>
+      <image className="friends-crumb" x="484" y="29" width="92" height="86" href={crumb} />
     </g>
     <g transform="translate(642 319) rotate(35)">
       <g className="friends-pencil">
@@ -90,7 +98,16 @@ function Mimo({ mood }: { mood: Mood }) {
       </g>
     </g>
     <path fill="#ffb07f" d="M611 343c-25-21 2-65 26-62s48 28 39 51-43 31-65 11" />
-    <path d="M419 314c8-24 35-39 57-24s32 44 10 61c-28 22-77-1-67-37" fill="#ffb07f" />
+    <g className="friends-wave">
+      <path d="M467 347q-21-25-18-49" stroke="#f68d5a" strokeWidth="12" fill="none" strokeLinecap="round" />
+      <path d="M417 343c-19-29-33-60-7-71 30-11 72 46 64 76-7 30-40 31-57-5" fill="#ffb07f"/>
+      <g fill="#ff8274" transform="rotate(-25 433 315)">
+        <ellipse cx="432" cy="320" rx="17" ry="14"/>
+        <ellipse cx="416" cy="301" rx="5" ry="6"/>
+        <ellipse cx="432" cy="294" rx="5.5" ry="7"/>
+        <ellipse cx="447" cy="300" rx="5" ry="6"/>
+      </g>
+    </g>
   </g>;
 }
 
@@ -103,6 +120,7 @@ function Puppy() {
     <path fill="#a65b35" d="M-70-34C-42-77-3-41-14-2s-70 32-56-32"/>
     <g fill="#291615"><ellipse cx="-36" cy="-5" rx="11" ry="13"/><ellipse cx="33" cy="-5" rx="11" ry="13"/>
       <path d="M-14 13Q-14 5 0 6t14 7q-1 12-14 12t-14-12"/>
+      <g fill="white"><circle cx="-39" cy="-10" r="3.7"/><circle cx="30" cy="-10" r="3.7"/></g>
       <path d="M-18 31h36C16 67-15 65-18 31" /></g>
     <path fill="#ff7780" d="M-13 48q12-12 25-1c-5 13-19 13-25 1"/>
     <g fill="#ff8794"><ellipse cx="-57" cy="26" rx="15" ry="10"/><ellipse cx="57" cy="26" rx="15" ry="10"/></g>
@@ -132,6 +150,7 @@ export function Clover() {
       <path d="M-54-19q15-6 25 0m55 0q14-8 25-2" stroke="#c96822" strokeWidth="10" fill="none" strokeLinecap="round"/>
       <g fill="#23120b"><ellipse cx="-34" cy="7" rx="10" ry="12"/><ellipse cx="33" cy="7" rx="10" ry="12"/></g>
       <g fill="#ff8350"><ellipse cx="-55" cy="30" rx="14" ry="9"/><ellipse cx="53" cy="30" rx="14" ry="9"/></g>
+      <g fill="white"><circle cx="-37" cy="3" r="3.4"/><circle cx="30" cy="3" r="3.4"/></g>
       <path d="M-11 24q0-6 10-6 12 0 12 5Q9 32 0 32t-11-8" fill="#281209"/>
       <path d="M0 30q-2 11-14 8M0 30q1 11 14 8" stroke="#291209" strokeWidth="6" strokeLinecap="round" fill="none"/>
     </g>
@@ -161,6 +180,7 @@ export function Frog() {
   return <g transform="translate(948 387) rotate(13)">
     <path fill="#35df58" d="M-69 87C-82 48-88 11-69-20q-9-58 37-52 21 2 26 19 10-1 19 1 14-32 48-20 28 11 20 49 19 38-4 110Z"/>
     <g fill="#132d1c"><ellipse cx="-39" cy="-43" rx="12" ry="14"/><ellipse cx="46" cy="-43" rx="12" ry="14"/></g>
+    <g fill="white"><circle cx="-42" cy="-47" r="4"/><circle cx="43" cy="-47" r="4"/></g>
     <path d="M-20-12q19 25 46 0" stroke="#132d1c" strokeWidth="9" strokeLinecap="round" fill="none"/>
     <g fill="#119c40"><ellipse cx="-47" cy="-6" rx="15" ry="9"/><ellipse cx="51" cy="-6" rx="15" ry="9"/></g>
     <ellipse cy="58" rx="48" ry="35" fill="#bbf134"/>
