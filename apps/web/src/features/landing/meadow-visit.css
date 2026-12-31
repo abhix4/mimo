@@ -1,65 +1,77 @@
-.meadow-visit {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-.meadow-visit .meadow-scene { background: linear-gradient(#a7e1fd, #d6f5fa 76%, #e8ffd3); }
-.meadow-visit .meadow-cloud-west { left: -12%; top: 34%; }
-.meadow-visit .meadow-cloud-mid { left: 45%; top: 8%; }
-.meadow-visit .meadow-cloud-far { left: 48%; top: 53%; }
-.meadow-visit .meadow-hills { height: 31%; }
-.meadow-visit .meadow-scene::before, .meadow-visit .meadow-scene::after { width: min(22%, 18rem); }
 .visit-spread {
-  position: relative;
   display: grid;
-  width: min(var(--welcome-page), 1190px);
+  width: var(--welcome-page);
   margin: auto;
-  grid-template-columns: 47% 46%;
-  justify-content: space-between;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11%;
   align-items: center;
-  padding: clamp(4.5rem, 7vw, 8rem) 0 clamp(8rem, 12vw, 12rem);
+  padding: clamp(4.75rem, 7.6vw, 7.5rem) 2.5%;
 }
 .landing-page .visit-copy h2, .landing-page .guide-copy h2, .landing-page .join-journal h2 {
-  font: 630 clamp(2.25rem, 4.6vw, 4rem)/1.04 var(--mimo-font-display);
-  letter-spacing: -.025em;
+  font: 660 clamp(2.1rem, 3.3vw, 2.9rem)/1.09 var(--mimo-font-display);
+  letter-spacing: -.014em;
   color: inherit;
   text-wrap: balance;
 }
+.landing-page .join-journal h2 { font-size: clamp(1.8rem, 4vw, 3.6rem); }
 .visit-copy, .practice-invite, .guide-copy {
-  font: 600 clamp(1.0625rem, 1.4vw, 1.25rem)/1.55 var(--mimo-font-body);
+  font: 600 clamp(1.05rem, 1.46vw, 1.18rem)/1.45 var(--mimo-font-body);
 }
-.visit-copy p, .guide-copy p { max-width: 26em; margin-top: 1.1em; text-wrap: pretty; }
+.visit-copy p, .guide-copy p { max-width: 26em; color: #555f78; margin-top: .7em; text-wrap: pretty; }
 .visit-copy fieldset { margin-top: 1.45em; }
-.visit-copy legend { margin-bottom: .5rem; font-weight: 850; }
+.visit-copy legend { margin-bottom: .4rem; font-weight: 850; }
 .visit-copy fieldset button {
-  margin: .4rem .5rem .4rem 0;
-  background: white;
+  margin: .4rem .45rem .4rem 0;
+  background: #e6f5ff;
   color: var(--welcome-ink);
   font-weight: 800;
   font-size: clamp(.925rem, 1.15vw, 1.05rem);
-  border-radius: 2rem;
+  border-radius: .9rem;
   min-height: 46px;
-  padding: .7rem 1.2rem;
-  box-shadow: 0 3px #143f4026;
+  padding: .65rem 1rem;
 }
 .visit-copy fieldset button[aria-pressed=true], .practice-invite a {
   color: white;
-  background: var(--welcome-leaf);
-  box-shadow: 0 3px var(--welcome-ink);
+  background: var(--welcome-blue);
 }
-.visit-copy fieldset button:hover, .practice-invite a:hover { transform: translateY(-2px); }
-.visit-copy fieldset button:active, .practice-invite a:active { transform: translateY(2px); box-shadow: none; }
-.visit-friends { position: relative; align-self: end; margin-bottom: -22%; }
+.visit-copy fieldset button:hover, .practice-invite a:hover { filter: brightness(.95); }
+.visit-copy fieldset button:active, .practice-invite a:active { transform: translateY(2px); }
+.visit-window {
+  grid-area: 1/1;
+  width: 100%;
+  padding: 3% 9% 6%;
+  border-radius: 15% / 19%;
+  background:
+    url('../../assets/banner-flowers.svg') 15% 99% / 23% auto no-repeat,
+    url('../../assets/banner-hills.svg') 0 73% / 70% 38% no-repeat,
+    linear-gradient(#56baff 64%, #8ed52c 64%);
+  position: relative;
+  isolation: isolate;
+}
+.visit-window::before, .visit-window::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: white;
+  width: 14%;
+  aspect-ratio: 2.8;
+  border-radius: 100px;
+  left: 9%;
+  top: 24%;
+  box-shadow: .48em -.55em 0 -.12em white;
+}
+.visit-window::after { left: auto; right: 12%; top: 36%; width: 17%; }
+.visit-friends { position: relative; }
 .visit-bunny { display: block; width: 100%; border-radius: 50%; }
 .practice-invite {
   display: flex;
   align-items: center;
   gap: clamp(1.5rem, 3vw, 3rem);
-  padding: clamp(2.6rem, 4vw, 4rem) max(6vw, (100% - 1190px) / 2);
-  background: #ffeaa0;
+  padding: clamp(2.6rem, 4vw, 4rem) max(7vw, (100% - 1050px) / 2);
+  background: #fff4d4;
 }
 .practice-invite .journal-sticker { height: auto; width: clamp(5rem, 10vw, 9rem); transform: rotate(-10deg); }
-.landing-page .practice-invite h2 { color: inherit; font: 610 clamp(1.75rem, 2.6vw, 2.5rem)/1.12 var(--mimo-font-display); }
+.landing-page .practice-invite h2 { color: inherit; font: 660 clamp(1.75rem, 2.6vw, 2.5rem)/1.12 var(--mimo-font-display); }
 .practice-invite p { max-width: 32em; margin-top: .6em; font-size: .95em; }
 .practice-invite a {
   display: inline-flex;
@@ -68,19 +80,16 @@
   gap: .6rem;
   flex: none;
   margin-left: auto;
-  border-radius: 2rem;
+  border-radius: 1.1rem;
   font-size: 1.1rem;
   font-weight: 800;
   padding: .85rem 1.75rem;
 }
 @media (max-width: 880px) {
-  .visit-spread { display: flex; flex-direction: column; padding-block: 4rem 1rem; text-align: center; }
-  .visit-copy { max-width: 31rem; }
+  .visit-spread { display: flex; flex-direction: column; padding: 3.25rem 0; text-align: center; width: min(100% - 44px, 27.5rem); }
   .visit-copy p { margin-inline: auto; }
   .visit-copy fieldset button { padding: .63rem .8rem; margin-inline: .2rem; }
-  .visit-friends { align-self: center; width: min(100%, 25rem); margin: 1rem auto 0; }
-  .meadow-visit .meadow-hills { height: 24%; }
-  .meadow-visit .meadow-cloud-far, .meadow-visit .meadow-cloud-mid { display: none; }
+  .visit-window { margin: 1.5rem auto 0; }
   .practice-invite { flex-direction: column; text-align: center; gap: 1.1rem; }
   .practice-invite p { max-width: 24rem; }
   .practice-invite a { margin-left: 0; }

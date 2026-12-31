@@ -1,112 +1,165 @@
 import { useState } from 'react';
+import { ArrowRight, Check, Footprints, Heart, Leaf, BookOpen } from 'lucide-react';
+import BunnyFace from '../../components/BunnyFace';
 import { journalInsights } from '../insights/journalInsights';
-import { MimoMascot } from '../mascot/MimoMascot';
-import JournalSticker, { getJournalSticker } from '../thoughts/JournalSticker';
 import './journal-tour.css';
 
 const entries = [
-  { id: 'thu', day: 'Thursday', title: 'The long way home', content: 'I walked home through the park without my headphones. I’d forgotten how loud the birds are.' },
+  { id: 'thu', day: 'Thursday', title: 'The long way home', content: 'Birds sang as I walked home through the park.' },
   { id: 'wed', day: 'Wednesday', title: 'One more minute', content: 'My sister and I sat on a bench in the park until the streetlights came on.' },
-  { id: 'mon', day: 'Monday', title: 'After dinner', content: 'My sister came over for dinner. We went for a walk around the block while the pie cooled.' },
+  { id: 'mon', day: 'Monday', title: 'After dinner', content: 'My sister came over for dinner. We went for a walk while the pie cooled.' },
 ];
 
-// Use the same matching and highlighting rules as a signed-in journal.
+// Run the illustrated examples through the real matching rules.
 const { themes } = journalInsights(entries);
-const stickers = ['🎵', '💚', '🚶', '🌳', '😊'];
+const themeIcons = { Family: Heart, Nature: Leaf, Movement: Footprints };
+const moods = ['happy', 'curious', 'playful', 'love'];
 const replies = [
-  { tone: 'Gentle', face: 'listening', text: 'Even with those loud birds in the park, it felt quiet. Just you and them for a little while.' },
-  { tone: 'Playful', face: 'happy', text: 'A whole concert in the park and you didn’t even need tickets. Did the birds earn an encore?' },
-  { tone: 'Thoughtful', face: 'thinking', text: 'You wrote about the birds in the park. What felt different about hearing them instead of music?' },
+  { tone: 'Gentle', face: 'calm', text: 'Just you and the birds for a little while.' },
+  { tone: 'Playful', face: 'playful', text: 'A free concert! Did the birds get an encore?' },
+  { tone: 'Thoughtful', face: 'curious', text: 'What else did you notice in the park?' },
 ];
 
-function JournalExample() {
-  const [sticker, setSticker] = useState('🌳');
-  const entry = entries[0];
-  return <section className="tour-write tour-spread" id="how-it-works" aria-labelledby="tour-write-title">
+function Doodles({ mood }) {
+  return <svg className="tour-doodles" viewBox="0 0 160 160" aria-hidden="true">
+    {mood === 'happy' && <>
+      <path stroke="#ffd223" strokeWidth="8" strokeLinecap="round" d="M3 70l-12-8M7 55l-6-11M17 49l-1-11" />
+      <path fill="#fff" d="M128 32q4-19 8 0 18 5 0 8-4 20-8 1-19-5 0-9Z"/>
+      <circle fill="#fff7a7" cx="149" cy="56" r="4"/>
+    </>}
+    {mood === 'curious' && <g transform="translate(20 -12) rotate(19 130 26)">
+      <path stroke="#ffcf16" strokeWidth="10" strokeLinecap="round" fill="none" d="M121 20c-1-22 34-25 30-3-1 11-14 6-14 20" />
+      <circle fill="#ffcf16" cx="137" cy="51" r="5" />
+    </g>}
+    {mood === 'playful' && <>
+      <g transform="translate(76 41) rotate(10)">
+        <path fill="#ffcc28" d="M-24 0 0-52 24 0Q0 7-24 0Z" />
+        <path fill="#ff5265" d="M-19-11l30-17 4 9-38 18ZM-8-34l12-10 3 8-21 16Z" />
+        <circle cy="-52" r="8" fill="#ff5a64"/>
+      </g>
+      <path stroke="#ff6c88" strokeWidth="7" strokeLinecap="round" d="M21 39l-9-10m141 40 12-4" />
+      <path fill="#ffcf16" d="M-9 55l21-7-7 20Zm158-30 8-15 7 17Z" />
+      <circle cx="13" cy="82" r="5" fill="white"/>
+    </>}
+    {mood === 'love' && <>
+      <path fill="#ff3772" transform="translate(16 -12) rotate(-9 134 6)" d="M134 6c-13-26-41 0 4 24 42-35 4-45-4-24"/>
+      <path fill="#fff" d="M13 45c-13-7-18 10 9 12 8-26-9-26-9-12m131 21c-6-11-18-1-2 11 20-5 13-18 2-11"/>
+    </>}
+  </svg>;
+}
+
+function JournalExample({ sticker, onChoose }) {
+  return <section id="how-it-works" className="tour-write tour-spread" aria-labelledby="tour-write-title">
     <div className="tour-copy">
-      <h2 id="tour-write-title">Start with one moment.</h2>
-      <p>Write down a few words while they’re fresh. Add a title or a sticker if you like.</p>
-      <fieldset className="tour-stickers">
-        <legend>Try a sticker</legend>
-        {stickers.map(value => <label key={value}>
-          <input className="sr-only" type="radio" name="tour-sticker" aria-label={getJournalSticker(value).label}
-            value={value} checked={value === sticker} onChange={() => setSticker(value)} />
-          <JournalSticker value={value} />
-        </label>)}
-      </fieldset>
+      <h2 id="tour-write-title">A sticker for every mood</h2>
+      <p>Write a few words about your day. Pick a sticker to see how it looks on the sample entry.</p>
     </div>
-    <article className="tour-notebook" aria-label="Sample journal entry">
-      <div className="tour-sheet">
-        <div className="tour-rings" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} />)}</div>
-        <p className="tour-annotation">Sample entry · {entry.day}</p>
-        <h3>{entry.title}</h3>
-        <p className="tour-lines">{entry.content}</p>
-        <JournalSticker key={sticker} className="tour-page-sticker" value={sticker} />
-        <span className="tour-pencil" aria-hidden="true" />
-      </div>
-    </article>
+    <fieldset className="tour-stickers">
+      <legend className="sr-only">Choose a sticker for the sample entry</legend>
+      {moods.map(mood => <label key={mood} data-mood={mood}>
+        <input className="sr-only" type="radio" name="tour-sticker" aria-label={mood + ' bunny'}
+          value={mood} checked={mood === sticker} onChange={() => onChoose(mood)} />
+        <BunnyFace mood={mood} />
+        <Doodles mood={mood} />
+        {sticker === mood && <Check className="tour-selected" aria-hidden="true" />}
+      </label>)}
+    </fieldset>
+    <a className="tour-arrow" href="#talk" aria-label="See your sticker in the sample journal"><ArrowRight /></a>
   </section>;
 }
 
-function ChatExample() {
+function ChatExample({ sticker }) {
   const [reply, setReply] = useState(replies[0]);
-  return <section className="tour-chat" id="talk" aria-labelledby="tour-chat-title">
-    <div className="tour-spread">
-      <div className="tour-copy">
-        <h2 id="tour-chat-title">Talk it through with Mimo.</h2>
-        <p>Mimo can draw on your journal entries when you chat. Choose a tone for your AI companion’s reply.</p>
-        <fieldset className="tour-tones">
-          <legend className="sr-only">Sample reply tone</legend>
-          {replies.map(option => <label key={option.tone}>
-            <input className="sr-only" type="radio" name="tour-tone" checked={reply === option}
-              onChange={() => setReply(option)} value={option.tone} />
-            {option.tone}
-          </label>)}
-        </fieldset>
-      </div>
-      <figure className="tour-dialogue">
-        <figcaption className="tour-annotation">Sample conversation</figcaption>
-        <p className="tour-you"><span className="sr-only">You wrote, </span>I liked how quiet it was on my walk home.</p>
+  return <section id="talk" className="tour-chat tour-spread" aria-labelledby="tour-chat-title">
+    <div className="tour-copy">
+      <h2 id="tour-chat-title">Talk it through with Mimo</h2>
+      <p>Your AI companion can draw on your journal entries when you chat. Try a different tone for Mimo’s reply.</p>
+    </div>
+    <div className="tour-phones">
+      <article className="tour-screen tour-journal" aria-label="Sample journal entry">
+        <div className="tour-app-title"><BookOpen aria-hidden="true" /> Journal</div>
+        <div className="tour-paper">
+          <p>{entries[0].day}</p>
+          <h3>{entries[0].title}</h3>
+          <p>{entries[0].content}</p>
+        </div>
+        <div className="tour-page-sticker" data-mood={sticker} role="img" aria-label={sticker + ' bunny sticker'}>
+          <BunnyFace mood={sticker} />
+        </div>
+      </article>
+      <article className="tour-screen tour-dialogue" aria-label="Sample conversation">
+        <div className="tour-app-title">Mimo</div>
+        <p className="tour-you"><span className="sr-only">You wrote, </span>I loved my walk home.</p>
         <div className="tour-replies" aria-live="polite" aria-atomic="true">
-          {replies.map(option => <p className="tour-mimo" key={option.tone} aria-hidden={option !== reply}>
+          {replies.map(option => <p key={option.tone} className="tour-mimo" aria-hidden={option !== reply}>
             <span className="sr-only">Mimo replies, </span>{option.text}
           </p>)}
         </div>
-        <div className="tour-park" aria-hidden="true"><MimoMascot expression={reply.face} /></div>
-      </figure>
+        <div className="tour-chat-bunny" aria-hidden="true">
+          <svg viewBox="0 0 236 84" fill="#ffb07f">
+            <ellipse cx="118" cy="74" rx="49" ry="7" fill="#86c82a" />
+            <rect x="83" y="4" width="70" height="64" rx="25" />
+            <ellipse cx="118" cy="46" rx="21" ry="17" fill="#ffe8c6" />
+            {[-1, 1].map(side => <g key={side} transform={`translate(118 0) scale(${side} 1)`}>
+              <ellipse cx="21" cy="66" rx="15" ry="10" />
+              <ellipse cx="32" cy="34" rx="18" ry="11" transform="rotate(22 32 34)" />
+              <path fill="white" d="M81 55c-5-12 10-13 8-3 9-6 13 8 1 8 6 9-7 13-8 3-6 7-13-6-1-8Z" />
+              <circle cx="85" cy="58" r="3.3" fill="#fc5" />
+            </g>)}
+          </svg>
+          <BunnyFace mood={reply.face} />
+        </div>
+      </article>
+      <fieldset className="tour-tones">
+        <legend className="sr-only">Sample reply tone</legend>
+        {replies.map(option => <label key={option.tone}>
+          <input className="sr-only" type="radio" name="tour-tone" checked={reply === option}
+            onChange={() => setReply(option)} value={option.tone} />
+          {option.tone}
+        </label>)}
+      </fieldset>
     </div>
+    <a className="tour-arrow" href="#insights" aria-label="Explore journal insights"><ArrowRight /></a>
   </section>;
 }
 
 function InsightsExample() {
   const [theme, setTheme] = useState(themes.find(option => option.label === 'Nature') ?? themes[0]);
-  return <section className="tour-insights" id="insights" aria-labelledby="tour-insights-title">
+  const [index, setIndex] = useState(0);
+  const { entry, text, match } = theme.passages[index];
+  return <section id="insights" className="tour-insights tour-spread" aria-labelledby="tour-insights-title">
     <div className="tour-copy">
-      <h2 id="tour-insights-title">What keeps coming up?</h2>
-      <p>Insights finds themes in your entries. Pick one to see the words that brought those moments together.</p>
+      <h2 id="tour-insights-title">Spot familiar themes</h2>
+      <p>Choose a theme to see how Insights finds connections in the sample journal.</p>
+      <div className="tour-passages" aria-live="polite" aria-atomic="true">
+        <p key={entry.id + theme.label}><strong>{entry.day}</strong> {text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}</p>
+      </div>
     </div>
     <fieldset className="tour-themes">
       <legend className="sr-only">Themes in the sample journal</legend>
-      {themes.map(option => <label key={option.label}>
-        <input className="sr-only" type="radio" name="tour-theme" checked={option === theme}
-          onChange={() => setTheme(option)} value={option.label} />
-        <JournalSticker value={option.sticker} />{option.label}
-      </label>)}
+      <svg viewBox="0 0 300 250" className="tour-connections" aria-hidden="true">
+        <path d="M49 199 150 49 251 199Z" stroke="currentColor" strokeWidth="2.5" fill="none" strokeDasharray="6 6"/>
+        <circle cx="100" cy="123" r="5"/><circle cx="200" cy="123" r="5"/><circle cx="150" cy="199" r="5"/>
+      </svg>
+      {themes.map(option => {
+        const Icon = themeIcons[option.label];
+        return <label key={option.label} data-theme={option.label}>
+          <input className="sr-only" type="radio" name="tour-theme" checked={option === theme}
+            onChange={() => { setIndex(0); setTheme(option); }} value={option.label} />
+          <Icon aria-hidden="true" />{option.label}
+        </label>;
+      })}
     </fieldset>
-    <div className="tour-passages" aria-live="polite" aria-atomic="true">
-      {theme.passages.map(({ entry, match, text }) => <article key={entry.id + theme.label}>
-        <p className="tour-annotation">Sample entry · {entry.day}</p>
-        <h3>{entry.title}</h3>
-        <p>{text.slice(0, match.index)}<mark>{match.word}</mark>{text.slice(match.index + match.word.length)}</p>
-      </article>)}
-    </div>
+    <button type="button" className="tour-arrow" aria-label={'Read the next entry about ' + theme.label}
+      onClick={() => setIndex(current => (current + 1) % theme.passages.length)}><ArrowRight /></button>
   </section>;
 }
 
 export default function JournalTour() {
+  const [sticker, setSticker] = useState('happy');
   return <div className="journal-tour">
-    <JournalExample />
-    <ChatExample />
+    <JournalExample sticker={sticker} onChoose={setSticker} />
+    <ChatExample sticker={sticker} />
     <InsightsExample />
   </div>;
 }

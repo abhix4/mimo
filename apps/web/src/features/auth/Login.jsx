@@ -11,8 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../../components/ui/dialog';
-import JournalSticker from '../thoughts/JournalSticker';
-import MeadowScene from '../../components/MeadowScene';
+import FriendsBanner from '../../components/FriendsBanner';
 import { login } from './auth';
 
 function Login({ showInvitation = true, signIn = false }) {
@@ -46,8 +45,7 @@ function Login({ showInvitation = true, signIn = false }) {
           </DialogTrigger>
           <DialogContent className="meadow-dialog meadow-login-dialog">
             <div className="meadow-login-scene" aria-hidden="true">
-              <MeadowScene />
-              <JournalSticker value="📔" />
+              <FriendsBanner />
             </div>
             <DialogHeader className="meadow-login-header items-center space-y-0">
               <DialogTitle className="meadow-dialog-title">

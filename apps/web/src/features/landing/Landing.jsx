@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import MeadowScene from '../../components/MeadowScene';
+import FriendsBanner from '../../components/FriendsBanner';
 import MimoWordmark from '../../components/MimoWordmark';
 import Footer from '../../components/Footer';
 import JournalTour from './JournalTour';
@@ -63,26 +63,20 @@ export default function Landing() {
       <a className="landing-skip" href="#welcome-heading">Skip to content</a>
       <main>
         <section id="welcome" tabIndex={-1} aria-labelledby="welcome-heading" className="welcome-cover">
-          <MeadowScene />
-          <WelcomeNav />
-          <div className="welcome-spread">
-            <div className="welcome-copy">
-              <h1 id="welcome-heading" tabIndex={-1}>Your journal, <br />with a <span>friend.
-                <svg viewBox="0 0 280 24" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M3 18C62 -1 204 -6 275 11Q284 15 276 19C196 11 77 12 6 24Q-3 24 3 18" fill="#ffbd25"/>
-                </svg>
-              </span></h1>
-              <p>Meet Mimo, your AI journaling companion. Write about your day, talk it through, and spot patterns over time.</p>
-              <div className="welcome-actions">
-                <Login showInvitation={false} />
-                <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>
-              </div>
-            </div>
-            <div className="welcome-art"><JournalBunny /></div>
+          <div className="welcome-sky">
+            <FriendsBanner />
+            <WelcomeNav />
           </div>
-          <a className="welcome-scroll" href="#how-it-works" aria-label="Explore how Mimo works">
-            <ChevronDown strokeWidth={3} aria-hidden="true" />
-          </a>
+          <div className="welcome-copy">
+            <JournalBunny />
+            <h1 id="welcome-heading" tabIndex={-1}>Mimo</h1>
+            <h2>Your AI journaling companion</h2>
+            <p>Write about your day, talk it through with Mimo, and discover patterns in your journal over time.</p>
+            <div className="welcome-actions">
+              <Login showInvitation={false} />
+              <Link className="welcome-chat" to="/world/preview"><MessageCircle aria-hidden="true" strokeWidth={2.4} size={21} />Try a chat</Link>
+            </div>
+          </div>
         </section>
         <JournalTour />
         <MeadowVisit />

@@ -1,62 +1,29 @@
 .journal-bunny {
   display: block;
-  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  width: var(--cover-icon);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  padding: calc(var(--cover-icon) * .041);
+  background: #fff;
+  box-shadow: 0 9px 20px -6px #196db442, 0 2px 4px #228eff12;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
-.journal-bunny svg { overflow: visible; width: 100%; }
-.journal-smile, .journal-bunny[data-greeting=true] .journal-eyes { display: none; }
-.journal-bunny[data-greeting=true] .journal-smile { display: inline; }
-.journal-bunny-head { transform-origin: 328px 380px; }
-.journal-joy { transform-origin: 476px 215px; }
-.journal-bunny[data-greeting=true] .journal-bunny-head { transform: translateY(-7px) rotate(4deg); }
-.journal-bunny[data-greeting=true] .journal-joy { transform: scale(1.25); }
+.journal-icon {
+  position: absolute;
+  inset: 4%;
+  background: #ffefc7;
+  border-radius: 25%;
+  overflow: hidden;
+}
+.journal-icon svg { width: 100%; position: absolute; bottom: 0; left: 0; }
+.journal-icon svg:first-child { width: 91%; left: 4.5%; bottom: 9%; }
+.journal-icon svg:last-child { bottom: -5%; }
 @media (prefers-reduced-motion: no-preference) {
-  .journal-bunny-head, .journal-joy { transition: transform .35s cubic-bezier(.25,1.6,.5,1); }
-  .journal-writing { transform-origin: 390px 434px; animation: pencil-note 7s infinite ease-in-out; }
-  .journal-eyes { animation: journal-blink 5s infinite; }
-  .journal-ear { transform-origin: 385px 190px; animation: ear-flick 7s infinite; }
-  .journal-bunny[data-greeting=true] .journal-pip {
-    transform-origin: 562px 495px;
-    animation: pip-jump .6s ease-in-out 2;
-  }
-  .journal-bunny[data-greeting=true] .journal-writing { animation-play-state: paused; }
+  .journal-bunny { transition: transform .25s cubic-bezier(.25,1.6,.5,1); }
+  .journal-bunny:hover { transform: translateY(-4px) rotate(-4deg); }
+  .journal-bunny[data-greeting=true] { transform: scale(1.07) rotate(5deg); }
+  .journal-bunny[data-greeting=true] .journal-icon svg:first-child { animation: mimo-hello .45s ease-out; }
 }
-@keyframes journal-blink {
-  0%, 53%, 57%, 100% { transform: scaleY(1); }
-  55% { transform: scaleY(.08); }
-}
-@keyframes pencil-note {
-  0%, 10%, 22%, 39%, 60%, 100% { transform: none; }
-  14%, 27% { transform: translate(-9px, 3px) rotate(-4deg); }
-  18%, 31% { transform: translate(3px, 7px) rotate(1deg); }
-  46% { transform: translate(6px,-4px) rotate(3deg); }
-}
-@keyframes ear-flick {
-  0%, 76%, 86%, 100% { transform: rotate(0deg); }
-  79% { transform: rotate(7deg); }
-  82% { transform: rotate(-2deg); }
-}
-@keyframes pip-jump {
-  0%, 100% { transform: none; }
-  20%, 80% { transform: scale(1.05,.93); }
-  50% { transform: translateY(-32px) rotate(5deg); }
-}
-.journal-butterfly { transform-origin: 35px 166px; transform: translate(68px, -39px) scale(.75); }
-.journal-heart { opacity: 0; transform-origin: 295px 100px; }
-.journal-bunny[data-greeting=true] .journal-heart { opacity: 1; }
-@media (prefers-reduced-motion: no-preference) {
-  .journal-wings { animation: mimo-flutter 2.8s infinite; }
-  .journal-heart { transform: scale(.35); transition: transform .35s cubic-bezier(.3, 1.8, .4, 1), opacity .2s; }
-  .journal-bunny[data-greeting=true] .journal-heart { transform: scale(1); }
-}
-@keyframes mimo-flutter {
-  0%, 13%, 24%, 100% { transform: scaleX(1); }
-  7%, 18% { transform: scaleX(.58); }
-}
-@media (max-width: 860px), (max-aspect-ratio: 1/1) {
-  .journal-butterfly { transform: translate(67px, -56px) scale(.95); }
-}
-@media (min-aspect-ratio: 17/10) and (min-width: 1024px) and (max-width: 1550px) {
-  .journal-butterfly { transform: translate(28px, -39px) scale(.82); }
-}
+@keyframes mimo-hello { 50% { transform: translateY(-8%); } }

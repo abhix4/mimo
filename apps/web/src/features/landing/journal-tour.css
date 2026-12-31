@@ -1,335 +1,286 @@
 .journal-tour {
-  --tour-ink: #143f40;
-  --tour-green: #116254;
-  --tour-cream: #fffbef;
-  --tour-gutter: 6vw;
-  --tour-gap: clamp(5rem, 8vw, 8rem);
-  background: var(--tour-cream);
-  color: var(--tour-ink);
-  font: 600 clamp(1.0625rem, 1.4vw, 1.25rem)/1.55 var(--mimo-font-body);
+  --tour-ink: #091642;
+  --tour-blue: #35acff;
+  --tour-lime: #73ce24;
+  --tour-purple: #7546ed;
+  --tour-coral: #ff5465;
   overflow: clip;
-}
-.tour-spread, .tour-insights {
-  margin-inline: auto;
-  width: min(calc(100% - 2 * var(--tour-gutter)), 1190px);
-  padding-block: var(--tour-gap);
+  color: var(--tour-ink);
+  background: white;
 }
 .tour-spread {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "copy art" "action art";
   align-items: center;
-  gap: 8%;
-  text-align: left;
+  column-gap: 11%;
+  width: var(--welcome-page);
+  max-width: 1100px;
+  margin-inline: auto;
+  padding: clamp(4.75rem, 7.25vw, 7rem) min(2.5%, 40px);
 }
-.tour-copy { max-width: 27em; }
+.tour-chat { grid-template-areas: "art copy" "art action"; }
+.tour-copy { grid-area: copy; align-self: end; text-align: left; max-width: 25.5rem; }
+.tour-stickers, .tour-phones, .tour-themes { grid-area: art; }
 .journal-tour .tour-copy h2 {
-  font: 630 clamp(2.25rem, 4.6vw, 4rem)/1.04 var(--mimo-font-display);
-  letter-spacing: -.025em;
-  color: inherit;
+  font: 660 clamp(2.1rem, 3.3vw, 2.9rem)/1.09 var(--mimo-font-display);
+  letter-spacing: -.014em;
+  color: var(--tour-ink);
   text-wrap: balance;
 }
-.tour-copy > p {
-  margin-top: 1.1em;
+.tour-copy > p, .tour-passages p {
+  margin: .7em 0 0;
+  color: #60657a;
+  font: 600 clamp(1.05rem, 1.46vw, 1.18rem)/1.45 var(--mimo-font-body);
   text-wrap: pretty;
 }
-.journal-tour h3 {
-  font: 600 clamp(1.45rem, 2.3vw, 2rem)/1.16 var(--mimo-font-display);
-  letter-spacing: -.01em;
-  color: inherit;
+.tour-arrow {
+  grid-area: action;
+  align-self: start;
+  margin-top: 1.35rem;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--tour-blue);
+  border-radius: 25%;
+  width: clamp(3.25rem, 4.6vw, 3.85rem);
+  aspect-ratio: 1;
 }
-.tour-lines, .tour-passages p { text-wrap: pretty; }
-.tour-annotation {
-  font-weight: 800;
-  font-size: .9375rem;
-  color: #3e6868;
-}
-.journal-tour fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 1.65em;
-  min-width: 0;
-}
+.tour-arrow svg { width: 54%; height: auto; stroke-width: 3.4; }
+.tour-chat .tour-arrow { background: var(--tour-lime); }
+.tour-insights .tour-arrow { background: var(--tour-purple); }
+.journal-tour fieldset { position: relative; min-width: 0; }
 .journal-tour label {
-  display: inline-flex;
   position: relative;
-  align-items: center;
-  justify-content: center;
-  gap: .4em;
+  display: grid;
+  place-items: center;
   cursor: pointer;
-  border-radius: 999px;
-  min-height: 46px;
-  font-size: 1.0625rem;
-  font-weight: 850;
-  line-height: 1.2;
-  transition: background .18s, color .18s;
 }
-.journal-tour label:has(:focus-visible) {
+.journal-tour label:has(:focus-visible), .journal-tour .tour-arrow:focus-visible {
   outline: 3px solid var(--tour-ink);
-  outline-offset: 4px;
-}
-.journal-tour label:has(:checked) {
-  background: var(--tour-green);
-  color: white;
+  outline-offset: 5px;
 }
 
-/* The same bunny sticker sits on the notebook and in the picker. */
-.tour-stickers { gap: clamp(.25rem, .85vw, .85rem); }
-.tour-stickers legend { margin-bottom: .5em; font-weight: 850; }
+/* Overshooting ears and doodles give each sticker its own silhouette. */
+.tour-stickers {
+  display: grid;
+  grid-template-columns: 44% 44%;
+  justify-content: space-between;
+  align-content: space-between;
+  width: min(87%, 23.5rem);
+  aspect-ratio: 1;
+  justify-self: center;
+}
 .tour-stickers label {
-  width: clamp(3.5rem, 5.1vw, 4.5rem);
+  width: 100%;
   aspect-ratio: 1;
-  background: white;
-  border: 2px solid #eee5cf;
-  box-shadow: 0 2px #ecdebfa6;
+  border-radius: 22%;
 }
-.tour-stickers label:has(:checked) {
-  border-color: var(--tour-green);
-  background: #dcf4df;
-  box-shadow: 0 2px var(--tour-green);
-}
-.tour-stickers .journal-sticker { width: 76%; height: 89%; }
-.tour-notebook {
-  position: relative;
-  grid-row: 1;
-  width: 90%;
-  margin-inline: auto;
-  padding: .5em .6em .8em .5em;
-  border-radius: .65em 1.6em 1.6em .65em;
-  background: #ff9a72;
-  transform: rotate(-4deg);
-  box-shadow: 0 4px #dc7353, 0 1em 1em -.3em #84613022;
-}
-.tour-notebook::after {
-  content: "";
+.tour-stickers label[data-mood=happy] { background: var(--tour-lime); --tilt: -7deg; }
+.tour-stickers label[data-mood=curious] { background: var(--tour-blue); --tilt: 8deg; }
+.tour-stickers label[data-mood=playful] { background: var(--tour-purple); --tilt: 6deg; }
+.tour-stickers label[data-mood=love] { background: var(--tour-coral); --tilt: -5deg; }
+.tour-stickers label > svg:first-of-type {
   position: absolute;
-  top: .25em;
-  right: 11%;
-  width: 7%;
-  height: 19%;
-  background: #ffe069;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 73%, 0 100%);
+  width: 93%;
+  bottom: 12%;
+  rotate: var(--tilt);
 }
-.tour-sheet {
-  border-radius: .3em 1.1em 1.1em .3em;
-  padding: 8% 7% 2% 13%;
-  background: linear-gradient(to right, #fcf1df, #fffefa 7%);
-  box-shadow: 0 3px #f7dfbc, 0 6px #fff7e3, 0 8px #e9bf99;
-}
-.tour-sheet h3 { margin: .3em 0 .6em; }
-.tour-lines {
-  font-size: clamp(1.0625rem, 1.52vw, 1.33rem);
-  line-height: 1.8;
-  background: repeating-linear-gradient(transparent 0 calc(1.8em - 1px), #bbdde0 calc(1.8em - 1px) 1.8em);
-}
-.tour-rings {
+.tour-doodles { position: absolute; width: 100%; overflow: visible; }
+.tour-selected {
   position: absolute;
-  inset: 8% auto 9% -3%;
-  width: 11%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-}
-.tour-rings i {
-  height: .6em;
-  border-radius: 1em;
-  background: #ffc23e;
-  box-shadow: inset 0 .15em #ffe47e, 0 .14em #ce7a26, 0 .25em .1em #a7561d30;
-}
-.tour-sheet .tour-page-sticker {
-  width: 32%;
+  bottom: -3%;
+  right: -3%;
+  padding: 3%;
+  width: 23%;
   height: auto;
-  aspect-ratio: 1;
-  margin: -.1em -4% 0 auto;
-  transform: rotate(12deg);
-  filter: drop-shadow(0 2px 1px #80604032);
-}
-.tour-pencil {
-  display: block;
-  position: absolute;
-  left: 2%;
-  bottom: 5%;
-  height: min(8%, 1.55em);
-  width: 54%;
-  border-radius: .4em;
-  transform: rotate(14deg);
-  background:
-    linear-gradient(90deg, #fb8989 10%, #e5eddd 10% 16%, transparent 16%),
-    linear-gradient(#ffe679 24%, #ffbc3e 24% 75%, #ef9530 75%);
-  box-shadow: 0 .25em .25em #ac662d25;
-}
-.tour-pencil::after {
-  content: "";
-  position: absolute;
-  inset: 0 -16% 0 99%;
-  background: linear-gradient(90deg, #ffd7a0 65%, #314d46 65%);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-/* A ribbon of sky carries the exchange. */
-.tour-chat {
-  --tour-sky: #dbf4ff;
-  position: relative;
-  background: var(--tour-sky);
-  margin-block: 2.5vw;
-}
-.tour-chat::before, .tour-chat::after {
-  position: absolute;
-  content: "";
-  width: 130%;
-  height: 7vw;
-  left: -10%;
-  top: -3.5vw;
-  background: var(--tour-sky);
+  stroke-width: 4;
+  background: var(--tour-ink);
+  color: #fff;
   border-radius: 50%;
-  transform: rotate(1deg);
+  box-shadow: 0 0 0 3px white;
 }
-.tour-chat::after { top: auto; bottom: -3.5vw; transform: rotate(-1deg); left: -20%; }
-.tour-chat .tour-spread { position: relative; z-index: 1; padding-block: calc(var(--tour-gap) * .72); }
-.tour-tones {
-  width: fit-content;
-  padding: .32em;
-  background: white;
-  border-radius: 2em;
-  box-shadow: 0 3px #bfdfe5;
-}
-.tour-tones label { padding: .65em 1.05em; flex: 1; }
-.tour-dialogue {
-  display: grid;
-  gap: 1em;
-  max-width: 26em;
-  margin: auto;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.tour-dialogue figcaption { text-align: center; }
-.tour-you, .tour-mimo {
-  padding: 1em 1.3em;
-  border-radius: 1.35em;
-  text-wrap: pretty;
-  box-shadow: 0 4px #8fc5da4d;
-}
-.tour-you {
-  justify-self: end;
-  max-width: 72%;
-  background: var(--tour-green);
-  color: white;
-  border-bottom-right-radius: .3em;
-}
-/* Reserve the tallest sample so changing tone keeps the controls and bunny still. */
-.tour-replies { display: grid; }
-.tour-mimo[aria-hidden=true] { visibility: hidden; animation: none; }
-.tour-mimo {
-  grid-area: 1 / 1;
-  position: relative;
-  max-width: 86%;
-  background: white;
-}
-.tour-mimo::after {
-  content: "";
-  position: absolute;
-  bottom: -1em;
-  left: 29%;
-  background: white;
-  width: 1.5em;
-  height: 1.1em;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-.tour-park {
-  background: url('../../assets/tour-birdsong.svg') center bottom / 100% auto no-repeat;
-  padding-bottom: 13%;
-  margin-bottom: -11%;
-  margin-top: -.65em;
-}
-.tour-park .mimo-mascot { width: 46%; margin-inline-start: 3%; }
 
-/* Two paper scraps trace each theme to the corresponding passages. */
-.tour-insights { text-align: center; }
-.tour-insights .tour-copy { max-width: none; }
-.tour-insights .tour-copy p { max-width: 32em; margin-inline: auto; text-wrap: balance; }
-.tour-themes { justify-content: center; gap: .75em; }
-.tour-themes label {
-  padding: .25em 1.1em .25em .65em;
-  background: white;
-  box-shadow: 0 .15em #143f4020;
-}
-.tour-passages {
+/* Two overlapping journal and chat screens share the selected sticker. */
+.tour-phones {
+  width: 100%;
+  max-width: 28.5rem;
+  justify-self: center;
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5em;
-  max-width: 50em;
-  margin: 3.2em auto 0;
+  grid-template-columns: 44% 16% 40%;
   text-align: left;
 }
-.tour-passages article {
+.tour-screen {
+  grid-row: 1;
   position: relative;
-  padding: 1.75em;
-  background: #e2f5d4;
-  border-radius: .4em;
-  transform: rotate(-2deg);
-  box-shadow: 0 .65em 1.4em -.8em #55491f3d;
+  border-radius: 7cqi;
+  border: max(4px, 1.25cqi) solid #fff;
+  box-shadow: 0 2px 3px #09164208, 0 16px 46px -15px #09164233;
+  font-size: max(.9rem, 3.7cqi);
+  font-weight: 750;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
 }
-.tour-passages article:nth-child(2) { background: #ffe7cf; transform: rotate(2deg); }
-.tour-passages article::before {
-  content: "";
+.tour-app-title {
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  color: var(--tour-ink);
+  font: 620 1.18em/1.1 var(--mimo-font-display);
+}
+.tour-app-title svg { width: 1.05em; height: auto; }
+.tour-journal {
+  grid-column: 1 / 3;
+  margin-bottom: 10cqi;
+  background: var(--tour-lime) url('../../assets/tour-birdsong.svg') 6% 100% / 95% auto no-repeat;
+  padding: 6cqi 12cqi 26cqi 3cqi;
+  min-height: 90cqi;
+}
+.tour-journal .tour-app-title { padding-left: 2cqi; }
+.tour-paper {
+  border-radius: 3.75cqi;
+  background: white;
+  margin-top: 4cqi;
+  padding: 4cqi 5cqi 5cqi 3cqi;
+}
+.tour-paper > p:first-child { font-size: .9em; color: #62667b; }
+.journal-tour .tour-paper h3 {
+  font: 640 1.24em/1.1 var(--mimo-font-display);
+  color: inherit;
+  margin: .4em 0 .6em;
+}
+.tour-page-sticker {
   position: absolute;
-  top: -.65em;
-  left: 34%;
-  width: 32%;
-  height: 1.55em;
-  transform: rotate(3deg);
-  background: radial-gradient(#fff8d2 18%, transparent 20%) 0 0 / .76em .75em, #ffc550e0;
+  width: 47%;
+  left: -16%;
+  bottom: -4%;
+  rotate: -15deg;
 }
-.tour-passages article:nth-child(2)::before { transform: rotate(-6deg); }
-.tour-passages h3 { margin: .25em 0 .45em; }
-.tour-passages mark { color: inherit; background: #ffe16a; font-weight: 850; border-radius: .15em; }
+.tour-dialogue {
+  grid-column: 2 / -1;
+  margin-top: 10cqi;
+  padding: 6cqi 3cqi 43cqi;
+  background: var(--tour-blue);
+  overflow: hidden;
+  isolation: isolate;
+}
+.tour-dialogue .tour-app-title { justify-content: center; }
+.tour-you, .tour-mimo {
+  padding: .7em .8em;
+  border-radius: 4cqi;
+  width: 95%;
+  text-wrap: pretty;
+}
+.tour-you {
+  background: var(--tour-ink);
+  color: white;
+  margin: 4cqi 0 2.5cqi auto;
+  border-bottom-right-radius: 1cqi;
+}
+.tour-replies { display: grid; }
+.tour-mimo[aria-hidden=true] { visibility: hidden; animation: none; }
+.tour-mimo { grid-area: 1 / 1; background: white; border-bottom-left-radius: 1cqi; }
+.tour-dialogue::after {
+  position: absolute;
+  content: '';
+  z-index: -1;
+  bottom: -11cqi;
+  left: -10%;
+  width: 120%;
+  height: 22cqi;
+  background: #a5df32;
+  border-radius: 50%;
+}
+.tour-chat-bunny { position: absolute; bottom: 2cqi; inset-inline: 0; }
+.tour-chat-bunny svg:last-child {
+  position: absolute;
+  width: 46%;
+  bottom: 72%;
+  left: 27%;
+}
+.tour-tones {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(1rem, 5cqi, 1.75rem);
+  flex-wrap: wrap;
+  margin-top: .85rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #64677a;
+}
+.tour-tones label { border-radius: .3em; min-height: 44px; }
+.tour-tones label:has(:checked) {
+  color: var(--tour-ink);
+  text-decoration: underline 4px var(--tour-lime);
+  text-underline-offset: .4em;
+}
 
-@media (max-width: 930px) {
-  .tour-spread { gap: 4%; }
-  .tour-tones label { font-size: 1rem; padding-inline: .7em; }
-  .tour-notebook { width: 94%; }
-  .tour-notebook::after { height: 13%; right: 9%; }
-  .tour-sheet { padding-right: 5%; }
-  .tour-passages article { padding: 1.5em; }
+/* Each point opens real word matches from the sample journal. */
+.tour-themes {
+  width: min(100%, 27rem);
+  aspect-ratio: 300 / 250;
+  justify-self: center;
 }
-@media (max-width: 760px) {
-  .journal-tour { --tour-gap: 4.5rem; --tour-gutter: 22px; }
-  .tour-spread { grid-template-columns: 1fr; gap: 2.35em; text-align: center; justify-items: center; }
-  .tour-copy > p { margin-top: .85em; text-wrap: balance; }
-  .journal-tour fieldset { margin: 1.3em auto 0; justify-content: center; }
-  .tour-stickers label { width: clamp(44px, 14vw, 62px); }
-  .tour-stickers { gap: .4em; }
-  .tour-notebook { grid-row: auto; width: min(94%, 26em); transform: rotate(-3deg); text-align: left; }
-  .tour-sheet { padding-top: 9%; padding-bottom: 1%; }
-  .tour-chat .tour-spread { padding-block: 3.5rem; }
-  .tour-dialogue { text-align: left; max-width: 24em; }
-  .tour-park { margin-bottom: -8%; }
-  .tour-tones label { padding-inline: clamp(.4em, 2.35vw, 1em); }
-  .tour-insights .tour-copy { margin-inline: auto; max-width: 27em; }
-  .tour-themes { gap: .4em; }
-  .tour-themes label { flex-direction: column; width: clamp(82px, 27vw, 110px); min-width: max-content; border-radius: 1.1em; padding: .4em .45em .65em; font-size: .9rem; gap: .15em; }
-  .tour-passages { margin-top: 2.8em; max-width: 25em; grid-template-columns: 1fr; gap: 1.8em; }
-  .tour-passages article { padding: 1.4em 1.3em 1.2em; }
+.tour-connections { position: absolute; inset: 0; width: 100%; fill: currentColor; }
+.tour-themes label {
+  position: absolute;
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  align-content: center;
+  gap: .36em;
+  color: var(--tour-ink);
+  font: 620 clamp(.9rem, 1.35vw, 1.19rem)/1.1 var(--mimo-font-display);
+}
+.tour-themes label[data-theme=Nature] { left: 34%; top: 0; background: var(--tour-lime); }
+.tour-themes label[data-theme=Family] { left: 0; bottom: 0; background: #ff8290; }
+.tour-themes label[data-theme=Movement] { right: 0; bottom: 0; background: var(--tour-blue); }
+.tour-themes label svg { width: 34%; height: auto; stroke-width: 2.6; }
+.tour-themes label:has(:checked) { box-shadow: 0 0 0 4px white, 0 0 0 7px var(--tour-ink); }
+.tour-passages p { font-size: 1.05rem; min-height: 4.35em; }
+.tour-passages strong { margin-right: .35em; color: var(--tour-ink); }
+.tour-passages mark { background: #ffe675; color: var(--tour-ink); font-weight: 850; }
+@media (max-width: 985px) {
+  .tour-spread { gap: 7%; padding-inline: 1.5%; }
+}
+@media (max-width: 800px) {
+  .tour-spread {
+    width: min(100% - 44px, 27.5rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "art" "action";
+    padding: 3.25rem 0;
+    row-gap: 2rem;
+  }
+  .tour-copy { text-align: center; margin-inline: auto; }
+  .tour-arrow { margin: 0 auto; }
+  .tour-stickers { width: 85%; margin-top: 1rem; }
+  .tour-page-sticker { left: -7%; }
+  .tour-themes { width: 95%; }
+  .tour-themes label { font-size: min(4vw, 1.14rem); }
+}
+@media (max-width: 359px) {
+  .tour-phones { width: calc(100% + 1.2rem); grid-template-columns: 47% 10% 43%; }
+  .tour-journal { padding-inline: 2cqi 8cqi; }
+  .tour-paper { padding-inline: 2.5cqi 4cqi; }
+  .tour-page-sticker { left: -4%; }
+  .tour-tones { font-size: .94rem; gap: .75em; }
+}
+@media (hover: hover) {
+  .tour-arrow:hover { filter: brightness(.92); }
+  .tour-stickers label:hover > svg:first-of-type { scale: 1.05; rotate: 0deg; }
+  .tour-themes label:hover svg { scale: 1.12; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-arrow svg, .journal-tour label > svg { transition: transform .18s, scale .2s, rotate .2s; }
+  .tour-arrow:hover svg { transform: translateX(8%); }
+  .tour-selected, .tour-mimo, .tour-passages p { animation: tour-in .25s ease-out; }
+}
+@keyframes tour-in {
+  from { scale: .94; opacity: .4; }
+  to { scale: 1; opacity: 1; }
 }
 @media (forced-colors: active) {
   .journal-tour label:has(:checked) { outline: 3px solid Highlight; outline-offset: -3px; }
-  .journal-tour mark { text-decoration: underline; }
-}
-@media (hover: hover) {
-  .journal-tour label:not(:has(:checked)):hover { background: #efefc5; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .tour-page-sticker { animation: tour-stick .35s ease-out; }
-  .tour-mimo, .tour-passages article { animation: tour-reveal .26s ease-out; }
-  .journal-tour label .journal-sticker { transition: transform .25s; }
-  .journal-tour label:hover .journal-sticker { transform: rotate(7deg) scale(1.12); }
-}
-@keyframes tour-stick {
-  0% { scale: 1.23; rotate: -16deg; }
-  65% { scale: .94; }
-  100% { scale: 1; rotate: 0deg; }
-}
-@keyframes tour-reveal {
-  from { opacity: .2; translate: 0 .6em; }
-  to { opacity: 1; translate: 0 0; }
 }

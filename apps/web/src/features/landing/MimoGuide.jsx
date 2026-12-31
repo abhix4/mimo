@@ -27,7 +27,7 @@ const questions = [
 export default function MimoGuide() {
   return <section className="mimo-guide" id="faq" aria-labelledby="guide-title">
     <div className="guide-copy">
-      <h2 id="guide-title">A few questions.</h2>
+      <h2 id="guide-title">A few questions</h2>
       <p>Here’s how your journal, chats, and insights fit together.</p>
     </div>
     <div className="guide-questions">

@@ -4,9 +4,9 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, LogOut, X } from 'lucide-rea
 import { genderOptions } from '@wishper/contracts';
 import JournalSticker from './JournalSticker';
 import MimoWordmark from '../../components/MimoWordmark';
-import MeadowScene from '../../components/MeadowScene';
+import FriendsBanner from '../../components/FriendsBanner';
+import BunnyFace from '../../components/BunnyFace';
 import { Button, Choice, TextField } from '../../components/ui/mimo';
-import { MimoMascot, type MimoHandle } from '../mascot/MimoMascot';
 import { canContinue, createInitialState, fields, finalStep, isValidAge, onboardingReducer, type Answers } from './state';
 import './onboarding.css';
 
@@ -22,9 +22,9 @@ const expressions = [
   { value: 'both', title: 'A bit of everything', icon: 'rainbow' },
 ] as const;
 const tones = [
-  { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'stars', sample: 'What’s today’s theme song?', face: 'happy' },
+  { value: 'playful', title: 'Playful', description: 'A little humor', icon: 'stars', sample: 'What’s today’s theme song?', face: 'playful' },
   { value: 'gentle', title: 'Gentle', description: 'Soft words and room to pause', icon: 'flower', sample: 'Take your time. How are you feeling?', face: 'love' },
-  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', face: 'thinking' },
+  { value: 'thoughtful', title: 'Thoughtful', description: 'Questions to help you reflect', icon: 'moon', sample: 'What part of today stayed with you?', face: 'curious' },
 ] as const;
 
 type Destination = 'journal' | 'meadow' | 'signOut';
@@ -79,7 +79,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   const [writing, setWriting] = useState(false);
   const [previewDraft, setPreviewDraft] = useState('');
   const navigate = useNavigate();
-  const mascot = useRef<MimoHandle>(null);
+  const [greeting, setGreeting] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const scroll = useRef<HTMLElement>(null);
   const { step, answers } = state;
@@ -93,7 +93,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     name: {
       title: 'What should I call you?',
       hint: onComplete ? 'You can skip any question.' : 'This preview won’t save your answers.',
-      speech: 'Hi, I’m Mimo!', face: 'wave', options: null,
+      speech: 'Hi, I’m Mimo!', face: 'happy', options: null,
     },
     reason: {
       title: 'What brings you here?', hint: 'Pick what matters most today.',
@@ -101,7 +101,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     },
     expression: {
       title: 'How do you like to reflect?', hint: 'Choose what feels most natural.',
-      speech: 'I’m all ears.', face: 'listening', options: expressions,
+      speech: 'I’m all ears.', face: 'calm', options: expressions,
     },
     tone: {
       title: 'How should I talk with you?', hint: 'Pick a tone to see a sample reply.',
@@ -110,20 +110,24 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
     welcome: {
       title: name ? `Welcome, ${name}!` : 'Welcome to the meadow!',
       hint: 'Here’s a question for your first entry.',
-      speech: 'I’m glad you’re here.', face: 'celebrating', options: null,
+      speech: 'I’m glad you’re here.', face: 'love', options: null,
     },
     draft: {
       title: journalPrompt, hint: 'This practice entry won’t be saved.',
-      speech: 'A few words are enough.', face: 'listening', options: null,
+      speech: 'A few words are enough.', face: 'calm', options: null,
     },
   } as const;
   const current = questions[writing ? 'draft' : finished ? 'welcome' : field];
+  const reaction = current.face === 'love' ? 'playful' : 'love';
 
   useEffect(() => {
-    mascot.current?.play(current.face);
-  }, [current.face]);
+    if (!greeting) return;
+    const timeout = window.setTimeout(() => setGreeting(false), 1200);
+    return () => window.clearTimeout(timeout);
+  }, [greeting]);
 
   useLayoutEffect(() => {
+    setGreeting(false);
     if (scroll.current) scroll.current.scrollTop = 0;
     heading.current?.focus({ preventScroll: true });
   }, [step, writing]);
@@ -134,7 +138,7 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
 
   function answer(field: keyof Answers, value: string) {
     dispatch({ type: 'answer', field, value });
-    if (field === 'reason' || field === 'expression') mascot.current?.play('happy');
+    if (field === 'reason' || field === 'expression') setGreeting(true);
   }
 
   function move(type: 'back' | 'skip') {
@@ -180,27 +184,27 @@ export default function Onboarding({ initialAnswers = {}, onComplete, onSignOut 
   }
 
   return <main className="mimo-ui mimo-onboarding" ref={scroll}>
-    <MeadowScene />
-    <header className="intro-header">
-      <span className="intro-brand"><MimoWordmark /></span>
-      {onSignOut
-        ? <button type="button" className="intro-exit" ref={failed === 'signOut' ? retry : null} disabled={!!pending} onClick={signOut}>
-          <LogOut size={18} aria-hidden="true" />{pending === 'signOut' ? 'Signing out…' : 'Sign out'}
-        </button>
-        : <Link className="intro-exit" to="/"><X size={19} strokeWidth={2.5} aria-hidden="true" />Exit preview</Link>}
-    </header>
+    <div className="intro-banner">
+      <FriendsBanner />
+      <header className="intro-header">
+        <span className="intro-brand"><MimoWordmark /></span>
+        {onSignOut
+          ? <button type="button" className="intro-exit" ref={failed === 'signOut' ? retry : null} disabled={!!pending} onClick={signOut}>
+            <LogOut size={18} aria-hidden="true" />{pending === 'signOut' ? 'Signing out…' : 'Sign out'}
+          </button>
+          : <Link className="intro-exit" to="/"><X size={19} strokeWidth={2.5} aria-hidden="true" />Exit preview</Link>}
+      </header>
+    </div>
     <div className="intro-stage">
       <aside className="intro-companion" aria-label="Your AI companion Mimo">
         <div role="status" aria-atomic="true">
           <p key={current.speech} className="intro-speech" data-long={current.speech.length > 36}>{current.speech}</p>
         </div>
-        <button type="button" aria-label="Say hello to Mimo" onClick={() => mascot.current?.tap()}>
-          <MimoMascot ref={mascot} inputs={{ pending: !!pending }} />
+        <button type="button" aria-label="Say hello to Mimo" data-greeting={greeting} onClick={() => setGreeting(true)}>
+          <BunnyFace key={`${current.face}-${greeting}`} mood={pending ? 'calm' : greeting ? reaction : current.face} />
         </button>
       </aside>
       <form className="intro-page" onSubmit={handleSubmit} aria-labelledby="mimo-question-title" aria-busy={!!pending}>
-        <div className="intro-binding" aria-hidden="true">{Array.from({ length: 7 }, (_, index) => <span key={index} />)}</div>
-        <div className="intro-ribbon" aria-hidden="true"><JournalSticker name="daisy" size={28} /></div>
         {finished
           ? <div className="intro-complete">
             <button type="button" disabled={!!pending} onClick={() => writing ? setWriting(false) : move('back')}>
