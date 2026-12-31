@@ -11,8 +11,34 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../../components/ui/dialog';
-import FriendsBanner from '../../components/FriendsBanner';
+import BunnyFace from '../../components/BunnyFace';
+import crumb from '../../assets/crumb.svg';
 import { login } from './auth';
+
+function JournalCover() {
+  return (
+    <svg viewBox="0 -16 320 196" aria-hidden="true">
+      <ellipse cx="165" cy="174" rx="75" ry="65" fill="#f69361"/>
+      <g transform="rotate(8 155 95)">
+        <svg x="83" y="2" width="158" height="158"><BunnyFace mood="happy" /></svg>
+      </g>
+      <g transform="rotate(-3 160 166)">
+        <path fill="#fff1c4" d="M39 120q73-15 121 13 49-28 121-12v60H39Z" />
+        <path fill="#0d96ed" d="M33 130q0-9 9-8l118 21 115-20q11-3 11 8v61H33Z" />
+        <path fill="#0972dc" d="M160 143q63-14 115-20 11-3 11 8v61H160Z"/>
+        <path fill="#0a50a7" d="M149 141q11-7 22 0v56h-22Z" />
+        <path fill="#fd4761" d="M219 124h16v34l-8-6-8 6Z"/>
+        <path d="M51 134q30 3 60 11" fill="none" stroke="#78d4ff" strokeWidth="6" strokeLinecap="round" />
+        <g fill="#ffb07f">
+          <ellipse cx="44" cy="150" rx="24" ry="18" transform="rotate(20 44 150)" />
+          <ellipse cx="278" cy="150" rx="24" ry="18" transform="rotate(-20 278 150)" />
+        </g>
+      </g>
+      <image href={crumb} x="14" y="61" width="80" height="72" transform="translate(108 0) scale(-1 1)" />
+      <path d="M251 67q3-9 9-16m4 26 13-6" stroke="#ffbf18" strokeWidth="6" strokeLinecap="round" />
+    </svg>
+  );
+}
 
 function Login({ showInvitation = true, signIn = false }) {
   const [pending, setPending] = useState(false);
@@ -57,7 +83,7 @@ function Login({ showInvitation = true, signIn = false }) {
           </DialogTrigger>
           <DialogContent className="meadow-dialog meadow-login-dialog">
             <div className="meadow-login-scene" aria-hidden="true">
-              <FriendsBanner />
+              <JournalCover />
             </div>
             <DialogHeader className="meadow-login-header items-center space-y-0">
               <DialogTitle className="meadow-dialog-title">
@@ -65,8 +91,8 @@ function Login({ showInvitation = true, signIn = false }) {
               </DialogTitle>
               <DialogDescription className="meadow-dialog-copy">
                 {previewOnly
-                  ? 'Google sign-in is unavailable in this preview. You can still try a writing prompt without saving your answers.'
-                  : signIn ? 'Pick up where you left off in your journal.' : 'Sign in to save your journal entries and conversations.'}
+                  ? 'Google sign-in is off in this preview. You can still try a page without saving it.'
+                  : signIn ? 'Use the Google account you started your journal with.' : 'Sign in to save your entries and chats.'}
               </DialogDescription>
             </DialogHeader>
             {failed && <p role="alert" className="mimo-field-error">We couldn’t start sign-in. Please try again.</p>}
@@ -75,7 +101,7 @@ function Login({ showInvitation = true, signIn = false }) {
               {pending ? 'Opening Google…' : 'Continue with Google'}
             </Button>}
             <Link to="/onboarding/preview" className="meadow-preview-link">
-              Try without signing in <ArrowRight size={18} aria-hidden="true" />
+              {previewOnly ? 'Try a writing prompt' : 'Try without signing in'} <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </DialogContent>
         </Dialog>}

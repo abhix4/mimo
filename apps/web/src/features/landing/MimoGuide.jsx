@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Koala } from '../../components/FriendsBanner';
 import './mimo-guide.css';
@@ -5,23 +6,26 @@ import './mimo-guide.css';
 const questions = [
   {
     question: 'What can I try without an account?',
-    answer: 'You can try a writing prompt or chat with sample replies. Neither preview saves your words. Sign in with Google when you want to keep your entries and conversations.',
+    answer: <>
+      <Link to="/onboarding/preview">Try a journal page</Link> or <Link to="/world/preview">chat with sample replies</Link>.
+      Both previews clear your writing when you leave. Sign in with Google to keep entries and conversations.
+    </>,
   },
   {
     question: 'Do I have to write every day?',
-    answer: 'Write whenever you want. A few words are enough to save an entry, and you can come back later to add more.',
+    answer: 'No. Write whenever you like. You can come back to an entry and add more later.',
   },
   {
     question: 'Can Mimo read my journal?',
-    answer: 'Yes. When you chat, Mimo can use relevant passages from your own journal and recent messages to shape a reply. New entries can take a little time to appear, and Mimo may miss things.',
+    answer: 'Yes. Mimo can use passages from your journal and recent messages when you chat. It can miss entries, especially ones you just wrote.',
   },
   {
     question: 'Does a chat become a journal entry?',
-    answer: 'Your chats stay in Conversations. To keep a thought in your journal, choose “Write in journal” in the meadow and save the entry.',
+    answer: 'No. Chats stay in Conversations. To save a thought as an entry, choose “Write in journal” in the meadow.',
   },
   {
     question: 'How does Mimo find patterns?',
-    answer: 'Insights looks for related words across entries in the time period you choose. You can read the passages behind each theme and decide what they mean to you.',
+    answer: 'Choose a date range in Insights. Mimo groups related words in those entries on your device. Select a theme to read the passages it found.',
   },
 ];
 
@@ -51,8 +55,7 @@ function LibraryFriend() {
 export default function MimoGuide() {
   return <section className="mimo-guide" id="faq" aria-labelledby="guide-title">
     <div className="guide-copy">
-      <h2 id="guide-title">A few questions</h2>
-      <p>Here’s how your journal, chats, and insights fit together.</p>
+      <h2 id="guide-title">Questions about Mimo</h2>
       <LibraryFriend />
     </div>
     <div className="guide-questions">

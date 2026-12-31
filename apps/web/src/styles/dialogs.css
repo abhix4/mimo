@@ -113,8 +113,7 @@
 
 .mimo-modal-overlay:has(+ .meadow-login-dialog) { backdrop-filter: blur(5px); }
 .mimo-modal.meadow-login-dialog {
-  --friends-cap: .7rem;
-  --login-gutter: clamp(1.25rem, 6vw, 2.25rem);
+  --login-gutter: clamp(16px, 6vw, 36px);
   width: min(31rem, calc(100% - 1.5rem));
   max-height: calc(100dvh - 1.5rem);
   grid-template-columns: minmax(0, 1fr);
@@ -131,11 +130,13 @@
   margin-inline: calc(-1 * var(--login-gutter));
   display: grid;
   place-items: center;
-  height: clamp(7rem, 22svh, 10.2rem);
+  height: clamp(110px, 21svh, 172px);
+  background-color: #dcf4ff;
   isolation: isolate;
   position: relative;
   overflow: hidden;
 }
+.meadow-login-scene > svg { height: 100%; max-width: 92%; position: absolute; bottom: 0; }
 .meadow-login-dialog .mimo-modal-close { z-index: 2; background: white; color: #091642; box-shadow: none; }
 .meadow-login-dialog .mimo-modal-close:hover { background: #def1ff; }
 .meadow-login-dialog .meadow-login-header {
@@ -174,15 +175,27 @@
   align-items: center;
   gap: .5rem;
   min-height: 44px;
-  padding-inline: 1rem;
+  padding-inline: .65rem;
   font-weight: 800;
   color: #0863bd;
   border-radius: 2rem;
 }
 .meadow-login-dialog .meadow-preview-link:hover { background: #eaf5ff; }
-@media (max-height: 520px) {
+.meadow-login-dialog :is(.meadow-preview-link, .meadow-google) {
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  text-wrap: balance;
+}
+.meadow-login-dialog :is(.meadow-preview-link, .meadow-google, .mimo-modal-close):focus-visible {
+  outline: 3px solid #0a589e;
+  outline-offset: 3px;
+}
+@media (max-height: 33em), (max-width: 16em) {
   .meadow-login-scene { display: none; }
-  .meadow-login-header { margin-top: 2rem; }
-  .mimo-modal.meadow-login-dialog .meadow-dialog-title { padding-inline: 2rem; }
-  .mimo-modal.meadow-login-dialog { gap: .65rem; }
+  .meadow-login-header { margin-top: 2.5rem; }
+  .mimo-modal.meadow-login-dialog { gap: .6rem; padding-bottom: .65rem; }
+  .mimo-modal.meadow-login-dialog .meadow-dialog-title { font-size: 1.5rem; }
+  .meadow-login-dialog .meadow-google { padding: .6rem .3rem; font-size: 1rem; }
+  .meadow-login-dialog .meadow-preview-link { padding: 0; }
 }
