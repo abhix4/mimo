@@ -9,7 +9,7 @@ import { isThoughtUpdated } from '../../app/state';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '../../components/ui/alert-dialog';
 import { Button } from '../../components/ui/mimo';
 import MimoLoadingIndicator from '../mascot/MimoLoadingIndicator';
-import { MimoMascot } from '../mascot/MimoMascot';
+import FirstEntryCelebration from './FirstEntryCelebration';
 import ThoughtCard from './ThoughtCard';
 import { createThought, listThoughts, updateThought } from './api';
 import { toast } from 'react-hot-toast';
@@ -17,31 +17,6 @@ import './journal-cards.css';
 
 const pageSize = 50;
 const JournalEditor = lazy(() => import('./JournalEditor'));
-
-function FirstEntryCelebration({ onDismiss }) {
-  const mascot = useRef(null);
-  const celebration = useRef(null);
-  useEffect(() => {
-    celebration.current?.focus({ preventScroll: true });
-    celebration.current?.scrollIntoView({ block: 'nearest' });
-    mascot.current?.celebrate();
-  }, []);
-
-  return <section className="journal-celebration" ref={celebration} tabIndex={-1}
-    aria-labelledby="first-entry-title" aria-describedby="first-entry-message">
-    <div className="journal-celebration-mascot" aria-hidden="true">
-      <MimoMascot ref={mascot} />
-    </div>
-    <div className="journal-celebration-bubble">
-      <h2 id="first-entry-title">You saved your first entry!</h2>
-      <div id="first-entry-message">
-        <p>I’m glad you made a little time for yourself.</p>
-        <span className="journal-celebration-reward"><AssetIcon name="carrot" size={24} />+5 carrots</span>
-      </div>
-      <Button variant="ghost" size="icon" aria-label="Dismiss celebration" onClick={onDismiss}><X size={18} /></Button>
-    </div>
-  </section>;
-}
 
 export default function Vault({ journalStart }) {
   const [thoughts, setThoughts] = useState([]);
@@ -137,7 +112,6 @@ export default function Vault({ journalStart }) {
 
   function openEditor(thought, initialText = '') {
     if (editor) return;
-    setFirstEntryId(null);
     initialMarkdown.current = null;
     setDraft(thought?.content ?? initialText);
     setTitle(thought?.title || '');
@@ -150,15 +124,15 @@ export default function Vault({ journalStart }) {
       createdAt: thought?.createdAt || null,
     });
   }
+  function focusEntry(id) {
+    const card = id && journalList.current?.querySelector(`[data-entry-id="${CSS.escape(id)}"] .journal-card-open`);
+    (card || newButton.current)?.focus();
+  }
   function closeEditor({ restoreFocus = true } = {}) {
     setEditor(null);
     setDraft('');
     setSaveError('');
-    if (!restoreFocus) return;
-    requestAnimationFrame(() => {
-      const card = editor?.id && journalList.current?.querySelector(`[data-entry-id="${CSS.escape(editor.id)}"] .journal-card-open`);
-      (card || newButton.current)?.focus();
-    });
+    if (restoreFocus) requestAnimationFrame(() => focusEntry(editor?.id));
   }
   function closeSearch() {
     setSearch('');
@@ -176,7 +150,7 @@ export default function Vault({ journalStart }) {
         : await createThought(draft, 'markdown', title, emoji, editor.creationId);
       const firstEntry = !editor.id && data[0]?.isFirstEntry;
       if (firstEntry) {
-        // Show the saved page alongside Mimo while the journal refreshes.
+        // Keep the saved page ready even if Continue beats the list refresh.
         setThoughts(data);
         setSearch('');
         setFirstEntryId(data[0].id);
@@ -199,6 +173,8 @@ export default function Vault({ journalStart }) {
   );
 
   return <div className="journal-screen">
+    {firstEntryId && <FirstEntryCelebration onDismiss={() => setFirstEntryId(null)}
+      onReturnFocus={() => focusEntry(firstEntryId)} />}
     <main className="mimo-journal-page">
     <div className="mimo-page-container">
       {!editor && <header className="page-heading journal-heading-row">
@@ -206,7 +182,7 @@ export default function Vault({ journalStart }) {
         <div className="journal-search-wrap" role="search">
           <Search size={18} aria-hidden="true" />
           <input ref={searchInput} type="search" aria-label="Search journals" placeholder="Search journals" value={search}
-            onChange={event => { setFirstEntryId(null); setSearch(event.target.value); }}
+            onChange={event => setSearch(event.target.value)}
             onKeyDown={event => { if (event.key === 'Escape') closeSearch(); }} />
           {search && <button type="button" aria-label="Clear search" onClick={closeSearch}><X size={18} /></button>}
         </div>
@@ -263,10 +239,6 @@ export default function Vault({ journalStart }) {
           </div>
         : <div className="journal-grid" ref={journalList}>
           {matches.map(thought => <ThoughtCard key={thought.id} createdAt={thought.createdAt} title={thought.title} emoji={thought.emoji} content={thought.content} contentFormat={thought.contentFormat} id={thought.id} onEdit={() => openEditor(thought)} actionsDisabled={!!editor} />)}
-          {firstEntryId === matches[0].id && <FirstEntryCelebration onDismiss={() => {
-            setFirstEntryId(null);
-            journalList.current.querySelector('.journal-card-open')?.focus();
-          }} />}
         </div>)}
       {!editor && hasMore && !loadError && <div className="journal-more">
         {moreError && <p role="alert">Couldn’t load older entries. Please try again.</p>}

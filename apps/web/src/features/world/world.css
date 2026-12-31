@@ -264,7 +264,7 @@
 }
 
 /* A shared, curved tail for Mimo’s speech. */
-.landing-hello::after, .world-dialogue::after, .talk-welcome::after, .journal-celebration-bubble::after {
+.landing-hello::after, .world-dialogue::after, .talk-welcome::after {
   content: '';
   position: absolute;
   left: 12%;
