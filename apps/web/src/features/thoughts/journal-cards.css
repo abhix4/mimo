@@ -112,6 +112,44 @@
 .journal-search-wrap button:hover, .journal-entry-actions button:hover { background: #e4efde; }
 .journal-entry-actions .journal-card-delete:hover { background: #fcebe9; }
 .journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.45rem 1.1rem; }
+.journal-celebration {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mimo-radius-lg);
+  scroll-margin-block: .5rem;
+}
+.journal-celebration-mascot { flex: 0 0 42%; }
+.journal-celebration-bubble {
+  position: relative;
+  padding: 1.25rem 2.5rem 1.25rem 1.5rem;
+  border-radius: var(--mimo-radius-lg);
+  background: var(--mimo-paper);
+  box-shadow: var(--meadow-shadow);
+  text-align: left;
+  text-wrap: balance;
+}
+.journal-celebration .journal-celebration-bubble::after {
+  left: -1.1rem;
+  bottom: 32%;
+  transform: rotate(45deg);
+}
+.journal-celebration-bubble h2 { font-size: 1.35rem; }
+.journal-celebration-bubble p { margin: .5rem 0 .75rem; font-weight: 600; }
+.journal-celebration-bubble .mimo-button { position: absolute; top: .25rem; right: .25rem; }
+.journal-celebration-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  border-radius: var(--mimo-radius-pill);
+  padding: .25rem .75rem;
+  background: var(--mimo-yellow);
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal-celebration-bubble { animation: mimo-bubble-in 280ms var(--mimo-ease) backwards; }
+}
 .app-viewport .journal-entry.journal-title-card {
   position: relative;
   --spine: 1.1rem;
@@ -168,11 +206,16 @@
 }
 @media (max-width: 760px) {
   .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journal-celebration { grid-column: 1 / -1; }
   .journal-heading-row .journal-search-wrap { order: 1; width: 100%; }
   .journal-heading-row .mimo-button { padding-inline: .85rem; }
 }
 @media (max-width: 520px) {
   .journal-grid { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .journal-celebration { flex-direction: column-reverse; margin-top: .75rem; }
+  .journal-celebration-mascot { width: min(16rem, 28svh); }
+  .journal-celebration-bubble { padding: 1rem 2.75rem; text-align: center; }
+  .journal-celebration .journal-celebration-bubble::after { left: 50%; bottom: -.8rem; transform: translateX(-50%); }
   .app-viewport .journal-entry.journal-title-card { --spine: .78rem; }
   .journal-title-card .journal-card-open {
     display: grid;

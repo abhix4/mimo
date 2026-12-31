@@ -18,10 +18,18 @@ export function listThoughts(env: Bindings, userId: string, limit = 50, offset =
 export async function saveThought(env: Bindings, userId: string, content: string, id?: string, contentFormat: 'plain' | 'markdown' = 'plain', title?: string, emoji?: string, creationId?: string) {
   const thoughtId = id ?? creationId ?? crypto.randomUUID();
   const now = Date.now();
+  // Check history inside the insert, before the new reward is recorded. Rewards
+  // survive deletion, and older entries may predate the reward ledger.
   const mutation = id
     ? env.DB.prepare('UPDATE thoughts SET emoji = COALESCE(?, emoji), title = COALESCE(?, title), content = ?, content_format = ?, updated_at = ?, content_version = content_version + 1 WHERE id = ? AND created_by = ? RETURNING id').bind(emoji ?? null, title ?? null, content, contentFormat, now, id, userId)
-    : env.DB.prepare('INSERT INTO thoughts (id, content, created_by, created_at, updated_at, content_format, title, emoji) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM journal_rewards WHERE journal_id = ?) ON CONFLICT(id) DO NOTHING RETURNING id').bind(thoughtId, content, userId, now, now, contentFormat, title ?? '', emoji ?? '📔', thoughtId);
-  const [result] = await env.DB.batch([
+    : env.DB.prepare(`INSERT INTO thoughts (id, content, created_by, created_at, updated_at, content_format, title, emoji)
+        SELECT ?1, ?2, ?3, ?4, ?4, ?5, ?6, ?7
+        WHERE NOT EXISTS (SELECT 1 FROM journal_rewards WHERE journal_id = ?1)
+        ON CONFLICT(id) DO NOTHING
+        RETURNING id, NOT EXISTS (SELECT 1 FROM journal_rewards WHERE user_id = ?3)
+          AND NOT EXISTS (SELECT 1 FROM thoughts WHERE created_by = ?3 AND id <> ?1) AS isFirstEntry`)
+      .bind(thoughtId, content, userId, now, contentFormat, title ?? '', emoji ?? '📔');
+  const [result] = await env.DB.batch<{ id: string; isFirstEntry?: number }>([
     mutation,
     ...(!id ? [env.DB.prepare('INSERT INTO journal_rewards (journal_id, user_id, carrots, created_at) SELECT id, created_by, 5, ? FROM thoughts WHERE id = ? AND created_by = ? AND changes() > 0 ON CONFLICT(journal_id) DO NOTHING').bind(now, thoughtId, userId)] : []),
     env.DB.prepare("INSERT INTO indexing_tasks (thought_id, user_id, version, operation) SELECT id, created_by, content_version, 'upsert' FROM thoughts WHERE id = ? AND created_by = ? ON CONFLICT(thought_id) DO UPDATE SET version = excluded.version, operation = 'upsert'").bind(thoughtId, userId),
@@ -43,7 +51,8 @@ export async function saveThought(env: Bindings, userId: string, content: string
   } catch {
     // A scheduled dispatch can retry the already-committed outbox task.
   }
-  return drizzle(env.DB).select().from(thoughts).where(and(eq(thoughts.id, thoughtId), eq(thoughts.createdBy, userId)));
+  const saved = await drizzle(env.DB).select().from(thoughts).where(and(eq(thoughts.id, thoughtId), eq(thoughts.createdBy, userId)));
+  return result.results[0].isFirstEntry ? saved.map(entry => ({ ...entry, isFirstEntry: true })) : saved;
 }
 export async function removeThought(env: Bindings, userId: string, id: string) {
   const [, deleted] = await env.DB.batch([
