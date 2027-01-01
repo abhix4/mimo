@@ -5,12 +5,17 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { Markdown } from '@tiptap/markdown';
 import { Bold, Italic, Strikethrough, Code, Undo2, Redo2 } from 'lucide-react';
 import type { Editor } from '@tiptap/core';
+import { closeHistory } from '@tiptap/pm/history';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import DictationButton from '../dictation/DictationButton';
 import './journal-editor.css';
 
 interface Props {
   content: string;
   format: 'plain' | 'markdown';
   disabled: boolean;
+  onDictatingChange: (active: boolean) => void;
   onChange: (markdown: string, empty: boolean) => void;
 }
 const blocks = [
@@ -28,7 +33,51 @@ function setBlock(editor: Editor, value: string) {
   else chain.clearNodes().setParagraph().run();
 }
 
-export default function JournalEditor({ content, format, disabled, onChange }: Props) {
+// Render the tentative words at the caret without writing them into the
+// Markdown document or the undo stack. Only the final text is one edit.
+function journalTarget(editor: Editor, setDictating: Props['onDictatingChange']) {
+  const { $to } = editor.state.selection;
+  const at = $to.pos;
+  const key = new PluginKey<DecorationSet>('dictation');
+  editor.registerPlugin(new Plugin({
+    key,
+    state: {
+      init: () => DecorationSet.empty,
+      apply: (transaction, previous) => transaction.getMeta(key) ?? previous,
+    },
+    props: {
+      attributes: { 'aria-readonly': 'true' },
+      decorations: state => key.getState(state),
+    },
+  }));
+  editor.setEditable(false, false);
+  setDictating(true);
+  return {
+    before: $to.nodeBefore?.text ?? '',
+    after: $to.nodeAfter?.text ?? '',
+    preview(insert: string) {
+      const word = document.createElement('span');
+      word.className = 'dictation-preview';
+      word.textContent = insert;
+      const decorations = DecorationSet.create(editor.state.doc, [Decoration.widget(at, word)]);
+      editor.view.dispatch(editor.state.tr.setMeta(key, decorations));
+      word.scrollIntoView({ block: 'nearest' });
+    },
+    finish(insert: string) {
+      editor.unregisterPlugin(key);
+      editor.setEditable(true, false);
+      setDictating(false);
+      if (insert) {
+        const edit = closeHistory(editor.state.tr).insertText(insert, at, at);
+        edit.setSelection(TextSelection.create(edit.doc, at + insert.length));
+        editor.view.dispatch(edit.scrollIntoView());
+      }
+      if (!document.hidden) editor.commands.focus();
+    },
+  };
+}
+
+export default function JournalEditor({ content, format, disabled, onDictatingChange, onChange }: Props) {
   const notify = useRef(onChange);
   notify.current = onChange;
   const [slashOpen, setSlashOpen] = useState(false);
@@ -141,6 +190,12 @@ export default function JournalEditor({ content, format, disabled, onChange }: P
   ];
   return <div className="journal-tiptap">
     <div className="journal-format-bar" role="group" aria-label="Text formatting">
+      <DictationButton disabled={disabled} onStart={() => {
+        slashVisible.current = false;
+        setSlashOpen(false);
+        return journalTarget(editor, onDictatingChange);
+      }} />
+      <span className="journal-tool-divider" />
       <select aria-label="Block type" value={state?.block} disabled={disabled} onChange={event => setBlock(editor, event.target.value)}>
         {blocks.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
